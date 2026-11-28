@@ -82,17 +82,18 @@ window.WY_PROJECTS = [
     title: 'Historic Renovation',
     location: 'Rome, Georgia',
     year: '2021',
-    type: 'Renovation · Owner and designer',
-    headline: 'A new kitchen for a historic house.',
+    type: 'Renovation design',
+    headline: 'A kitchen to live in, and a piazza on the courtyard.',
     summary: [
-      'I owned this house below Rome’s city clock tower and designed its renovation in 2021. I focused on the kitchen, redesigned the two upstairs baths and drew a covered porch for the rear courtyard.',
-      'I began by measuring and drawing both floors in AutoCAD. The survey recorded details that would affect the work, including the sloping dormer ceilings and changes in ceiling height upstairs. From there I drew the demolition and proposed plans, then worked through the rooms in elevation.'
+      'In 2021, Stanton and I bought an 1890s house in the historic district of Rome, Georgia. We had been living in the Northeast and, during a somewhat transitional time, wanted a home closer to my family. We chose this house for its lovely architecture and for what we considered the best neighborhood in town: downtown, walkable to everything and set among steep, rolling hills with long views.',
+      'We like to cook, so the design began with a welcoming kitchen where we could spend our time. We also wanted full-size bathrooms, ample closets and a better connection to the courtyard.',
+      'For the exterior, we specified materials beyond what the historic district standards require. Cedar shakes on the main roof, for example, would give the house a more historic appearance and a greater sense of quality.'
     ],
     facts: [
-      { label: 'Role', value: 'Designer and owner' },
-      { label: 'Existing house', value: 'About 2,500 sq ft' },
-      { label: 'Scope', value: 'Kitchen, two baths and rear porch' },
-      { label: 'Drawings', value: '10 AutoCAD sheets and renderings' }
+      { label: 'Role', value: 'Designer' },
+      { label: 'Existing house', value: '1890s, about 2,500 sq ft' },
+      { label: 'Scope', value: 'Kitchen, scullery, bathrooms, closets and piazza' },
+      { label: 'Drawings', value: 'AutoCAD plans, elevations and renderings' }
     ],
     card: {
       src: '../projects/assets/images/rome-thumb-900.jpg',
@@ -107,51 +108,35 @@ window.WY_PROJECTS = [
     },
     features: [
       {
-        heading: 'The kitchen',
+        heading: 'The kitchen and scullery',
         body: [
-          'I put the sink, dishwasher and pull-out bins on the working side of a ten-foot island, with seating for four on the other. A refrigerator and a separate freezer flank the range. The elevations show how the cabinetry fits around the tall window and the proposed Dutch door.',
-          'I drew all four walls and all four sides of the island, down to the inset beadboard panels and the cabinet profile. At the arched opening, the marble backsplash continues to the floor and meets an ogee-edged marble base.'
+          'The original kitchen was at the back of the house, in a room intended for staff and likely used by a cook rather than the family. That arrangement does not fit the way we live. I moved the kitchen into a larger room at the front, off the entry hall, with a peninsula for the sink and the range along the hall wall.',
+          'Behind the kitchen, a large scullery closes off from both the kitchen and the hall with pocket doors. It gives us a second place to clear dishes while entertaining and keeps the main kitchen attractive and tidy. Guests arriving from the side porch come into a small entry that opens directly to the kitchen.',
+          'The plan shows the house as we found it, the removals and the proposed layout, with new construction in green.'
         ],
         images: [
           {
-            src: '../assets/images/rome-kitchen-view.jpg',
-            alt: 'Perspective of the kitchen showing four stools at the marble-topped island and the range framed by tall appliances',
-            caption: 'Kitchen perspective rendering'
-          },
-          {
-            src: '../assets/images/rome-kitchen-2000.jpg',
-            full: '../assets/images/rome-kitchen-full.jpg',
-            alt: 'Rendered elevations of the glass-front cabinetry and arched opening, and of the range wall with its tall window and Dutch door',
-            caption: 'Rendered elevations of the cabinet and range walls'
-          }
-        ]
-      },
-      {
-        heading: 'First-floor changes',
-        body: 'I drew the first-floor demolition and proposed plans at the same scale, using the main stair and entry hall as reference points. The island appears in the kitchen on the left, and the new porch projects into the courtyard at the rear.',
-        images: [
-          {
             // Drawn from the AutoCAD file by tools/rome-plans/export.mjs; rome-renovation.js adds the state tabs.
-            src: '../assets/plans/rome-first-floor.svg',
+            src: '../assets/plans/rome-first-floor-v2.svg',
             shape: 'plan',
-            alt: 'Proposed first-floor plan, with new construction in green: the kitchen island and cabinetry, new partitions and doors between the kitchen and the garage, new powder-room fixtures, new work on the side porch, and the rear porch addition with its fireplace in the courtyard',
+            alt: 'Proposed first-floor plan, with new construction in green: a kitchen at front left with a peninsula, a scullery behind it with two pocket doors, an entry from the side porch that opens to the kitchen, new powder-room fixtures, and the piazza with its fireplace on the courtyard',
             plan: {
               initial: 'proposed',
               states: [
                 {
                   id: 'existing',
                   label: 'Existing',
-                  alt: 'Existing first-floor plan: the kitchen left of the entry hall and main stair, the family room at right, the study, powder room and rear entry behind them, and the garage wing and side porch at left, with the courtyard to the rear'
+                  alt: 'Existing first-floor plan: the entry hall and main stair at center, the parlor at front left, the dining room at front right, the original kitchen at back right near the powder room and rear entry, and the garage wing and side porch at left, with the courtyard to the rear'
                 },
                 {
                   id: 'changes',
                   label: 'Changes',
-                  alt: 'Demolition plan, with removals dashed in terracotta: the wall between the garage and its storage room, part of the wall behind the kitchen, two doors, the casework in the study, and the fixtures in the powder room and the storage room'
+                  alt: 'Demolition plan, with removals dashed in terracotta: the wall between the garage and its storage room, part of the wall behind the new kitchen, three doors, the casework in the original kitchen, and the fixtures in the powder room and the storage room'
                 },
                 {
                   id: 'proposed',
                   label: 'Proposed',
-                  alt: 'Proposed first-floor plan, with new construction in green: the kitchen island and cabinetry, new partitions and doors between the kitchen and the garage, new powder-room fixtures, new work on the side porch, and the rear porch addition with its fireplace in the courtyard'
+                  alt: 'Proposed first-floor plan, with new construction in green: a kitchen at front left with a peninsula, a scullery behind it with two pocket doors, an entry from the side porch that opens to the kitchen, new powder-room fixtures, and the piazza with its fireplace on the courtyard'
                 }
               ],
               legend: { existing: 'Existing walls', removed: 'Removed', new: 'New construction' }
@@ -160,8 +145,11 @@ window.WY_PROJECTS = [
         ]
       },
       {
-        heading: 'The courtyard porch',
-        body: 'I set the porch floor level with the rear entry and specified a brick floor, a metal roof and four Doric wood columns. The porch drawings also show fixed shutters for privacy and a Roman-lattice railing at the rear entry. I proposed a wood-burning fireplace opposite the existing fireplace in the study, with the possibility of using the existing chimney.',
+        heading: 'The courtyard piazza',
+        body: [
+          'When we bought the house, the courtyard was completely paved, without any plants, and felt uninviting. The house sits on a very steep hill, however, and a high retaining wall behind it encloses the courtyard like a private room.',
+          'To make use of that setting, we planned to remove the paving and extend the house with a large piazza, a place between indoors and the courtyard for summer dinners or a wood fire in the colder months. I drew it with a brick floor level with the rear entry, four Doric wood columns, a standing-seam metal roof, fixed shutters for privacy and an outdoor fireplace.'
+        ],
         images: [
           {
             compare: {
@@ -174,7 +162,7 @@ window.WY_PROJECTS = [
               after: {
                 src: '../assets/images/rome-courtyard-proposed-v2-1600.webp',
                 srcset: '../assets/images/rome-courtyard-proposed-v2-900.webp 900w, ../assets/images/rome-courtyard-proposed-v2-1600.webp 1600w',
-                alt: 'Concept rendering of the same view with the columned brick porch, exterior brick chimney, Greek-key parapet over the rear entry and a loosely planted walled garden',
+                alt: 'Concept rendering of the same view with the columned brick piazza, exterior brick chimney, Greek-key parapet over the rear entry and a loosely planted walled garden',
                 label: 'Designed'
               },
               width: 2048,
@@ -193,25 +181,28 @@ window.WY_PROJECTS = [
               after: {
                 src: '../assets/images/rome-gate-proposed-1600.webp',
                 srcset: '../assets/images/rome-gate-proposed-900.webp 900w, ../assets/images/rome-gate-proposed-1600.webp 1600w',
-                alt: 'Concept rendering from beside the new porch: Doric columns and exposed rafters, a single garage door, parged walls with climbing roses, and a gravel path to the gate',
+                alt: 'Concept rendering from beside the new piazza: Doric columns and exposed rafters, a single garage door, parged walls with climbing roses, and a gravel path to the gate',
                 label: 'Designed'
               },
               width: 2048,
               height: 1536
             },
-            caption: 'Looking toward the driveway gate from the porch corner, in 2021 and as designed.'
+            caption: 'Looking toward the driveway gate from the piazza corner, in 2021 and as designed.'
           },
           {
             src: '../assets/images/rome-rear-porch-elevation.webp',
-            alt: 'Rear elevation showing the proposed pedimented porch and its columns in front of the existing house',
+            alt: 'Rear elevation showing the proposed pedimented piazza and its columns in front of the existing house',
             label: 'A201',
-            caption: 'Rear elevation with the proposed porch'
+            caption: 'Rear elevation with the proposed piazza'
           }
         ]
       },
       {
-        heading: 'The upstairs baths',
-        body: 'In the primary bath, I detailed marble trim and a recessed shower niche. The guest bath drawings record a ceiling that varies by several inches and show storage recessed into the wall beside the sink, concealed behind a flush door.',
+        heading: 'Bathrooms and closets',
+        body: [
+          'An 1890s house was never planned for the bathrooms and amenities we use today. As far as we can tell, this one was built without electricity, and any early plumbing would have been very primitive. Upstairs, I reconfigured the rooms to make space for full-size bathrooms and ample closets.',
+          'The primary bath drawings detail marble trim and a recessed shower niche. In the guest bath, storage is set into the wall beside the sink, behind a flush door.'
+        ],
         grid: true,
         images: [
           {
@@ -231,13 +222,9 @@ window.WY_PROJECTS = [
     ],
     sheets: [
       { src: '../assets/sheets/rome-renovation-01.jpg', full: '../assets/sheets/rome-renovation-01.svg', label: 'A101', title: 'Existing conditions, as built' },
-      { src: '../assets/sheets/rome-renovation-02.jpg', full: '../assets/sheets/rome-renovation-02.svg', label: 'A102', title: 'First floor demolition and new work' },
-      { src: '../assets/sheets/rome-renovation-04.jpg', full: '../assets/sheets/rome-renovation-04.svg', label: 'A104', title: 'First floor plan' },
       { src: '../assets/sheets/rome-renovation-06.jpg', full: '../assets/sheets/rome-renovation-06.svg', label: 'A201', title: 'Rear porch addition, elevations' },
-      { src: '../assets/sheets/rome-renovation-07.jpg', full: '../assets/sheets/rome-renovation-07.svg', label: 'A202', title: 'Kitchen elevations and details' },
       { src: '../assets/sheets/rome-renovation-08.jpg', full: '../assets/sheets/rome-renovation-08.svg', label: 'A203', title: 'Primary bath' }
-    ],
-    pdf: { href: '../assets/pdfs/rome-renovation.pdf', label: 'Full drawing set', meta: '10 sheets · PDF · 2 MB' }
+    ]
   },
   {
     slug: 'artwork',

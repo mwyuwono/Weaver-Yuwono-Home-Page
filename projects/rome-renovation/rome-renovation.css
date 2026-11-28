@@ -99,7 +99,7 @@
   [data-project="rome-renovation"] .case-compare__knob { transition: background-color 0.15s; }
 }
 
-/* First-floor plan (projects/assets/plans/rome-first-floor.svg, enhanced by rome-renovation.js): one plan with
+/* First-floor plan (projects/assets/plans/rome-first-floor-v2.svg, enhanced by rome-renovation.js): one plan with
    Existing / Changes / Proposed tabs. The figure's data-state picks which layer groups show. */
 [data-project="rome-renovation"] .is-plan.is-enhanced {
   --rp-removed: #b4572e;
@@ -180,6 +180,7 @@
 }
 [data-project="rome-renovation"] .rp-tag.is-new { opacity: 0; }
 [data-project="rome-renovation"] [data-state="proposed"] .rp-tag.is-new { opacity: 1; }
+[data-project="rome-renovation"] [data-state="proposed"] .rp-tag.is-old { opacity: 0; }
 [data-project="rome-renovation"] .rp-tag--scale { font-size: 11px; transform: translate(-50%, 0); }
 
 [data-project="rome-renovation"] .rp-legend {

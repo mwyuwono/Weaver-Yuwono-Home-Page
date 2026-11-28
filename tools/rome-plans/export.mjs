@@ -1,4 +1,4 @@
-// Rome first-floor plan: DXF -> one layered SVG for the case page (projects/assets/plans/rome-first-floor.svg).
+// Rome first-floor plan: DXF -> one layered SVG for the case page (projects/assets/plans/rome-first-floor-v2.svg).
 //   node tools/rome-plans/export.mjs            (needs rsvg-convert, magick and autotrace from Homebrew)
 // Source: the DXF read by ../rome-rear-3d/dxf.mjs (path in its gitignored sources.local.json). The plan used is the copy
 // near DXF y 4090–5034, the one with the rear porch that matches the plotted A102/A104 sheets (see the note in dxf.mjs).
@@ -14,16 +14,25 @@ import { fileURLToPath } from 'node:url';
 import { readPairs, parse, toPolylines } from '../rome-rear-3d/dxf.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-const OUT = path.join(HERE, '../../projects/assets/plans/rome-first-floor.svg');
+const OUT = path.join(HERE, '../../projects/assets/plans/rome-first-floor-v2.svg');
 const BOX = [322, 1002, 4067, 5067]; // DXF inches: first floor with porch and courtyard
 const VIEW = { x: -0.5, y: 18.5, w: 57.5, h: 64.5 }; // plan feet (y down), crops the empty courtyard
 const LAYERS = {
   base: { wall: 'A-WALL', line: ['A-DOOR', 'A-GLAZ'], fine: ['A-CASE', 'A-FLOR'], head: ['A-WALL-HEAD'], site: ['L-SITE-WALL'] },
   demo: { wall: 'A-WALL-DEMO', line: ['A-DOOR-DEMO'], fine: ['A-CASE-DEMO', 'P-FIXT-DEMO', 'A-FLOR-DEMO'] },
-  new: { wall: 'A-WALL-NEWW', line: ['A-DOOR-NEWW', 'A-GLAZ-NEWW'], fine: ['A-CASE-NEWW', 'P-FIXT-NEWW', 'A-FLOR-NEWW'] },
+  new: { wall: 'A-WALL-NEWW', line: ['A-DOOR-NEWW', 'A-GLAZ-NEWW'], fine: ['A-CASE-NEWW', 'P-FIXT-NEWW', 'A-FLOR-NEWW', 'A-FLOR-APPL-NEWW-1'] },
 };
 // Display names: the DXF room schedule, sentence case. Shortened where the full name crowds the room.
-const SHORT = { 113: 'Rear porch', 105: 'Powder\nroom' }; // \n = line break
+const SHORT = { 113: 'Piazza', 105: 'Powder\nroom' }; // \n = line break
+// Cased openings drawn on the new-wall layer, [x0, x1, y0, y1] in plan feet: left unfilled, faces dashed like other headers.
+const OPENINGS = [[12.94, 16.231, 52.165, 52.999]]; // side entry to kitchen (no door)
+// Rooms whose tagged name is the proposed use: hidden in the Existing and Changes views.
+const RENAMED = new Set(['101', '104', '108']);
+// Labels without a CAD room tag. 'new' shows in Proposed only, 'old' in Existing and Changes only.
+const EXTRA = [{ id: 'scullery', name: 'Scullery', when: 'new', at: [23.1, 50.6] },
+  { id: '108', name: 'Kitchen', when: 'old', tag: '108' }, // the original kitchen, at its room tag
+  { id: '101', name: 'Parlor', when: 'old', tag: '101' }, // probable earlier use of the front-left room
+  { id: '104', name: 'Dining room', when: 'old', tag: '104' }]; // probable earlier use of the front-right room
 const SKIP = new Set(['103', '110']); // front stoop (tag sits on the door swings); garage storage (about 4 ft wide)
 const NEW_ROOMS = new Set(['113']); // exists only in the proposed plan
 const MINOR = new Set(['105', '106', '107', '109', '112']); // hidden on narrow screens
@@ -80,7 +89,9 @@ function expand(e, xf, layer, depth = 0) {
     if (!b || depth > 4) return [];
     const bx = g(b, 10), by = g(b, 20), ix = g(e, 10), iy = g(e, 20), sx = g(e, 41, 1), sy = g(e, 42, 1), r = g(e, 50) * Math.PI / 180;
     const inner = ([x, y]) => { const u = (x - bx) * sx, v = (y - by) * sy; return xf([ix + u * Math.cos(r) - v * Math.sin(r), iy + u * Math.sin(r) + v * Math.cos(r)]); };
-    return blockEntities(b).flatMap((c) => expand(c, inner, L, depth + 1));
+    // Fixture blocks are dynamic too: unused views are flagged invisible (group 60), and their arcs are not door swings.
+    const ents = L.startsWith('P-FIXT') ? (b.ents || []).filter((c) => g(c, 60) !== 1) : blockEntities(b);
+    return ents.flatMap((c) => expand(c, inner, L, depth + 1));
   }
   return polys(e).map((p) => ({ layer: L, pts: p.map(xf) }));
 }
@@ -166,7 +177,8 @@ function trace(m, name) {
 }
 const px = { base: raster('A-WALL', 'w'), demo: raster('A-WALL-DEMO', 'dm'), new: raster('A-WALL-NEWW', 'nw') };
 const existing = regions([{ key: 'base', px: px.base }, { key: 'demo', px: px.demo }], ptSeeds.concat(glaz('A-GLAZ')));
-const proposed = regions([{ key: 'base', px: px.base }, { key: 'new', px: px.new }], ptSeeds.concat(glaz(['A-GLAZ', 'A-GLAZ-NEWW'])));
+const openSeeds = OPENINGS.map(([a, b, c, e]) => [(a + b) / 2 * S, (c + e) / 2 * S]);
+const proposed = regions([{ key: 'base', px: px.base }, { key: 'new', px: px.new }], ptSeeds.concat(glaz(['A-GLAZ', 'A-GLAZ-NEWW']), openSeeds));
 const baseMask = existing.base.map((v, i) => v | proposed.base[i]);
 const poche = { base: trace(baseMask, 'base'), demo: trace(existing.demo, 'demo'), new: trace(proposed.new, 'new') };
 fs.rmSync(tmp, { recursive: true, force: true });
@@ -183,16 +195,31 @@ function pathData(list) {
   return out;
 }
 const el = (cls, list) => { const dd = pathData(list); return dd ? `<path class="${cls}" d="${dd}"/>` : ''; };
+// Splits horizontal wall faces at each opening: [solid runs, header runs].
+function splitOpenings(list) {
+  const solid = [], head = [], near = (u, v) => Math.abs(u - v) < 0.01;
+  for (const p of list) for (let i = 1; i < p.length; i++) {
+    const a = p[i - 1], b = p[i], lo = Math.min(a[0], b[0]), hi = Math.max(a[0], b[0]);
+    const o = OPENINGS.find(([x0, x1, y0, y1]) => near(a[1], b[1]) && (near(a[1], y0) || near(a[1], y1)) && hi > x0 + 0.01 && lo < x1 - 0.01);
+    if (!o) { solid.push([a, b]); continue; }
+    const y = a[1];
+    if (lo < o[0] - 0.01) solid.push([[lo, y], [o[0], y]]);
+    if (hi > o[1] + 0.01) solid.push([[o[1], y], [hi, y]]);
+    head.push([[Math.max(lo, o[0]), y], [Math.min(hi, o[1]), y]]);
+  }
+  return [solid, head];
+}
 function group(key) {
   const L = LAYERS[key];
+  const [walls, openings] = key === 'new' ? splitOpenings(lay(L.wall)) : [lay(L.wall), []];
   return `<g class="rp-${key}">` +
     (L.site ? el('rp-site', lay(L.site)) : '') +
     el('rp-fine', lay(L.fine)) + (L.head ? el('rp-head', lay(L.head)) : '') + el('rp-line', lay(L.line)) +
-    (poche[key] ? `<path class="rp-poche" fill-rule="evenodd" d="${poche[key]}"/>` : '') + el('rp-wall', lay(L.wall)) + '</g>';
+    (poche[key] ? `<path class="rp-poche" fill-rule="evenodd" d="${poche[key]}"/>` : '') + el('rp-wall', walls) + el('rp-head', openings) + '</g>';
 }
 const label = (t) => {
   const [dx, dy] = NUDGE[t.id] || [0, 0];
-  const cls = ['rp-label', MINOR.has(t.id) ? 'is-minor' : '', NEW_ROOMS.has(t.id) ? 'is-new' : ''].filter(Boolean).join(' ');
+  const cls = ['rp-label', MINOR.has(t.id) ? 'is-minor' : '', NEW_ROOMS.has(t.id) || RENAMED.has(t.id) ? 'is-new' : ''].filter(Boolean).join(' ');
   const x = f2(t.at[0] + dx), lines = (SHORT[t.id] || names[t.id]).split('\n');
   const body = lines.length < 2 ? lines[0] : lines.map((s, i) => `<tspan x="${x}" dy="${i ? 1.15 : -0.575 * (lines.length - 1)}">${s}</tspan>`).join('');
   const base = t.at[1] + t.h * 0.5 + dy; // data-cy: visual centre, for the page's HTML labels
@@ -204,11 +231,16 @@ const scale = `<g class="rp-scale"><path class="rp-line" d="M${sx} ${sy}h10M${sx
 
 const css = `.rp-poche{fill:#1a1b12}.rp-wall,.rp-line,.rp-fine,.rp-head,.rp-site{fill:none;stroke:#1a1b12;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}` +
   `.rp-wall{stroke-width:.8px}.rp-line{stroke-width:.8px}.rp-fine{stroke:#5a5d55;stroke-width:.55px}.rp-head{stroke:#5a5d55;stroke-width:.55px;stroke-dasharray:4 3}.rp-site{stroke:#5a5d55;stroke-width:.8px}` +
-  `.rp-demo{display:none}.rp-new .rp-poche{fill:#5f8a5c}.rp-new .rp-wall,.rp-new .rp-line,.rp-new .rp-fine{stroke:#3f6a45}` +
+  `.rp-demo,.rp-label.is-old{display:none}.rp-new .rp-poche{fill:#5f8a5c}.rp-new .rp-wall,.rp-new .rp-line,.rp-new .rp-fine,.rp-new .rp-head{stroke:#3f6a45}` +
   `.rp-label,.rp-scale-label{font-family:"Noto Sans",Arial,sans-serif;font-size:.95px;letter-spacing:.04px;fill:#5a5d55;text-anchor:middle}`;
+const extra = EXTRA.map((r) => {
+  const t = tags.find((v) => v.id === r.tag);
+  const [x, y] = t ? [+f2(t.at[0]), +f2(t.at[1] + t.h * 0.5)] : r.at;
+  return `<text class="rp-label is-${r.when}" data-room="${r.id}" data-cy="${f2(y - 0.33)}" x="${x}" y="${y}">${r.name}</text>`;
+}).join('');
 const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${VIEW.x} ${VIEW.y} ${VIEW.w} ${VIEW.h}" width="${VIEW.w * 16}" height="${VIEW.h * 16}" class="rome-plan">` +
   `<title>First-floor plan, proposed</title><style>${css}</style>` +
-  group('base') + group('demo') + group('new') + `<g class="rp-labels">${tags.map(label).join('')}</g>` + scale + '</svg>\n';
+  group('base') + group('demo') + group('new') + `<g class="rp-labels">${tags.map(label).join('')}${extra}</g>` + scale + '</svg>\n';
 fs.mkdirSync(path.dirname(OUT), { recursive: true });
 fs.writeFileSync(OUT, svg);
 const kb = (s) => `${(s.length / 1024).toFixed(0)} KB`;

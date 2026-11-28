@@ -122,7 +122,7 @@ Editable model of the Rome house rear (existing) with the proposed porch, rear e
 
 ## Rome first-floor plan (`tools/rome-plans/`)
 
-`node tools/rome-plans/export.mjs` (needs rsvg-convert, magick, autotrace) writes `projects/assets/plans/rome-first-floor.svg`
+`node tools/rome-plans/export.mjs` (needs rsvg-convert, magick, autotrace) writes `projects/assets/plans/rome-first-floor-v2.svg`
 from the DXF: layer groups `.rp-base` / `.rp-demo` / `.rp-new`, room names from the DXF room schedule, wall poché by
 flood fill. `projects/rome-renovation/rome-renovation.js` inlines it with Existing / Changes / Proposed tabs (copy and alt
 text in projects-data.js); without the script the SVG shows as a plain image of the proposed plan.
