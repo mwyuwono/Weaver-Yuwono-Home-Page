@@ -32,6 +32,10 @@ Preview locally with `python3 -m http.server 8765` from the repo root.
 
 Hold every new project to the standard set by Andover Trask (Nov 2026):
 
+- **Save facts, then write.** Before drafting or rewriting copy, follow `Tasks/Weaver-Yuwono Website/WRITING_STANDARD.txt`
+  in the Bullfinch Drive folder. Save every project fact Matt supplies to that task's
+  `Evidence/Notes/<project>-project-facts.txt` in the same turn, and read that record before asking him anything.
+  Fact records stay in Bullfinch, never in this public repo.
 - **Evidence first.** Inventory the Drive sources and public coverage before writing. Every fact needs a source
   (a Drive file, press, or Matt's word). When sources conflict (dates, names, sale wording), ask Matt rather than
   choosing. Never infer product names, materials or credits from how something looks. Present as Matt's
