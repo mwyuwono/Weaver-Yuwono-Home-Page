@@ -92,7 +92,7 @@ window.WY_PROJECTS = [
     facts: [
       { label: 'Role', value: 'Designer' },
       { label: 'Existing house', value: '1890s, about 2,500 sq ft' },
-      { label: 'Scope', value: 'Kitchen, scullery, bathrooms, closets and piazza' },
+      { label: 'Scope', value: 'Kitchen, laundry, bathrooms, closets and piazza' },
       { label: 'Drawings', value: 'AutoCAD plans, elevations and renderings' }
     ],
     card: {
@@ -108,18 +108,18 @@ window.WY_PROJECTS = [
     },
     features: [
       {
-        heading: 'The kitchen and scullery',
+        heading: 'The kitchen and laundry',
         body: [
           'The original kitchen was at the back of the house, in a room intended for staff and likely used by a cook rather than the family. That arrangement does not fit the way we live. I moved the kitchen into a larger room at the front, off the entry hall, with a peninsula for the sink and the range along the hall wall.',
-          'Behind the kitchen, a large scullery closes off from both the kitchen and the hall with pocket doors. It gives us a second place to clear dishes while entertaining and keeps the main kitchen attractive and tidy. Guests arriving from the side porch come into a small entry that opens directly to the kitchen.',
+          'Behind the kitchen, a large laundry room closes off from both the kitchen and the hall with pocket doors. It also gives us a second place to clear dishes while entertaining and keeps the main kitchen attractive and tidy. Guests arriving from the side porch come into a small entry that opens directly to the kitchen.',
           'The plan shows the house as we found it, the removals and the proposed layout, with new construction in green.'
         ],
         images: [
           {
             // Drawn from the AutoCAD file by tools/rome-plans/export.mjs; rome-renovation.js adds the state tabs.
-            src: '../assets/plans/rome-first-floor-v2.svg',
+            src: '../assets/plans/rome-first-floor-v3.svg',
             shape: 'plan',
-            alt: 'Proposed first-floor plan, with new construction in green: a kitchen at front left with a peninsula, a scullery behind it with two pocket doors, an entry from the side porch that opens to the kitchen, new powder-room fixtures, and the piazza with its fireplace on the courtyard',
+            alt: 'Proposed first-floor plan, with new construction in green: a kitchen at front left with a peninsula, a laundry room behind it with two pocket doors, an entry from the side porch that opens to the kitchen, new powder-room fixtures, and the piazza with its fireplace on the courtyard',
             plan: {
               initial: 'proposed',
               states: [
@@ -136,7 +136,7 @@ window.WY_PROJECTS = [
                 {
                   id: 'proposed',
                   label: 'Proposed',
-                  alt: 'Proposed first-floor plan, with new construction in green: a kitchen at front left with a peninsula, a scullery behind it with two pocket doors, an entry from the side porch that opens to the kitchen, new powder-room fixtures, and the piazza with its fireplace on the courtyard'
+                  alt: 'Proposed first-floor plan, with new construction in green: a kitchen at front left with a peninsula, a laundry room behind it with two pocket doors, an entry from the side porch that opens to the kitchen, new powder-room fixtures, and the piazza with its fireplace on the courtyard'
                 }
               ],
               legend: { existing: 'Existing walls', removed: 'Removed', new: 'New construction' }
@@ -201,29 +201,13 @@ window.WY_PROJECTS = [
         heading: 'Bathrooms and closets',
         body: [
           'An 1890s house was never planned for the bathrooms and amenities we use today. As far as we can tell, this one was built without electricity, and any early plumbing would have been very primitive. Upstairs, I reconfigured the rooms to make space for full-size bathrooms and ample closets.',
-          'The primary bath drawings detail marble trim and a recessed shower niche. In the guest bath, storage is set into the wall beside the sink, behind a flush door.'
-        ],
-        grid: true,
-        images: [
-          {
-            src: '../assets/images/rome-primary-bath-elevation.webp',
-            alt: 'Primary bath elevation showing the fireplace surround between two windows',
-            label: 'A203',
-            caption: 'Primary bath, fireplace wall'
-          },
-          {
-            src: '../assets/images/rome-guest-bath-elevation.webp',
-            alt: 'Guest bath elevation with a pedestal sink and a section through the adjacent concealed storage',
-            label: 'A204',
-            caption: 'Guest bath, concealed storage beside the sink'
-          }
+          'In the guest bath, the shower and toilet each have their own door, and a closet and a small wall cabinet sit beside the sink.'
         ]
       }
     ],
     sheets: [
       { src: '../assets/sheets/rome-renovation-01.jpg', full: '../assets/sheets/rome-renovation-01.svg', label: 'A101', title: 'Existing conditions, as built' },
-      { src: '../assets/sheets/rome-renovation-06.jpg', full: '../assets/sheets/rome-renovation-06.svg', label: 'A201', title: 'Rear porch addition, elevations' },
-      { src: '../assets/sheets/rome-renovation-08.jpg', full: '../assets/sheets/rome-renovation-08.svg', label: 'A203', title: 'Primary bath' }
+      { src: '../assets/sheets/rome-renovation-06.jpg', full: '../assets/sheets/rome-renovation-06.svg', label: 'A201', title: 'Rear porch addition, elevations' }
     ]
   },
   {

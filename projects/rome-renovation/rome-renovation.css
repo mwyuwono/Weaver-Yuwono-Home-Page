@@ -99,7 +99,20 @@
   [data-project="rome-renovation"] .case-compare__knob { transition: background-color 0.15s; }
 }
 
-/* First-floor plan (projects/assets/plans/rome-first-floor-v2.svg, enhanced by rome-renovation.js): one plan with
+/* Line drawings: white in the image takes the paper colour behind it. */
+[data-project="rome-renovation"] .case-sheet a,
+[data-project="rome-renovation"] .case-feature a:has(> img[src*="elevation"]) {
+  display: block;
+  background: var(--case-paper);
+  border-radius: 8px;
+}
+[data-project="rome-renovation"] .case-sheet img,
+[data-project="rome-renovation"] .case-feature img[src*="elevation"] {
+  background: transparent;
+  mix-blend-mode: multiply;
+}
+
+/* First-floor plan (projects/assets/plans/rome-first-floor-v3.svg, enhanced by rome-renovation.js): one plan with
    Existing / Changes / Proposed tabs. The figure's data-state picks which layer groups show. */
 [data-project="rome-renovation"] .is-plan.is-enhanced {
   --rp-removed: #b4572e;

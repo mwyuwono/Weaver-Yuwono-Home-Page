@@ -1,4 +1,4 @@
-// Rome first-floor plan: DXF -> one layered SVG for the case page (projects/assets/plans/rome-first-floor-v2.svg).
+// Rome first-floor plan: DXF -> one layered SVG for the case page (projects/assets/plans/rome-first-floor-v3.svg).
 //   node tools/rome-plans/export.mjs            (needs rsvg-convert, magick and autotrace from Homebrew)
 // Source: the DXF read by ../rome-rear-3d/dxf.mjs (path in its gitignored sources.local.json). The plan used is the copy
 // near DXF y 4090–5034, the one with the rear porch that matches the plotted A102/A104 sheets (see the note in dxf.mjs).
@@ -14,7 +14,7 @@ import { fileURLToPath } from 'node:url';
 import { readPairs, parse, toPolylines } from '../rome-rear-3d/dxf.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-const OUT = path.join(HERE, '../../projects/assets/plans/rome-first-floor-v2.svg');
+const OUT = path.join(HERE, '../../projects/assets/plans/rome-first-floor-v3.svg');
 const BOX = [322, 1002, 4067, 5067]; // DXF inches: first floor with porch and courtyard
 const VIEW = { x: -0.5, y: 18.5, w: 57.5, h: 64.5 }; // plan feet (y down), crops the empty courtyard
 const LAYERS = {
@@ -29,7 +29,7 @@ const OPENINGS = [[12.94, 16.231, 52.165, 52.999]]; // side entry to kitchen (no
 // Rooms whose tagged name is the proposed use: hidden in the Existing and Changes views.
 const RENAMED = new Set(['101', '104', '108']);
 // Labels without a CAD room tag. 'new' shows in Proposed only, 'old' in Existing and Changes only.
-const EXTRA = [{ id: 'scullery', name: 'Scullery', when: 'new', at: [23.1, 50.6] },
+const EXTRA = [{ id: 'laundry', name: 'Laundry', when: 'new', at: [23.1, 50.6] },
   { id: '108', name: 'Kitchen', when: 'old', tag: '108' }, // the original kitchen, at its room tag
   { id: '101', name: 'Parlor', when: 'old', tag: '101' }, // probable earlier use of the front-left room
   { id: '104', name: 'Dining room', when: 'old', tag: '104' }]; // probable earlier use of the front-right room
