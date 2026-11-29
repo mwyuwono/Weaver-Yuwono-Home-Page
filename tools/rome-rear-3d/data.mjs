@@ -24,11 +24,23 @@ export const eastBlock = { // 108/208 two-storey block with the rear gable [A104
   ridgeOuter: 30.3,   // top of roof at the peak [A201]
   eaveOverhang: 0.9, rakeOverhang: 0.6, roofT: 0.7,
 };
-export const westBlock = { // 101/203/201 block; E–W ridge, west gable to the street [recon from IMG_5536 + front photo]
+export const westBlock = { // 101/203/201 block; E–W ridge, asymmetric west gable to the side street [owner photo album 257/258/090, Nov 2026]
   x0: 10.04, x1: 34.77, y0: 1.91, y1: 29.86,
-  ridgeY: 21.8, ridgeInner: 29.45, pitch: 0.9, // north eave = 22.2 like the east block [photo IMG_0429]
+  // ridge ~38% of the depth from the rear wall (10.56 ft) [album 257/258; was 21.8, i.e. 8.06 ft, from equal pitches]
+  ridgeY: 19.3, ridgeInner: 29.45,
+  eaveN: 22.2,  // rear rake stops at a bracketed return at the second-floor ceiling, like the east block [photo IMG_0429, album 257]
+  eaveS: 11.55, // front rake runs past a mid-rake bracket down to just above the garage/porch hip roof [album 257/258]
   eaveOverhang: 0.9, rakeOverhang: 0.6, roofT: 0.7,
 };
+// derived west-block roof: pitches of the two slopes (rear ≈ 8.2/12, front ≈ 12.3/12), underside / top surface heights at plan y
+export const westRoof = (() => {
+  const w = westBlock, pN = (w.ridgeInner - w.eaveN) / (w.y1 - w.ridgeY), pS = (w.ridgeInner - w.eaveS) / (w.ridgeY - w.y0);
+  const dzN = w.roofT * Math.hypot(1, pN), dzS = w.roofT * Math.hypot(1, pS);
+  const under = (y) => Math.min(w.ridgeInner - pS * (w.ridgeY - y), w.ridgeInner - pN * (y - w.ridgeY));
+  const top = (y) => Math.min(w.ridgeInner + dzS - pS * (w.ridgeY - y), w.ridgeInner + dzN - pN * (y - w.ridgeY));
+  const ridgeTopY = w.ridgeY + (dzN - dzS) / (pN + pS);
+  return { pN, pS, dzN, dzS, under, top, ridgeTopY, ridgeTopZ: top(ridgeTopY) };
+})();
 export const entry109 = { x0: 26.41, x1: 34.77, y0: 29.86, y1: 33.0 }; // rear entry, flush with 108 face [A101]
 export const shedRoof = { // existing shed roof over 109 and the recess [A101 dashed eave line y 34.0; photos]
   x0: 20.53, xSplit: 26.41, x1: 34.77, yWall: 29.86, zWall: 11.6, yEave: 34.0, zEave: 9.4, t: 0.45,
@@ -51,9 +63,10 @@ export const winExisting = [
   { id: 'garage-N-east', face: 'N', at: 40.62, s0: 16.49, s1: 19.25, z0: 3.4, z1: 7.15, cols: 2, rows: 1 },
   // 101 window in the recess, y 29.86 [A101 22.09–24.94; A201 sill 1.6, head 8.8]
   { id: '101-N', face: 'N', at: 29.86, s0: 22.09, s1: 24.94, z0: 1.6, z1: 8.8, cols: 2, rows: 4 },
-  // 109 face y 33.0: window / door / window [A101; heights IMG_5841]
-  { id: '109-N-west', face: 'N', at: 33.0, s0: 27.08, s1: 29.18, z0: 4.1, z1: 7.6, cols: 1, rows: 2 },
-  { id: '109-N-east', face: 'N', at: 33.0, s0: 32.49, s1: 34.6, z0: 4.1, z1: 7.6, cols: 1, rows: 2 },
+  // 109 face y 33.0: window / door / window [A101 x]. z [photo IMG_0429, Nov 2026]: frame corners unprojected through the solved
+  // camera onto y = 33.0, corrected +0.2 ft by the wall foot (reads −0.1 to −0.35); frames 3.9–7.1 (was 4.1–7.6 from IMG_5841)
+  { id: '109-N-west', face: 'N', at: 33.0, s0: 27.08, s1: 29.18, z0: 3.85, z1: 7.15, cols: 1, rows: 2 },
+  { id: '109-N-east', face: 'N', at: 33.0, s0: 32.49, s1: 34.6, z0: 3.85, z1: 7.15, cols: 1, rows: 2 },
   // 108 study, y 33.01 [A104 37.01–39.77, 47.51–50.25; A201 4.3–9.1]
   { id: '108-N-west', face: 'N', at: 33.01, s0: 37.01, s1: 39.77, z0: 4.4, z1: 9.0, cols: 2, rows: 2 },
   { id: '108-N-east', face: 'N', at: 33.01, s0: 47.51, s1: 50.25, z0: 4.4, z1: 9.0, cols: 2, rows: 2 },
@@ -68,18 +81,33 @@ export const ventsExisting = [ // 208 attic vents [A201 x 40.5–42.2, 45.0–46
   { id: '208-vent-east', at: 33.01, s0: 45.0, s1: 46.65, z0: 23.1, z1: 25.4 },
 ];
 export const doorsExisting = [
-  { id: '109-door', face: 'N', at: 33.0, s0: 29.56, s1: 32.16, z0: 1.15, z1: 7.95, glazed: true }, // [A101; IMG_5841]
-  { id: '110-door-north', face: 'E', at: 20.53, s0: 36.95, s1: 39.65, z0: 0.15, z1: 7.0 },        // kept [A101/A104]
-  { id: '110-door-south', face: 'E', at: 20.53, s0: 32.75, s1: 35.15, z0: 0.15, z1: 7.0, removed: true }, // infilled [A102/A104]
+  // 109: x [A101]; z [photo IMG_0429, same method as the 109 windows]: threshold 0.6, head 7.4 (was 1.15–7.95, ~0.55 ft high)
+  { id: '109-door', face: 'N', at: 33.0, s0: 29.56, s1: 32.16, z0: 0.6, z1: 7.4, glazed: true },
+  // 110 pair: widths [photo IMG_0430, Nov 2026]: leaf edges unprojected onto x = 20.53 (the 110/garage NE corner reads 40.76
+  // for 40.62, so ±0.15 ft). Leaves ~3.4 ft wide; A101/A104 draw 2.4 / 2.7 ft openings. Heights [A101/A104] unchanged.
+  { id: '110-door-north', face: 'E', at: 20.53, s0: 36.4, s1: 39.75, z0: 0.15, z1: 7.0 },          // kept [A104]
+  { id: '110-door-south', face: 'E', at: 20.53, s0: 32.05, s1: 35.4, z0: 0.15, z1: 7.0, removed: true }, // infilled [A102/A104]
   { id: '111-garage-door', face: 'W', at: 0.29, s0: 30.6, s1: 38.6, z0: 0.0, z1: 7.2, garage: true }, // [A101 opening; IMG_5536]
 ];
 
 // ---------------------------------------------------------------- site
 export const site = {
   courtyard: [[0.5, 29.5], [0.5, 66.95], [55.9, 61.25], [55.9, 29.5]], // [A104/V101 walls]
-  northWall: { a: [0.96, 66.7], b: [56.74, 60.97], t: 0.75, h: 7.5, fence: 3.5 },   // retaining wall + iron fence [A104; IMG_0430]
-  eastWall: { x0: 55.91, x1: 56.74, y0: 33.01, y1: 60.6, h: 5.0, fence: 3.5 },       // [A104; IMG_0429]
-  westWall: { x0: 0.13, x1: 0.96, y0: 56.71, y1: 67.08, h: 6.0 },                    // [A104]
+  // Retaining walls to the owner's tape measurements [Matt field, photos 07/08/09, 2026-11-29] unless tagged [photo estimate].
+  // Tops are height profiles (ft above courtyard paving), not flat: northWallTop(x), eastWall.prof, westWall.prof.
+  northWall: { a: [0.96, 66.7], b: [56.74, 60.97], t: 0.75,                          // plan line [A104]; 54'10" between ends [Matt field, photo 07/08/09]
+    h0: 9.0, h1: 14.0,                                                               // 9.0 ft at the west (gate) end, 14.0 ft at the east corner, top straight between [Matt field]
+    fenceBoard: 5.0,                                                                 // neighbour's board fence on top, ~5 ft [photo estimate]
+    fenceIron: 3.5, ironLen: 12 },                                                   // iron fence at the west end [photo]; its 3.5 ft height and 12 ft length are ASSUMED
+  // east wall, d = distance south from the north-wall corner (y = y1 - d) toward the house; [d, top z] stations, a repeated d is a vertical step
+  eastWall: { x0: 55.91, x1: 56.74, y0: 33.01, y1: 60.6,
+    prof: [[0, 14.0], [3.92, 14.0],                                                  // full height [Matt field]
+      [3.92, 10.5], [13.60, 10.5],                                                   // lower section ~10.5 ft [photo estimate: FLAG]
+      [13.60, 4.62], [23.42, 2.58],                                                  // low wall sloping 4.62 -> 2.58 [Matt field]
+      [23.42, 0.645], [24.46, 0.645], [24.46, 1.29], [25.5, 1.29], [25.5, 1.935], [26.54, 1.935], [26.54, 2.58], [27.58, 2.58]], // 4 steps, 4'2" wide, rising 2.58 to the side path at the house wall [Matt field; riser split and direction ASSUMED]
+    steps: { x0: 52.57, x1: 55.91, d0: 23.42, d1: 27.58, rise: 2.58, n: 4 } },       // flight 4'2" wide ends at the porch east wall (x 52.47) [A104]
+  westWall: { x0: 0.13, x1: 0.96, y0: 56.71, y1: 67.08,                              // angled return by the gate
+    prof: [[67.08, 9.0], [56.71, 7.0]] },                                            // [y, top z]: 9 ft at the north corner [Matt field]; 7 ft at the gate pier [Matt field, outside of the pier]; slope between [photo estimate]
   gate: { x: 0.55, y0: 40.75, y1: 56.6, h: 6.0 },                                      // double iron gate [A104 gap; IMG_0430, Image 40]
   planter: { cx: 31.0, cy: 47.3, r: 2.65, wall: 0.36, h: 0.6 },                        // existing [photo, ±~1.5 ft]; removed in the renovation [Matt]
 };
@@ -125,7 +153,49 @@ export const rearEntry = { // 109 extension: open bay with Roman-lattice railing
     panelTop: 11.35, panelT: 0.45, keyZ: [10.71, 11.23], keyUnit: 0.727,
   },
 };
-export const garden = { // conceptual planted courtyard [decision]
-  driveCourt: [[0.5, 40.62], [0.5, 56.7], [24.0, 56.7], [24.0, 40.62], [26.41, 40.62], [26.41, 33.0], [20.53, 33.0], [20.53, 40.62]],
+// inner (south) face of the north retaining wall at plan x [A104 wall line]
+export const wallY = (x) => { const w = site.northWall; return w.a[1] + (w.b[1] - w.a[1]) * (x - w.a[0]) / (w.b[0] - w.a[0]) - w.t / 2; };
+// north retaining wall top (z) at plan x: straight 9 -> 14 ft from the west end to the east corner [Matt field]
+export const northWallTop = (x) => { const w = site.northWall, f = Math.min(1, Math.max(0, (x - w.a[0]) / (w.b[0] - w.a[0]))); return w.h0 + (w.h1 - w.h0) * f; };
+// top of a [station, z] profile at station s (linear between stations)
+export const profTop = (prof, s) => { for (let i = 0; i < prof.length - 1; i++) { const [s0, z0] = prof[i], [s1, z1] = prof[i + 1]; if (s1 !== s0 && (s - s0) * (s - s1) <= 0) return z0 + (z1 - z0) * (s - s0) / (s1 - s0); } return prof[prof.length - 1][1]; };
+// Ground above the walls: APPROXIMATE grade from contours, not a survey (no sheet gives it). Ground meets the wall tops (9 -> 14 ft along the
+// north wall), then rises gently: ~+11 ft over the next ~130 ft north [Google Earth 2 m contours: ~665 ft at the wall line, ~676 ft beyond
+// the neighbouring house, 694 ft at the clock tower ~95 m away; Matt, Nov 2026]. Within the model's 40 ft depth that is ~3.4 ft.
+export const upperGradeZ = (d, x) => northWallTop(x) + upperGrade.slope * Math.max(0, d);
+export const upperGrade = { slope: 11 / 130, depth: 40, x0: 0.13, x1: 56.74 }; // z = northWallTop(x) + slope·d, d = ft north of the wall
+
+export const garden = { // walled "secret garden" [Matt, Nov 2026: approved renderings rome-courtyard-proposed-v2, rome-gate-proposed;
+  // loose, organic planting; gravel court with stone stepping paths; zinc or terra cotta planters; walls parged a quiet neutral]
+  driveCourt: [[0.5, 40.62], [0.5, 56.7], [24.0, 56.7], [24.0, 40.62], [26.41, 40.62], [26.41, 33.0], [20.53, 33.0], [20.53, 40.62]], // gravel, kept clear [decision]
+  floor: 'gravel', // whole courtyard floor: pea gravel, as in both approved renderings (replaces the 2021 aggregate paving)
+  beds: [ // planting beds (plan polygons; edges drawn loose on purpose) [conceptual, after the approved renderings]
+    { id: 'north-west', poly: [[1.0, 57.5], [6.0, 57.9], [11.5, 57.3], [17.0, 57.8], [22.5, 57.3], [24.4, 56.6], [24.9, 53.4], [26.6, 51.6],
+      [29.2, 51.0], [32.3, 51.3], [32.4, 54.9], [35.5, 55.4], [38.6, 55.0], [41.7, 56.0], [41.8, 58.9], [40.5, 59.3], [40.5, 'wall'], [1.0, 'wall']] },
+    { id: 'north-east', poly: [[45.4, 55.9], [47.6, 55.1], [50.4, 55.5], [52.6, 54.7], [52.65, 33.15], [55.85, 33.15], [55.85, 'wall'],
+      [46.8, 'wall'], [46.8, 59.3], [45.5, 58.8]] },
+    { id: 'rear-entry', poly: [[26.6, 39.85], [32.45, 39.85], [32.45, 45.2], [30.2, 45.9], [27.4, 45.5], [24.4, 46.3], [24.3, 41.0], [26.6, 40.9]] },
+  ],
+  paths: [ // irregular stone steppers set in the gravel [approved renderings]
+    { id: 'porch-steps-to-court', w: 2.6, pts: [[32.6, 47.6], [29.6, 48.1], [26.9, 49.0], [24.1, 49.4]] },
+    { id: 'porch-to-wall-bench', w: 2.4, pts: [[43.6, 53.7], [43.1, 56.4], [43.6, 59.0]] }, // on the fireplace / pediment axis
+  ],
+  landing: { x0: 40.6, x1: 46.6, y0: 59.0 }, // gravel sitting place at the foot of the wall (to the wall face)
+  bench: { x0: 42.1, x1: 45.1, d: 1.6, seat: 1.5, back: 3.0 }, // stone bench against the wall [conceptual]
+  planters: [ // [decision: classic weathered zinc or terra cotta only]
+    { id: 'pot-110-door', mat: 'terracotta', x: 21.6, y: 34.9, r0: 0.75, r1: 0.95, h: 1.9, plant: 1.2 }, // by the kept door, as in the gate rendering
+    { id: 'pot-110-door-2', mat: 'terracotta', x: 21.3, y: 33.55, r0: 0.5, r1: 0.65, h: 1.3, plant: 0.8 },  // (in front of the infilled door)
+    { id: 'pot-porch-hearth', mat: 'terracotta', x: 39.4, y: 34.6, r0: 0.75, r1: 1.0, h: 2.0, z: 1.0, plant: 1.3 }, // on the porch floor
+    { id: 'pot-porch-steps', mat: 'terracotta', x: 33.3, y: 53.6, r0: 0.6, r1: 0.8, h: 1.6, plant: 1.0 },
+    { id: 'zinc-bench-west', mat: 'zinc', x: 41.25, y: 60.9, r0: 0.6, r1: 0.7, h: 1.8, plant: 1.0, square: true },
+    { id: 'zinc-bench-east', mat: 'zinc', x: 45.95, y: 60.6, r0: 0.6, r1: 0.7, h: 1.8, plant: 1.0, square: true },
+  ],
+  climbers: [ // roses / hydrangea vine on the parged walls: [x0, x1] along the north wall, height
+    { x0: 4.0, x1: 9.0, h: 6.8 }, { x0: 15.0, x1: 19.5, h: 6.2 }, { x0: 27.0, x1: 33.0, h: 7.0 }, { x0: 48.5, x1: 54.0, h: 6.5 },
+  ],
+  trees: [ // small multi-stem trees (e.g. dogwood) [conceptual]
+    { x: 8.6, y: 61.6, h: 10.5, r: 3.0 }, { x: 51.6, y: 57.6, h: 11.0, r: 3.2 },
+  ],
+  plantSeed: 831, plantSpacing: 1.7, // scatter density for shrubs / perennials / ferns inside the beds
 };
 export const cameras = { garageSide: null }; // filled by build.mjs (sightline search)

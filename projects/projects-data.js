@@ -239,6 +239,10 @@ window.WY_PROJECTS = [
             src: '../assets/images/rome-rear-wash-v2.webp',
             alt: 'Ink-and-wash elevation of the rear: the pedimented piazza with two Doric columns and a standing-seam roof, the exposed brick chimney with an outdoor fireplace, a Greek-key parapet over the rear entry, and the hipped garage wing at right',
             caption: 'Rear elevation with the piazza, ink-and-wash rendering'
+          },
+          {
+            src: '../assets/images/rome-courtyard-section.webp',
+            alt: 'Section through the side wing, the new piazza and the walled courtyard, where the retaining wall rises 9 to 14 feet under a board fence. Below, a site section shows the ground rising about 60 feet from the street past the house to the city clock tower.'
           }
         ]
       },

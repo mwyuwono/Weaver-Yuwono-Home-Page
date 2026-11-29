@@ -18,6 +18,9 @@ const photoCam = view === 'photo' ? await fetch(`./cameras/${q.get('cam')}.camer
 const maskKind = q.get('mask'); // 'proposed' | 'removed' | null
 // &clay=1: untextured massing (one off-white material, grey glazing, ink edges; garden hidden) for rendering references.
 const clay = q.has('clay');
+// &drawing=1: drawing style for presentation axonometrics: paper ground, flat muted tones, ink edges, garden shown.
+const drawing = q.has('drawing');
+const PAPER = '#f8f7f3';
 const VW = photoCam ? photoCam.width : innerWidth, VH = photoCam ? photoCam.height : innerHeight;
 const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
 renderer.setPixelRatio(q.has('shot') || photoCam ? 1 : Math.min(2, devicePixelRatio));
@@ -31,7 +34,7 @@ renderer.outputColorSpace = THREE.SRGBColorSpace;
 document.body.appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(maskKind ? '#000000' : clay ? '#ffffff' : view === 'rear' || view === 'plan' ? '#eef0f1' : '#dfe7ec');
+scene.background = new THREE.Color(maskKind ? '#000000' : drawing ? PAPER : clay ? '#ffffff' : view === 'rear' || view === 'plan' ? '#eef0f1' : '#dfe7ec');
 
 // lights
 scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
@@ -46,6 +49,13 @@ sun.shadow.mapSize.set(4096, 4096);
 const sc = sun.shadow.camera; sc.left = -28; sc.right = 28; sc.top = 28; sc.bottom = -28; sc.near = 1; sc.far = 120;
 sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.02;
 scene.add(sun, sun.target);
+if (drawing) { // even, slightly warm light; soft shadows to the north-east; colours kept close to the flat tones
+  renderer.toneMapping = THREE.NoToneMapping; scene.environment = null;
+  scene.children.filter((c) => c.isHemisphereLight).forEach((h) => { h.color.set('#ffffff'); h.groundColor.set('#d8d2c6'); h.intensity = 2.1; });
+  sun.intensity = 1.25; sun.color.set('#fffaf0');
+  if (q.get('sun')) sun.position.copy(W3(...q.get('sun').split(',').map(Number)));
+  sun.shadow.radius = 3;
+}
 
 // ---------------------------------------------------------------- procedural textures (UVs are in feet)
 function rng(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
@@ -112,6 +122,10 @@ const [gltf, checks] = await Promise.all([
 const root = gltf.scene;
 const inGroup = (o, re) => { for (let n = o; n && n !== root; n = n.parent) if (re.test(n.name)) return true; return false; };
 const EDGE = new THREE.LineBasicMaterial({ color: 0x3c3c3c, transparent: true, opacity: 0.55 });
+const CUT = drawing && q.get('cut') ? new THREE.Plane(new THREE.Vector3(0, -1, 0), +q.get('cut') * FT) : null;
+if (CUT) renderer.localClippingEnabled = true;
+const EDGE_CUT = new THREE.LineBasicMaterial({ color: 0x1a1b12, transparent: true, opacity: 0.62, clippingPlanes: CUT ? [CUT] : [] });
+const EDGE_INK = new THREE.LineBasicMaterial({ color: 0x1a1b12, transparent: true, opacity: 0.62 }), EDGE_PLANT = new THREE.LineBasicMaterial({ color: 0x5f6e50, transparent: true, opacity: 0.35 });
 const WHITE = new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false }), BLACK = new THREE.MeshBasicMaterial({ color: 0x000000, toneMapped: false });
 root.traverse((o) => {
   const hidden = mode === 'existing' || maskKind === 'removed' ? /^Proposed(_\d+)?$/ : /^Removed(_\d+)?$/;
@@ -121,6 +135,25 @@ root.traverse((o) => {
   if (!o.isMesh) return;
   if (maskKind) { o.material = inGroup(o, maskKind === 'removed' ? /^Removed(_\d+)?$/ : /^Proposed(_\d+)?$/) ? WHITE : BLACK; o.castShadow = o.receiveShadow = false; return; }
   const m = o.material, name = m.name;
+  if (drawing) {
+    const T = { shake_wall: '#e6e0d5', clapboard: '#e6e0d5', trim: '#f6f3ec', trim_shade: '#ddd7cc', roof_shake: '#c9c0b2', metal_roof: '#9f9b94', roof_flat: '#bdb7ad',
+      brick: '#c7a08e', brick_floor: '#cfae9d', firebox: '#3b3531', glass: '#9aa0a3', door: '#c2ad96', garage_door: '#eeeae2', shutter: '#d9d3c7', wood: '#cdb293',
+      iron: '#3b3b38', site_wall: '#e0d8c9', paving_aggregate: '#e4dfd5', gravel: '#ece7dd', stone: '#d3ccbf', lawn: '#c9d1b9', soil: '#cfc2ad',
+      foliage_a: '#a9b893', foliage_b: '#bcc8a6', foliage_c: '#98a985', bloom: '#e2c9d2', bloom_white: '#f3f0e8', trunk: '#8d7f6f',
+      terracotta: '#c98f72', zinc: '#a8acad', ground: PAPER, ground_upper: '#d3d9c2', contour: '#8e977e' };
+    const plant = /^foliage|^bloom|^trunk/.test(name);
+    o.material = new THREE.MeshLambertMaterial({ color: T[name] || '#e6e1d8', polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1, flatShading: plant });
+    o.castShadow = !/ground|paving|gravel|stone|soil/.test(name); o.receiveShadow = true;
+    // &cut=<z ft>: cutaway: the house and its chimneys (not the garage wing, porch roof or garden) are cut level at z; inside = flat cap tone
+    const cutThis = CUT && (inGroup(o, /^Existing(_\d+)?$/) && !inGroup(o, /^Site(_\d+)?$/) && !/Garage[ _]wing|garage-N|111/.test(o.name) || /Brick[ _]surround|Firebox/i.test(o.name)); // GLTFLoader turns spaces into _
+    if (cutThis) {
+      Object.assign(o.material, { clippingPlanes: [CUT], side: THREE.DoubleSide });
+      o.material.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <dithering_fragment>', '#include <dithering_fragment>\n if (!gl_FrontFacing) gl_FragColor = vec4(0.62, 0.59, 0.54, 1.0);'); };
+    }
+    if (!/^(ground|ground_upper|iron|contour)$/.test(name)) o.add(new THREE.LineSegments(new THREE.EdgesGeometry(o.geometry, plant ? 50 : 28), plant ? EDGE_PLANT : cutThis ? EDGE_CUT : EDGE_INK));
+    if (name === 'ground_upper') o.add(new THREE.LineSegments(new THREE.EdgesGeometry(o.geometry, 60), EDGE_INK));
+    return;
+  }
   if (clay) {
     const tone = name === 'glass' ? '#6f7275' : name === 'firebox' ? '#3e3e3e' : name === 'iron' ? '#4a4a4a' : /ground|paving|gravel|lawn|soil/.test(name) ? '#e4e2dd' : '#f1efea';
     o.material = new THREE.MeshStandardMaterial({ color: tone, roughness: 0.95, metalness: 0, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
@@ -152,6 +185,10 @@ if (view === 'photo') {
   // north elevation looking south; cut away everything north of y = 57 (retaining wall, north bed)
   ortho(0, 0, 63, W3(27.5, 140, 15.5), W3(27.5, 0, 15.5), new THREE.Vector3(0, 1, 0));
   renderer.clippingPlanes = [new THREE.Plane(new THREE.Vector3(0, 0, 1), 57 * FT)];
+} else if (q.get('ortho')) { // &ortho=<width ft>&pos=x,y,z&tgt=x,y,z: parallel projection (axonometric) from any direction
+  const num = (k) => q.get(k).split(',').map(Number), p = num('pos'), t = num('tgt');
+  ortho(0, 0, +q.get('ortho'), W3(...p), W3(...t), new THREE.Vector3(0, 1, 0));
+  camera.far = 1000; camera.updateProjectionMatrix();
 } else if (view === 'plan') {
   ortho(0, 0, 64, W3(28, 46, 200), W3(28, 46, 0), new THREE.Vector3(0, 0, -1));
 } else {

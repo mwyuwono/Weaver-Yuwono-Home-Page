@@ -124,8 +124,16 @@ Editable model of the Rome house rear (existing) with the proposed porch, rear e
   palette) as references; prompts are in `ai/prompts/`. Key: `OPENAI_API_KEY` in `~/.zshenv` (never print or commit it).
   Models: `gpt-image-2.6-flare` to iterate, `gpt-image-2.6-sunburst` for finals. Approved look: walled "secret garden",
   loose planting, zinc or terra cotta planters, murals removed and walls parged; both chimneys clear the roof (code).
-  Known model gaps (fix in data.mjs before reusing the model): the garden is still the old lawn layout; the existing
-  chimney top (24.0) is too low; the photos put the 109 door/windows ~0.5 ft lower and the 110 doors wider than the model.
+  The model now has the approved walled garden and the 109 openings lowered ~0.5 ft to the photos. Open conflict: the
+  photos show the 110 doors ~3.4 ft wide against 2.4/2.7 ft on the sheets.
+- **Retaining walls and grade (Nov 2026).** Wall heights are Matt's tape measurements (north wall 9 ft at the gate end to
+  14 ft at the east corner, 5 ft board fence above; east wall steps 14 / ~10.5 / 4'7"→2'7" to four steps). A104's 7'-6"
+  was wrong. Ground beyond the wall is approximate, from Google Earth 2 m contours (evidence and the album findings are in
+  the Bullfinch Rome fact record). The west wing's roof (asymmetric gable, ridge ~38% of the depth from the rear) is
+  checked against Matt's photo album.
+- **Courtyard section (Rome page, "The courtyard piazza").** `node section-831.mjs` draws the section through the west wing
+  (looking east, wall left) with a true-scale site section to the clock tower below; the served file is
+  `projects/assets/images/rome-courtyard-section.webp`. No street names or house numbers in the drawing.
 
 ## Rome floor plans (`tools/rome-plans/`)
 

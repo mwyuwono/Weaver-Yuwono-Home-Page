@@ -156,7 +156,9 @@ const MATERIALS = {
   shutter: { c: '#8f887b', r: 0.7 },         // fixed louvred privacy shutters [A201 note]; tone assumed
   wood: { c: '#a07e5a', r: 0.85 },           // exposed porch roof structure [A201 note]
   iron: { c: '#1c1c1c', r: 0.5, m: 0.6 },
-  site_wall: { c: '#a8a49a', r: 1.0 },
+  site_wall: { c: '#bdb4a5', r: 1.0 },       // parged, quiet warm neutral [decision Nov 2026: murals removed, walls parged]
+  terracotta: { c: '#a8644a', r: 0.95 }, zinc: { c: '#8b9093', r: 0.6, m: 0.3 }, // planters [decision]
+  bloom_white: { c: '#e6e2d6', r: 1.0 },
   paving_aggregate: { c: '#9d978c', r: 1.0 },
   gravel: { c: '#aea596', r: 1.0 },
   stone: { c: '#bdb5a6', r: 0.95 },
@@ -166,6 +168,8 @@ const MATERIALS = {
   bloom: { c: '#c9a3b8', r: 1.0 },
   trunk: { c: '#5a4a3b', r: 1.0 },
   ground: { c: '#8f8a80', r: 1.0 },
+  ground_upper: { c: '#7d8466', r: 1.0 },   // planted bank above the wall (schematic)
+  contour: { c: '#5d6450', r: 1.0 },
 };
 const objects = [];
 function obj(pathParts, name, mat, extras = {}) {
@@ -269,14 +273,12 @@ const E = D.eastBlock, W = D.westBlock;
   box(fb, D.shedRoof.x0, D.entry109.x0, W.y1, W.y1 + 0.06, 0, 1.25);
 }
 {
-  const p = W.pitch, zN = W.ridgeInner - p * (W.y1 - W.ridgeY), zS = W.ridgeInner - p * (W.ridgeY - W.y0);
-  const g = obj(EX('Envelope'), 'West block (101/201/203) walls', 'shake_wall', { source: 'A104/A105 plan; roof reconstructed from photos' });
+  const WR = D.westRoof, zN = W.eaveN, zS = W.eaveS;
+  const g = obj(EX('Envelope'), 'West block (101/201/203) walls', 'shake_wall', { source: 'A104/A105 plan; roof from photos (album 257/258)' });
   extrude(g, [[W.y0, 0], [W.y1, 0], [W.y1, zN], [W.ridgeY, W.ridgeInner], [W.y0, zS]], W.x0, W.x1, alongX);
-  const dz = W.roofT * Math.sqrt(1 + p * p);
   const ye0 = W.y0 - W.eaveOverhang, ye1 = W.y1 + W.eaveOverhang;
-  const zb = (y) => W.ridgeInner - p * Math.abs(y - W.ridgeY);
-  const r = obj(EX('Roofs'), 'West block roof (wood shake) [reconstructed]', 'roof_shake', { source: 'recon: IMG_5536, front photo' });
-  extrude(r, [[ye0, zb(ye0)], [W.ridgeY, W.ridgeInner], [ye1, zb(ye1)], [ye1, zb(ye1) + dz], [W.ridgeY, W.ridgeInner + dz], [ye0, zb(ye0) + dz]],
+  const r = obj(EX('Roofs'), 'West block roof (wood shake) [from photos]', 'roof_shake', { source: 'album 257/258: ridge ~38% from the rear wall; eaves 22.2 / 11.55' });
+  extrude(r, [[ye0, WR.under(ye0)], [W.ridgeY, W.ridgeInner], [ye1, WR.under(ye1)], [ye1, WR.top(ye1)], [WR.ridgeTopY, WR.ridgeTopZ], [ye0, WR.top(ye0)]],
     W.x0 - W.rakeOverhang, 43.0, alongX);
   const t = obj(EX('Envelope'), 'West block trim', 'trim');
   box(t, D.shedRoof.x0, W.x1, W.y1, W.y1 + 0.07, zN - 0.7, zN);
@@ -330,24 +332,66 @@ for (const d of D.doorsExisting) addDoor(d.removed ? RM('Openings') : EX('Openin
 // ------------------------------------------------------------------ EXISTING site
 {
   box(obj(EX('Site'), 'Context ground', 'ground'), -40, 100, -20, 110, -0.25, -0.05);
+  { // upper grade north of the north wall: schematic (no spot grades in the DXF / plot set); cut square at its edges like a site model
+    const U = D.upperGrade, g = obj(EX('Site'), 'Upper grade beyond the north wall (approximate, from contours)', 'ground_upper', { source: 'approximate: wall top, then ~+11 ft over 130 ft north (Google Earth 2 m contours; Matt, Nov 2026)' });
+    const nx = 28, ny = 16, y0 = (x) => D.wallY(x) + D.site.northWall.t, P3 = (i, j) => { const x = U.x0 + (U.x1 - U.x0) * i / nx, d = U.depth * j / ny; return [x, y0(x) + d, D.upperGradeZ(d, x)]; };
+    for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) g.quad(P3(i, j), P3(i + 1, j), P3(i + 1, j + 1), P3(i, j + 1), [0, 0, 1]);
+    const dn = (p) => [p[0], p[1], 0];
+    for (let j = 0; j < ny; j++) { const a = P3(0, j), b = P3(0, j + 1); g.quad(dn(a), dn(b), b, a, [-1, 0, 0]); const c = P3(nx, j), e = P3(nx, j + 1); g.quad(dn(c), dn(e), e, c, [1, 0, 0]); }
+    for (let i = 0; i < nx; i++) { const a = P3(i, ny), b = P3(i + 1, ny); g.quad(dn(a), dn(b), b, a, [0, 1, 0]); }
+    // 1 ft contours (approximate), so the slope reads in axonometric views: z = wall top(x) + slope·d, so each runs across the wall-top fall
+    const ct = obj(EX('Site'), 'Upper grade contours, 1 ft (approximate)', 'contour');
+    for (let z = Math.ceil(9 + 0.5); z < 14 + U.slope * U.depth; z += 1) {
+      let run = null;
+      const flush = () => { if (run && run.length > 1) beam(ct, run[0], run[run.length - 1], 0.14, 0.06); run = null; };
+      for (let x = U.x0; x <= U.x1 + 1e-6; x += 0.25) {
+        const d = (z - D.northWallTop(x)) / U.slope;
+        if (d >= 0 && d <= U.depth) (run = run || []).push([x, y0(x) + d, z + 0.03]); else flush();
+      }
+      flush();
+    }
+  }
   extrude(obj(RM('Site'), 'Courtyard aggregate paving (replaced by garden)', 'paving_aggregate', { source: 'photos' }), D.site.courtyard, -0.05, 0.0, alongZ);
   const S = D.site;
   const nw = S.northWall, dir = nrm(sub([...nw.b, 0], [...nw.a, 0])), pn = [-dir[1], dir[0]];
   const off = (p, k) => [p[0] + pn[0] * k, p[1] + pn[1] * k];
   const wallPoly = [off(nw.a, -nw.t / 2), off(nw.b, -nw.t / 2), off(nw.b, nw.t / 2), off(nw.a, nw.t / 2)];
-  const walls = obj(EX('Site'), 'Courtyard retaining walls (painted)', 'site_wall', { source: 'A104 / V101; IMG_0430' });
-  extrude(walls, wallPoly, 0, nw.h, alongZ);
-  box(walls, S.eastWall.x0, S.eastWall.x1, S.eastWall.y0, S.eastWall.y1, 0, S.eastWall.h);
-  box(walls, S.westWall.x0, S.westWall.x1, S.westWall.y0, S.westWall.y1, 0, S.westWall.h);
-  const fence = obj(EX('Site'), 'Iron fences on the walls', 'iron');
-  const L = Math.hypot(nw.b[0] - nw.a[0], nw.b[1] - nw.a[1]);
-  for (let k = 0; k <= L; k += 0.5) { const p = [nw.a[0] + dir[0] * k, nw.a[1] + dir[1] * k]; box(fence, p[0] - 0.03, p[0] + 0.03, p[1] - 0.03, p[1] + 0.03, nw.h, nw.h + nw.fence); }
-  beam(fence, [...nw.a, nw.h + nw.fence - 0.2], [...nw.b, nw.h + nw.fence - 0.2], 0.08, 0.08);
-  beam(fence, [...nw.a, nw.h + 0.25], [...nw.b, nw.h + 0.25], 0.08, 0.08);
-  const ew = S.eastWall, ex = (ew.x0 + ew.x1) / 2;
-  for (let y = ew.y0; y <= ew.y1; y += 0.5) box(fence, ex - 0.03, ex + 0.03, y - 0.03, y + 0.03, ew.h, ew.h + ew.fence);
-  box(fence, ex - 0.04, ex + 0.04, ew.y0, ew.y1, ew.h + ew.fence - 0.25, ew.h + ew.fence - 0.17);
-  box(fence, ex - 0.04, ex + 0.04, ew.y0, ew.y1, ew.h + 0.2, ew.h + 0.28);
+  const walls = obj(EX('Site'), 'Courtyard retaining walls (painted)', 'site_wall', { source: 'tape measurements, Matt field photos 07/08/09 (Nov 29 2026); A104 plan lines' });
+  const nT = (x) => D.northWallTop(x);
+  // sloped / stepped wall top: stations {p: plan centre, z: top}; thickness t across pn; end caps; a repeated p is a vertical step
+  const profWall = (g, st, pn, t) => {
+    const P = (s, k, z) => [s.p[0] + pn[0] * k * t / 2, s.p[1] + pn[1] * k * t / 2, z];
+    for (let i = 0; i < st.length - 1; i++) {
+      const a = st[i], c = st[i + 1], dir = nrm([c.p[0] - a.p[0], c.p[1] - a.p[1], 0]);
+      if (Math.hypot(c.p[0] - a.p[0], c.p[1] - a.p[1]) < 1e-6) { // riser
+        const hi = Math.max(a.z, c.z), lo = Math.min(a.z, c.z), prev = st[i - 1];
+        const fd = nrm([a.p[0] - prev.p[0], a.p[1] - prev.p[1], 0]), sg = a.z > c.z ? 1 : -1;
+        g.quad(P(a, -1, lo), P(a, 1, lo), P(a, 1, hi), P(a, -1, hi), [fd[0] * sg, fd[1] * sg, 0]);
+        continue;
+      }
+      g.quad(P(a, -1, a.z), P(c, -1, c.z), P(c, 1, c.z), P(a, 1, a.z), [0, 0, 1]);
+      g.quad(P(a, -1, 0), P(c, -1, 0), P(c, -1, c.z), P(a, -1, a.z), [-pn[0], -pn[1], 0]);
+      g.quad(P(a, 1, 0), P(c, 1, 0), P(c, 1, c.z), P(a, 1, a.z), [pn[0], pn[1], 0]);
+      g.quad(P(a, -1, 0), P(c, -1, 0), P(c, 1, 0), P(a, 1, 0), [0, 0, -1]);
+      if (i === 0) g.quad(P(a, -1, 0), P(a, 1, 0), P(a, 1, a.z), P(a, -1, a.z), [-dir[0], -dir[1], 0]);
+      if (i === st.length - 2) g.quad(P(c, -1, 0), P(c, 1, 0), P(c, 1, c.z), P(c, -1, c.z), [dir[0], dir[1], 0]);
+    }
+  };
+  profWall(walls, [{ p: nw.a, z: nw.h0 }, { p: nw.b, z: nw.h1 }], pn, nw.t);
+  const ew = S.eastWall, exm = (ew.x0 + ew.x1) / 2;
+  profWall(walls, ew.prof.map(([d, z]) => ({ p: [exm, ew.y1 - d], z })), [1, 0], ew.x1 - ew.x0);
+  const ES = ew.steps, tread = (ES.d1 - ES.d0) / ES.n;
+  for (let k = 1; k <= ES.n; k++) box(walls, ES.x0, ew.x0, ew.y1 - ES.d0 - tread * k, ew.y1 - ES.d0 - tread * (k - 1), 0, ES.rise * k / ES.n); // simple stepped blocks
+  const ww = S.westWall, wxm = (ww.x0 + ww.x1) / 2;
+  profWall(walls, ww.prof.map(([y, z]) => ({ p: [wxm, y], z })), [1, 0], ww.x1 - ww.x0);
+  // fences on the north wall top: iron at the west end, then the neighbour's board fence (~5 ft)
+  const fence = obj(EX('Site'), 'Iron fence on the north wall (west end)', 'iron');
+  const board = obj(EX('Site'), "Neighbour's board fence above the north wall", 'wood', { source: 'photo estimate: ~5 ft, mostly board' });
+  const L = Math.hypot(nw.b[0] - nw.a[0], nw.b[1] - nw.a[1]), Li = nw.ironLen;
+  const at = (k) => { const p = [nw.a[0] + dir[0] * k, nw.a[1] + dir[1] * k]; return [p[0], p[1], nT(p[0])]; };
+  for (let k = 0; k <= Li; k += 0.5) { const [x, y, z] = at(k); box(fence, x - 0.03, x + 0.03, y - 0.03, y + 0.03, z, z + nw.fenceIron); }
+  { const [ax, ay, az] = at(0), [bx, by, bz] = at(Li); beam(fence, [ax, ay, az + nw.fenceIron - 0.2], [bx, by, bz + nw.fenceIron - 0.2], 0.08, 0.08); beam(fence, [ax, ay, az + 0.25], [bx, by, bz + 0.25], 0.08, 0.08); }
+  { const [ax, ay, az] = at(Li), [bx, by, bz] = at(L); beam(board, [ax, ay, az + nw.fenceBoard / 2], [bx, by, bz + nw.fenceBoard / 2], 0.12, nw.fenceBoard); }
   // double iron gate between the garage wing and the west wall
   const gt = S.gate, gate = obj(EX('Site'), 'Iron gate (double, kept)', 'iron', { source: 'A104 opening; IMG_0430, Image 40' });
   for (const y of [gt.y0, gt.y1]) box(gate, gt.x - 0.2, gt.x + 0.2, y - 0.2, y + 0.2, 0, gt.h + 0.4);
@@ -499,44 +543,89 @@ const PO = D.porch, FP = D.fireplace, RE = D.rearEntry;
   faceBox(obj(PR('Envelope'), '110 door infill (shakes)', 'shake_wall', { source: 'A102 new construction, A104' }), 'E', d.at, d.s0 - 0.45, d.s1 + 0.45, 0, 7.5, 0, 0.02);
 }
 
-// ------------------------------------------------------------------ PROPOSED garden (conceptual)
+// ------------------------------------------------------------------ PROPOSED garden: walled "secret garden" (approved Nov 2026)
 const P = D.site.planter;
 const keepOut = []; // footprints the garden must not plant on (garage approach)
+const GD = D.garden;
+const inPoly = (pt, poly) => { let c = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const a = poly[i], b = poly[j]; if ((a[1] > pt[1]) !== (b[1] > pt[1]) && pt[0] < (b[0] - a[0]) * (pt[1] - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; };
+const bedPoly = (bed) => bed.poly.map(([x, y]) => [x, y === 'wall' ? D.wallY(x) - 0.05 : y]);
+const segDist = (p, a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], t = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (dx * dx + dy * dy))); return Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy); };
+const edgeDist = (p, poly) => Math.min(...poly.map((a, i) => segDist(p, a, poly[(i + 1) % poly.length])));
 {
-  extrude(obj(PR('Garden'), 'Garage approach (pavers, kept clear)', 'gravel', { source: 'decision: keep the garage approach clear' }), D.garden.driveCourt, -0.04, 0.02, alongZ);
-  keepOut.push(D.garden.driveCourt);
-  extrude(obj(PR('Garden'), 'Lawn / groundcover', 'lawn'), D.site.courtyard, -0.05, 0.0, alongZ);
-  const st = obj(PR('Garden'), 'Stone paths', 'stone', { source: 'conceptual' });
-  const xs = PO.steps[0].x0, py0 = 45.9, py1 = 48.7;              // cross path at the porch steps
-  box(st, 29.6, 32.4, RE.y1, 59.5, -0.02, 0.05);                 // rear entry -> north terrace
-  box(st, 23.9, 29.6, py0, py1, -0.02, 0.05);                    // garage approach -> spine
-  box(st, 32.4, xs, py0, py1, -0.02, 0.05);                      // spine -> porch steps
-  box(st, 27.6, 34.4, 59.5, 62.3, -0.02, 0.05);                  // terrace
-  box(st, PO.x0 - 2.0, PO.x1, PO.y1, PO.y1 + 2.2, -0.02, 0.05);  // apron along the porch front
-  const bench = obj(PR('Garden'), 'Garden bench', 'wood');
-  box(bench, 29.0, 33.0, 61.2, 62.1, 1.4, 1.55); box(bench, 29.0, 33.0, 61.95, 62.1, 1.55, 2.9);
-  for (const x of [29.2, 32.6]) box(bench, x, x + 0.2, 61.25, 62.05, 0, 1.4);
+  extrude(obj(PR('Garden'), 'Garage approach (gravel, kept clear)', 'gravel', { source: 'decision: keep the garage approach clear' }), GD.driveCourt, -0.04, 0.02, alongZ);
+  keepOut.push(GD.driveCourt);
+  extrude(obj(PR('Garden'), 'Courtyard floor (pea gravel)', 'gravel', { source: 'approved renderings Nov 2026' }), D.site.courtyard, -0.05, 0.0, alongZ);
+  // stone steppers along each path: irregular slabs, ~1.9 ft on centre, alternating offsets
+  const st = obj(PR('Garden'), 'Stone stepping paths', 'stone', { source: 'approved renderings Nov 2026; layout conceptual' });
+  let sk = 3;
+  const rnd = () => ((sk = (sk * 9301 + 49297) % 233280) / 233280);
+  for (const path of GD.paths) {
+    for (let i = 0; i + 1 < path.pts.length; i++) {
+      const a = path.pts[i], b = path.pts[i + 1], L = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / L, uy = (b[1] - a[1]) / L;
+      for (let t = 0.9; t < L; t += 1.9) {
+        const c = [a[0] + ux * t, a[1] + uy * t], half = path.w / 2, off = (rnd() - 0.5) * 0.5, wl = 1.3 + rnd() * 0.4;
+        const ang = Math.atan2(uy, ux) + (rnd() - 0.5) * 0.25, ca = Math.cos(ang), sa = Math.sin(ang);
+        const q = [[-wl / 2, -half + 0.15 + off], [wl / 2, -half + 0.1 + off], [wl / 2 - 0.1, half - 0.1 + off], [-wl / 2 + 0.1, half - 0.2 + off]]
+          .map(([u, v]) => [c[0] + u * ca - v * sa, c[1] + u * sa + v * ca]);
+        extrude(st, q, -0.02, 0.07, alongZ);
+      }
+    }
+  }
+  // gravel landing and stone bench at the foot of the north wall
+  const ld = GD.landing, bn = GD.bench;
+  extrude(obj(PR('Garden'), 'Gravel landing at the wall', 'gravel'), [[ld.x0, ld.y0], [ld.x1, ld.y0], [ld.x1, D.wallY(ld.x1)], [ld.x0, D.wallY(ld.x0)]], -0.02, 0.03, alongZ);
+  const bench = obj(PR('Garden'), 'Stone bench against the wall', 'stone', { source: 'conceptual' });
+  const yb = D.wallY((bn.x0 + bn.x1) / 2) - 0.02;
+  box(bench, bn.x0, bn.x1, yb - bn.d, yb - 0.1, bn.seat - 0.25, bn.seat);
+  for (const x of [bn.x0 + 0.15, bn.x1 - 0.65]) box(bench, x, x + 0.5, yb - bn.d + 0.15, yb - 0.2, 0, bn.seat - 0.25);
   // beds
-  const yw = (x) => 66.7 - 0.10273 * (x - 0.96) - 0.45;
-  const soil = obj(PR('Garden'), 'Planting beds', 'soil');
-  box(soil, 52.6, 55.85, PO.y0, 60.2, -0.02, 0.12);
-  for (const [a, b] of [[24.2, 27.4], [34.6, 55.8]]) extrude(soil, [[a, yw(a) - 4.2], [b, yw(b) - 4.2], [b, yw(b)], [a, yw(a)]], -0.02, 0.12, alongZ);
+  const soil = obj(PR('Garden'), 'Planting beds', 'soil', { source: 'conceptual, after the approved renderings' });
+  const beds = GD.beds.map(bedPoly);
+  for (const poly of beds) extrude(soil, poly, -0.02, 0.1, alongZ);
+  // loose planting: jittered grid inside each bed; mix of shrubs (hydrangea), ferns / hostas, grasses, perennials, foxglove spikes
   const fol = ['foliage_a', 'foliage_b', 'foliage_c'];
   const shrubs = fol.map((m) => obj(PR('Garden'), `Shrubs (${m})`, m));
+  const low = obj(PR('Garden'), 'Ferns and hostas (planting)', 'foliage_b'), grass = obj(PR('Garden'), 'Grasses (planting)', 'foliage_c');
+  const bl = obj(PR('Garden'), 'Flowering perennials', 'bloom'), bl2 = obj(PR('Garden'), 'Flowering perennials (white)', 'bloom_white');
+  let gs = GD.plantSeed;
+  const gr = () => ((gs = (gs * 9301 + 49297) % 233280) / 233280);
+  const sp = GD.plantSpacing, nearPath = (p) => GD.paths.some((pa) => pa.pts.some((q, i) => i + 1 < pa.pts.length && segDist(p, q, pa.pts[i + 1]) < pa.w / 2 + 0.6));
   let k = 0;
-  const shrub = (x, y, r) => { blob(shrubs[k % 3], x, y, r * 0.8, r, r * 0.8, 7 + k); k++; };
-  for (let y = 34.6; y < 59.8; y += 3.1) shrub(54.2, y, 1.15);                          // east bed hedge
-  for (let x = 35.5; x < 55.5; x += 3.4) shrub(x, yw(x) - 1.6, 1.25);                    // north bed
-  for (let x = 37.2; x < 55; x += 3.4) shrub(x, yw(x) - 3.4, 0.8);
-  shrub(25.4, yw(25.4) - 1.5, 1.2); shrub(26.6, yw(26.6) - 3.2, 0.9);
-  const bl = obj(PR('Garden'), 'Flowering perennials', 'bloom');
-  for (let x = 36.3; x < 55; x += 3.4) blob(bl, x + 1.7, yw(x + 1.7) - 2.6, 0.45, 0.55, 0.4, 11 + x);
+  for (const poly of beds) {
+    const xs = poly.map((p) => p[0]), ys = poly.map((p) => p[1]);
+    for (let x = Math.min(...xs) + sp / 2; x < Math.max(...xs); x += sp) for (let y = Math.min(...ys) + sp / 2; y < Math.max(...ys); y += sp) {
+      const p = [x + (gr() - 0.5) * sp * 0.8, y + (gr() - 0.5) * sp * 0.8];
+      if (!inPoly(p, poly) || nearPath(p)) continue;
+      const e = edgeDist(p, poly), back = D.wallY(p[0]) - p[1] < 4.5 || p[0] > 52.6; // against a wall: taller planting
+      const roll = gr();
+      if (e < 0.55) continue;
+      if (back && roll < 0.45 && e > 1.0) { const r = 1.0 + gr() * 0.5; blob(shrubs[k % 3], p[0], p[1], r * 0.85, Math.min(r, e), r * 0.85, 7 + k); }
+      else if (roll < 0.62) { const r = 0.55 + gr() * 0.3; blob(low, p[0], p[1], r * 0.45, Math.min(r, e), r * 0.45, 13 + k, 8, 5); }
+      else if (roll < 0.77) { const r = 0.45 + gr() * 0.2; blob(grass, p[0], p[1], r * 1.1, r, r * 1.1, 17 + k, 7, 5); }
+      else if (roll < 0.9) blob(k % 2 ? bl : bl2, p[0], p[1], 0.6, 0.45, 0.5, 11 + k, 8, 5);
+      else { blob(bl, p[0], p[1], 1.6, 0.18, 1.5, 19 + k, 6, 5); blob(low, p[0], p[1], 0.3, 0.45, 0.3, 23 + k, 7, 4); } // foxglove spike
+      k++;
+    }
+  }
+  // climbers on the parged north wall
+  const cl = obj(PR('Garden'), 'Climbing roses on the wall (planting)', 'foliage_a'), clb = obj(PR('Garden'), 'Climbing roses, blooms', 'bloom');
+  for (const c of GD.climbers) for (let x = c.x0; x < c.x1; x += 0.9) {
+    const z = 1.2 + gr() * (c.h - 1.8), y = D.wallY(x) - 0.25;
+    blob(cl, x, y, z, 0.8, 0.9, 29 + x * 3, 7, 5);
+    if (gr() < 0.5) blob(clb, x + 0.3, y - 0.25, z + 0.3, 0.22, 0.2, 31 + x, 6, 4);
+  }
+  // planters
+  for (const pt of GD.planters) {
+    const g = obj(PR('Garden'), `Planter ${pt.id} (${pt.mat})`, pt.mat, { source: 'decision: zinc or terra cotta only' }), z0 = pt.z || 0;
+    if (pt.square) { box(g, pt.x - pt.r1, pt.x + pt.r1, pt.y - pt.r1, pt.y + pt.r1, z0, z0 + pt.h); box(g, pt.x - pt.r1 - 0.06, pt.x + pt.r1 + 0.06, pt.y - pt.r1 - 0.06, pt.y + pt.r1 + 0.06, z0 + pt.h - 0.15, z0 + pt.h); }
+    else { cylinder(g, pt.x, pt.y, pt.r0, pt.r1, z0, z0 + pt.h, 18); ring(g, pt.x, pt.y, pt.r1 - 0.05, pt.r1 + 0.08, z0 + pt.h - 0.18, z0 + pt.h, 18); }
+    blob(obj(PR('Garden'), `Planter ${pt.id} plant (potted)`, 'foliage_b'), pt.x, pt.y, z0 + pt.h + pt.plant * 0.5, pt.plant, pt.plant * 0.75, 37 + pt.x);
+  }
   const trunk = obj(PR('Garden'), 'Tree trunks', 'trunk'), can = obj(PR('Garden'), 'Tree canopies', 'foliage_a');
-  for (const [x, yOff, h, r] of [[40.5, 2.0, 9.5, 3.2], [49.5, 2.0, 10.5, 3.5], [25.8, 2.2, 8.5, 2.8]]) {
-    const y = yw(x) - yOff;
-    cylinder(trunk, x, y, 0.2, 0.14, 0, h - r, 10);
-    blob(can, x, y, h - r * 0.4, r, r * 0.75, x);
-    blob(can, x + 0.9, y - 0.6, h - r * 0.9, r * 0.7, r * 0.55, x + 3);
+  for (const t of GD.trees) {
+    for (const [dx, dy] of [[0, 0], [0.5, 0.3], [-0.4, 0.35]]) cylinder(trunk, t.x + dx * 0.4, t.y + dy * 0.4, 0.16, 0.1, 0, t.h - t.r, 8);
+    blob(can, t.x, t.y, t.h - t.r * 0.45, t.r, t.r * 0.62, t.x);
+    blob(can, t.x + 0.8, t.y - 0.5, t.h - t.r * 0.9, t.r * 0.7, t.r * 0.5, t.x + 3);
   }
 }
 
@@ -574,11 +663,18 @@ const ck = (name, value, ok, note) => checks.push({ name, value, ok, note });
   const ne = RE.parapet.peds[1];
   ck('Rear-entry NE pedestal vs porch eave', `pedestal x ${ne[0]}–${ne[1]}, z ${RE.roof.z1}–${RE.parapet.capTop}; porch eave from x ${R.x0} (roof top ${R.eaveZ}–${topAt(ne[1]).toFixed(2)} under the pedestal)`, false,
     'As drawn in the DXF A2: the pedestal sits on the 33.51–35.51 pier and the porch eave dies into its east 1.12 ft. Needs a flashing / cricket detail.');
-  const dc = D.garden.driveCourt, inPoly = (pt, poly) => { let c = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const a = poly[i], b = poly[j]; if ((a[1] > pt[1]) !== (b[1] > pt[1]) && pt[0] < (b[0] - a[0]) * (pt[1] - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; };
+  const dc = D.garden.driveCourt;
   const plantPts = [];
-  for (const o of objects) if (o.path[1] === 'Garden' && /Shrub|Tree|perennial|Planting/i.test(o.name)) for (let i = 0; i < o.g.pos.length; i += 3) plantPts.push([o.g.pos[i], o.g.pos[i + 1]]);
+  for (const o of objects) if (o.path[1] === 'Garden' && /Shrub|Tree|perennial|planting|beds|Ferns|Grasses/i.test(o.name)) for (let i = 0; i < o.g.pos.length; i += 3) plantPts.push([o.g.pos[i], o.g.pos[i + 1]]);
   const intr = plantPts.filter((pt) => inPoly(pt, dc)).length;
-  ck('Garage approach clear of planting', `${intr} plant vertices inside the approach (gate swing radius ${((D.site.gate.y1 - D.site.gate.y0) / 2).toFixed(1)} ft stays inside it)`, intr === 0, 'Gate → 110 doors → garage wing kept paved.');
+  const pots = D.garden.planters.filter((p) => inPoly([p.x, p.y], dc));
+  ck('Garage approach clear of planting', `${intr} bed / shrub / tree vertices inside the approach (gate swing radius ${((D.site.gate.y1 - D.site.gate.y0) / 2).toFixed(1)} ft stays inside it); pots in it: ${pots.map((p) => `${p.id} ${(p.x - 20.53 - p.r1).toFixed(2)} ft off the 110 wall`).join(', ') || 'none'}`, intr === 0 && pots.every((p) => p.x - 20.53 < 1.6), 'Gate → 110 doors → garage wing kept as gravel; only the two door pots (as in the approved gate rendering) stand in it, against the wall.');
+  const bedHits = D.garden.beds.map(bedPoly).flatMap((poly) => poly.filter((p) => inPoly(p, dc)));
+  { const W = D.site, nwL = Math.hypot(W.northWall.b[0] - W.northWall.a[0], W.northWall.b[1] - W.northWall.a[1]), ep = W.eastWall.prof, last = ep[ep.length - 1];
+    ck('Retaining walls vs tape measurements', `north ${W.northWall.h0}→${W.northWall.h1} ft over ${nwL.toFixed(2)} ft plan (tape 54.83 ft); east ${ep[0][1]} ft at the corner, steps end ${(W.eastWall.y1 - last[0]).toFixed(2)} vs house wall ${W.eastWall.y0}; west ${W.westWall.prof[0][1]}→${W.westWall.prof[1][1]} ft; grade at the wall top, +${(D.upperGradeZ(D.upperGrade.depth, 40) - D.northWallTop(40)).toFixed(1)} ft over ${D.upperGrade.depth} ft`,
+      Math.abs(nwL - 54.83) < 1.5 && Math.abs((W.eastWall.y1 - last[0]) - W.eastWall.y0) < 0.05 && D.upperGradeZ(0, 30) === D.northWallTop(30),
+      'Owner tape measurements (Matt field, Nov 29 2026). Plan length of the north wall is ~1.2 ft over the tape 54\'10" (56.07 ft model line vs tape between ends; plan line kept). East 10.5 ft section and the west-wall slope are photo estimates.'); }
+  ck('Beds outside the approach and inside the walls', `${bedHits.length} bed vertices in the approach; max bed y past the wall face ${Math.max(...D.garden.beds.map(bedPoly).flat().map(([x, y]) => y - D.wallY(x))).toFixed(2)} ft`, bedHits.length === 0, '');
 }
 
 // ------------------------------------------------------------------ garage-side camera: sightline search
