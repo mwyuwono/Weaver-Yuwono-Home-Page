@@ -127,12 +127,14 @@ Editable model of the Rome house rear (existing) with the proposed porch, rear e
   Known model gaps (fix in data.mjs before reusing the model): the garden is still the old lawn layout; the existing
   chimney top (24.0) is too low; the photos put the 109 door/windows ~0.5 ft lower and the 110 doors wider than the model.
 
-## Rome first-floor plan (`tools/rome-plans/`)
+## Rome floor plans (`tools/rome-plans/`)
 
-`node tools/rome-plans/export.mjs` (needs rsvg-convert, magick, autotrace) writes `projects/assets/plans/rome-first-floor-v4.svg`
-from the DXF: layer groups `.rp-base` / `.rp-demo` / `.rp-new`, room names from the DXF room schedule, wall poché by
+`node tools/rome-plans/export.mjs [first|second|all]` (needs rsvg-convert, magick, autotrace) writes
+`projects/assets/plans/rome-first-floor-v5.svg` and `rome-second-floor-v1.svg` from the DXF (per-floor settings in `FLOORS`): layer groups `.rp-base` / `.rp-demo` / `.rp-new`, room names from the DXF room schedule, wall poché by
 flood fill. `projects/rome-renovation/rome-renovation.js` inlines it with Existing / Changes / Proposed tabs (copy and alt
-text in projects-data.js); without the script the SVG shows as a plain image of the proposed plan.
+text in projects-data.js); without the script the SVG shows as a plain image of the proposed plan. The first floor shows the
+courtyard retaining wall (L-SITE-WALL). `NORTH_DEG` follows the sheet title-block compass (true north 45° counter-clockwise of
+plan-up, confirmed by Matt Nov 2026). Upstairs, 2022 tags 207/209/210 are stale (SKIP).
 
 - The 2022 design (DXF copy near y 4090) is current; the 10/04/2021 sheets are outdated for the kitchen and baths. Sheet
   viewports point at an older copy, so don't pick a plan by its layout.

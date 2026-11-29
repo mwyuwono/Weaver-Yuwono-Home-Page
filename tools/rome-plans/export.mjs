@@ -1,9 +1,11 @@
-// Rome first-floor plan: DXF -> one layered SVG for the case page (projects/assets/plans/rome-first-floor-v4.svg).
-//   node tools/rome-plans/export.mjs            (needs rsvg-convert, magick and autotrace from Homebrew)
-// Source: the DXF read by ../rome-rear-3d/dxf.mjs (path in its gitignored sources.local.json). The plan used is the copy
-// near DXF y 4090–5034, the one with the rear porch that matches the plotted A102/A104 sheets (see the note in dxf.mjs).
+// Rome floor plans: DXF -> one layered SVG per floor for the case page (projects/assets/plans/rome-first-floor-v5.svg and
+// rome-second-floor-v1.svg).
+//   node tools/rome-plans/export.mjs [first|second|all]   (default all; needs rsvg-convert, magick and autotrace from Homebrew)
+// Source: the DXF read by ../rome-rear-3d/dxf.mjs (path in its gitignored sources.local.json). First floor: the copy near
+// DXF y 4090–5034, the one with the rear porch that matches the plotted A102/A104 sheets (see the note in dxf.mjs); its
+// rear retaining wall (L-SITE-WALL) is drawn too. Second floor: the single plan at DXF x 1030–1535, y 501–922 (A105).
 // Output groups: .rp-base (stays), .rp-demo (removed), .rp-new (new construction), .rp-labels (room names from the DXF's
-// room schedule), .rp-scale. Only model-space plan geometry and room names are written: no title block, site text or paths.
+// room schedule), .rp-scale, .rp-north. Only model-space plan geometry and room names are written: no title block, site text or paths.
 // Walls are drawn as two face lines in the CAD; the solid fill (poché) is found by flood-filling a raster of those lines
 // from the rooms and the outside, then traced back to vectors with autotrace.
 import fs from 'node:fs';
@@ -14,29 +16,61 @@ import { fileURLToPath } from 'node:url';
 import { readPairs, parse, toPolylines } from '../rome-rear-3d/dxf.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-const OUT = path.join(HERE, '../../projects/assets/plans/rome-first-floor-v4.svg');
-const BOX = [322, 1002, 4067, 5067]; // DXF inches: first floor with porch and courtyard
-const VIEW = { x: -0.5, y: 18.5, w: 57.5, h: 64.5 }; // plan feet (y down), crops the empty courtyard
 const LAYERS = {
-  base: { wall: 'A-WALL', line: ['A-DOOR', 'A-GLAZ'], fine: ['A-CASE', 'A-FLOR'], head: ['A-WALL-HEAD'] }, // L-SITE-WALL is left out: only a fragment of it falls in the view
-  demo: { wall: 'A-WALL-DEMO', line: ['A-DOOR-DEMO'], fine: ['A-CASE-DEMO', 'P-FIXT-DEMO', 'A-FLOR-DEMO'] },
+  base: { wall: 'A-WALL', line: ['A-DOOR', 'A-GLAZ'], fine: ['A-CASE', 'A-FLOR'], head: ['A-WALL-HEAD'] },
+  demo: { wall: 'A-WALL-DEMO', line: ['A-DOOR-DEMO'], fine: ['A-CASE-DEMO', 'P-FIXT-DEMO', 'A-FLOR-DEMO'], head: ['A-WALL-HEAD-DEMO'] },
   new: { wall: 'A-WALL-NEWW', line: ['A-DOOR-NEWW', 'A-GLAZ-NEWW'], fine: ['A-CASE-NEWW', 'P-FIXT-NEWW', 'A-FLOR-NEWW', 'A-FLOR-APPL-NEWW-1'] },
 };
-// Display names: the DXF room schedule, sentence case. Shortened where the full name crowds the room.
-const SHORT = { 113: 'Piazza', 105: 'Powder\nroom' }; // \n = line break
-// Cased openings drawn on the new-wall layer, [x0, x1, y0, y1] in plan feet: left unfilled, faces dashed like other headers.
-const OPENINGS = [[12.94, 16.231, 52.165, 52.999]]; // side entry to kitchen (no door)
-// Rooms whose tagged name is the proposed use: hidden in the Existing and Changes views.
-const RENAMED = new Set(['101', '104', '108']);
-// Labels without a CAD room tag. 'new' shows in Proposed only, 'old' in Existing and Changes only.
-const EXTRA = [{ id: 'laundry', name: 'Laundry', when: 'new', at: [23.1, 50.6] },
-  { id: '108', name: 'Kitchen', when: 'old', tag: '108' }, // the original kitchen, at its room tag
-  { id: '101', name: 'Parlor', when: 'old', tag: '101' }, // probable earlier use of the front-left room
-  { id: '104', name: 'Dining room', when: 'old', tag: '104' }]; // probable earlier use of the front-right room
-const SKIP = new Set(['103', '110']); // front stoop (tag sits on the door swings); garage storage (about 4 ft wide)
-const NEW_ROOMS = new Set(['113']); // exists only in the proposed plan
-const MINOR = new Set(['105', '106', '107', '109', '112']); // hidden on narrow screens
-const NUDGE = { 105: [0.4, 0.2], 112: [0.9, 0] }; // label offsets, feet
+// North arrow, degrees clockwise from plan-up to the direction the arrow points (true north). Per the sheet title-block
+// compass, confirmed by the owner 2026-11-29: true north is 45 degrees counter-clockwise of plan north (plan-up).
+const NORTH_DEG = -45;
+// Per-floor settings. BOX: DXF inches; VIEW: plan feet (y down, origin at the BOX's west/north-most corner).
+// Display names come from the DXF room schedule, sentence case; SHORT shortens one where the full name crowds the room (\n = break).
+// OPENINGS: cased openings on the new-wall layer, [x0, x1, y0, y1] in plan feet, left unfilled with dashed faces.
+// RENAMED: rooms whose tagged name is the proposed use (hidden in Existing and Changes). EXTRA: labels without a CAD tag
+// ('new' = Proposed only, 'old' = Existing and Changes only). SKIP: tags left out. NEW_ROOMS: only in the proposed plan.
+// MINOR: hidden on narrow screens. NUDGE: label offsets, feet. SEEDS: extra flood seeds, plan feet. WEST: drop lines west of x.
+const FLOORS = {
+  first: {
+    out: 'rome-first-floor-v5.svg', title: 'First-floor plan, proposed',
+    box: [322, 1002, 4067, 5067], // first floor with porch and courtyard
+    view: { x: -0.5, y: 4.5, w: 57.5, h: 78.5 }, // up to the retaining wall (north) and the front steps (south)
+    short: { 113: 'Piazza', 105: 'Powder\nroom' },
+    openings: [[12.94, 16.231, 52.165, 52.999]], // side entry to kitchen (no door)
+    renamed: new Set(['101', '104', '108']),
+    extra: [{ id: 'laundry', name: 'Laundry', when: 'new', at: [23.1, 50.6] },
+      { id: '108', name: 'Kitchen', when: 'old', tag: '108' }, // the original kitchen, at its room tag
+      { id: '101', name: 'Parlor', when: 'old', tag: '101' }, // probable earlier use of the front-left room
+      { id: '104', name: 'Dining room', when: 'old', tag: '104' }, // probable earlier use of the front-right room
+      { id: 'wall', name: 'Retaining wall', at: [28.9, 12], minor: true }],
+    skip: new Set(['103', '110']), // front stoop (tag sits on the door swings); garage storage (about 4 ft wide)
+    newRooms: new Set(['113']),
+    minor: new Set(['105', '106', '107', '109', '112']),
+    nudge: { 105: [0.4, 0.2], 112: [0.9, 0] },
+    seeds: Array.from({ length: 30 }, (_, k) => [30.9, 73.5 + k * 0.3]), // front steps: treads are closed rectangles
+    west: 0.3, // short lines running west off the side porch read as strays at this scale; the porch edge is at 0.34
+    siteWall: { layer: 'L-SITE-WALL', minLen: 400, x: [324, 1003] }, // rear retaining wall: the long sloped face lines, between the side walls
+  },
+  second: {
+    out: 'rome-second-floor-v1.svg', title: 'Second-floor plan, proposed',
+    box: [1015, 1550, 485, 940],
+    view: { x: 0, y: 0, w: 44.5, h: 40 },
+    short: { 206: 'Primary bedroom', 207: 'Primary\ncloset', 208: 'Primary\nbath' }, // the page says "primary"
+    openings: [],
+    renamed: new Set(['208']), // the proposed master bath fills the old upper-right room (no tag in 2021)
+    extra: [], // 203 stays a bedroom: the 2022 plan replaces the partition and small rooms with a closet wall
+    // Stale or ill-placed 2022 tags: 209 Laundry sits on a wall stub (A105's laundry is gone); 210 Hallway closet sits in the hallway, 5 ft from the closet.
+    skip: new Set(['207', '209', '210']), // 207 "Master closet" sits in the 2022 shower; the closets are the two by the fireplace
+    newRooms: new Set(['207']), // tagged on the new-wall layer
+    minor: new Set(['201', '205']),
+    nudge: {},
+    // The two 2.2 ft deep built-ins on the new-wall layer (tub or vanity decks?) and the master closet: kept open, not filled as wall.
+    seeds: [[29.2, 8.3], [39.6, 8.3], [39.8, 16],
+      // ... and the shower door swing, which straddles the wall: a seed grid either side of the wall band (y 13.57-14.14)
+      ...[[12.45, 13.5], [14.2, 15.1]].flatMap(([a, b]) => Array.from({ length: 200 }, (_, k) => [38.3 + (k % 20) * 0.1, a + Math.floor(k / 20) * (b - a) / 9]))],
+    west: -1e9,
+  },
+};
 
 const d = parse(readPairs());
 const g = (e, c, def = 0) => { const f = e.g.find(([k]) => k === c); return f ? +f[1] : def; };
@@ -96,6 +130,11 @@ function expand(e, xf, layer, depth = 0) {
   return polys(e).map((p) => ({ layer: L, pts: p.map(xf) }));
 }
 
+
+function build(key) {
+const cfg = FLOORS[key];
+const { box: BOX, view: VIEW, short: SHORT, openings: OPENINGS, renamed: RENAMED, extra: EXTRA, skip: SKIP, newRooms: NEW_ROOMS, minor: MINOR, nudge: NUDGE } = cfg;
+const OUT = path.join(HERE, '../../projects/assets/plans', cfg.out);
 const [x0, x1, y0, y1] = BOX;
 const toFt = ([x, y]) => [(x - x0) / 12, (y1 - y) / 12];
 const inBox = ([x, y]) => x > x0 && x < x1 && y > y0 && y < y1;
@@ -106,8 +145,8 @@ for (const e of d.entities) {
     if (pts.length > 1 && pts.some(inBox)) (byLayer[layer] ||= []).push(pts.map(toFt));
   }
 }
-// Short lines running west off the side porch read as strays at this scale, so they are left out of the lines and the fill.
-const WEST = 0.3; // plan feet; the porch edge is at 0.34
+// Floor-specific stray filter (first floor: short lines west of the side porch), applied to the lines and the fill.
+const WEST = cfg.west;
 const lay = (names) => [].concat(names).flatMap((n) => byLayer[n] || []).filter((p) => p.every(([x]) => x >= WEST));
 
 // Room names from the room schedule table, tags from A-FLOR-ID.
@@ -116,10 +155,11 @@ for (const e of d.entities.filter((x) => x.type === 'ACAD_TABLE')) {
   const cells = e.g.filter(([c]) => c === 1 || c === 3 || c === 302).map(([, v]) => v.replace(/\\[A-Za-z][^;]*;|[{}]/g, '').trim()).filter(Boolean);
   cells.forEach((c, i) => { if (/^\d{3}$/.test(c) && cells[i + 1] === c && cells[i + 2]) names[c] = cells[i + 2][0] + cells[i + 2].slice(1).toLowerCase(); });
 }
-const tags = d.entities
+const allTags = d.entities
   .filter((e) => e.space === 'model' && /^A-FLOR-ID/.test(e.layer) && e.type === 'MTEXT' && inBox([g(e, 10), g(e, 20)]))
   .map((e) => ({ id: e.g.filter(([c]) => c === 1 || c === 3).map(([, v]) => v).join('').replace(/\\[A-Za-z][^;]*;|[{}]|\\P/g, ' ').trim(), at: toFt([g(e, 10), g(e, 20)]), h: g(e, 40) / 12 }))
-  .filter((t) => names[t.id] && !SKIP.has(t.id));
+  .filter((t) => names[t.id]);
+const tags = allTags.filter((t) => !SKIP.has(t.id));
 
 // Poché. Rasterise the wall face lines (40 px/ft), flood from outside, the room tags, glazing (a closed region holding a
 // window is an opening) and the front steps; what stays enclosed is wall. Each enclosed region goes to the layer whose
@@ -139,7 +179,7 @@ function raster(layers, name) { // 1 where a line of these layers is drawn
   return out;
 }
 const ptSeeds = [[0, 0], [W - 1, 0], [0, H - 1], [W - 1, H - 1], ...tags.map((t) => [t.at[0] * S, (t.at[1] + t.h * 0.5) * S]),
-  ...Array.from({ length: 30 }, (_, k) => [30.9 * S, (73.5 + k * 0.3) * S])]; // front steps: treads are closed rectangles
+  ...cfg.seeds.map(([x, y]) => [x * S, y * S])];
 const glaz = (layers) => lay(layers).flatMap((p) => p.slice(1).map((q, i) => [(q[0] + p[i][0]) / 2 * S, (q[1] + p[i][1]) / 2 * S]));
 function regions(lineSets, seeds) { // lineSets: [{key, px}] -> {key: Uint8Array mask}
   const bar = new Uint8Array(N), owner = new Int8Array(N).fill(-1);
@@ -184,7 +224,6 @@ const proposed = regions([{ key: 'base', px: px.base }, { key: 'new', px: px.new
 const baseMask = existing.base.map((v, i) => v | proposed.base[i]);
 const poche = { base: trace(baseMask, 'base'), demo: trace(existing.demo, 'demo'), new: trace(proposed.new, 'new') };
 fs.rmSync(tmp, { recursive: true, force: true });
-
 // Compact path data: absolute start, relative steps, 2 decimals (0.24 in).
 const f2 = (v) => { const s = (Math.round(v * 100) / 100).toFixed(2).replace(/\.?0+$/, ''); return s === '-0' ? '0' : s; };
 function pathData(list) {
@@ -211,12 +250,26 @@ function splitOpenings(list) {
   }
   return [solid, head];
 }
-function group(key) {
-  const L = LAYERS[key];
-  const [walls, openings] = key === 'new' ? splitOpenings(lay(L.wall)) : [lay(L.wall), []];
-  return `<g class="rp-${key}">` +
+// Existing site wall (first floor: the rear retaining wall). Two long sloped face lines on cfg.siteWall.layer, clipped to the
+// side walls and closed into one solid polygon, appended to the base poché.
+let siteWall = '';
+if (cfg.siteWall) {
+  const { layer, minLen, x: [cx0, cx1] } = cfg.siteWall;
+  const faces = d.entities.filter((e) => e.space === 'model' && e.layer === layer && e.type === 'LINE').map((e) => polys(e)[0].map(toFt)).filter((p) => p.length === 2 && p.every(([, y]) => y > -5 && y < (y1 - y0) / 12 + 5) && Math.hypot(p[1][0] - p[0][0], p[1][1] - p[0][1]) * 12 > minLen && Math.abs(p[1][0] - p[0][0]) > 5 * Math.abs(p[1][1] - p[0][1]))
+    .map((p) => (p[0][0] < p[1][0] ? p : [p[1], p[0]]));
+  if (faces.length !== 2) throw new Error(`site wall: expected 2 face lines, found ${faces.length}`);
+  faces.sort((a, b) => a[0][1] - b[0][1]); // north face first (smaller y)
+  const at = (p, xin) => { const X = (xin - x0) / 12; return [X, p[0][1] + (X - p[0][0]) * (p[1][1] - p[0][1]) / (p[1][0] - p[0][0])]; };
+  const [n, so] = faces, xe = cx1 - 10; // the south face stops at the east side wall's inner face
+  siteWall = pathData([[at(n, cx0), at(n, cx1), at(so, xe), at(so, cx0), at(n, cx0)]]) + 'z';
+}
+
+function group(k) {
+  const L = LAYERS[k];
+  const [walls, openings] = k === 'new' ? splitOpenings(lay(L.wall)) : [lay(L.wall), []];
+  return `<g class="rp-${k}">` +
     el('rp-fine', lay(L.fine)) + (L.head ? el('rp-head', lay(L.head)) : '') + el('rp-line', lay(L.line)) +
-    (poche[key] ? `<path class="rp-poche" fill-rule="evenodd" d="${poche[key]}"/>` : '') + el('rp-wall', walls) + el('rp-head', openings) + '</g>';
+    ((poche[k] || (k === 'base' && siteWall)) ? `<path class="rp-poche" fill-rule="evenodd" d="${(poche[k] || '') + (k === 'base' ? siteWall : '')}"/>` : '') + el('rp-wall', walls) + el('rp-head', openings) + '</g>';
 }
 const label = (t) => {
   const [dx, dy] = NUDGE[t.id] || [0, 0];
@@ -229,21 +282,33 @@ const label = (t) => {
 const sx = VIEW.x + 1.5, sy = VIEW.y + VIEW.h - 1.6; // scale bar, 10 ft, bottom left
 const scale = `<g class="rp-scale"><path class="rp-line" d="M${sx} ${sy}h10M${sx} ${sy - 0.35}v0.7M${sx + 5} ${sy - 0.25}v0.5M${sx + 10} ${sy - 0.35}v0.7"/>` +
   [[0, '0'], [5, '5'], [10, '10 ft']].map(([o, s]) => `<text class="rp-scale-label" x="${sx + o}" y="${f2(sy + 1.25)}">${s}</text>`).join('') + '</g>';
+// North arrow, its own group (not inside .rp-scale, which the page hides on desktop). Drawn at the origin, about 3 ft tall plus the
+// letter N (a path, so the page's text-to-label conversion leaves it alone), rotated NORTH_DEG about its centre.
+const nx = sx + 16, ny = sy - 0.4;
+const nr = NORTH_DEG * Math.PI / 180, nl = [nx + 3.05 * Math.sin(nr), ny - 3.05 * Math.cos(nr)]; // the N, upright, beyond the tip
+const north = `<g class="rp-north"><g transform="translate(${f2(nx)} ${f2(ny)})${NORTH_DEG ? ` rotate(${NORTH_DEG})` : ''}">` +
+  '<path class="rp-line" d="M1.2 0a1.2 1.2 0 1 0-2.4 0a1.2 1.2 0 1 0 2.4 0M0-1.9L-.7 1.1 0 .55"/><path class="rp-poche" d="M0-1.9L.7 1.1 0 .55z"/></g>' +
+  `<path class="rp-line" d="M${f2(nl[0] - 0.4)} ${f2(nl[1] + 0.6)}v-1.2l.8 1.2v-1.2"/></g>`; // circle, half-filled arrow, N
 
 const css = `.rp-poche{fill:#1a1b12}.rp-wall,.rp-line,.rp-fine,.rp-head{fill:none;stroke:#1a1b12;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}` +
   `.rp-wall{stroke-width:.8px}.rp-line{stroke-width:.8px}.rp-fine{stroke:#5a5d55;stroke-width:.55px}.rp-head{stroke:#5a5d55;stroke-width:.55px;stroke-dasharray:4 3}` +
   `.rp-demo,.rp-label.is-old{display:none}.rp-new .rp-poche{fill:#5f8a5c}.rp-new .rp-wall,.rp-new .rp-line,.rp-new .rp-fine,.rp-new .rp-head{stroke:#3f6a45}` +
   `.rp-label,.rp-scale-label{font-family:"Noto Sans",Arial,sans-serif;font-size:.95px;letter-spacing:.04px;fill:#5a5d55;text-anchor:middle}`;
 const extra = EXTRA.map((r) => {
-  const t = tags.find((v) => v.id === r.tag);
+  const t = allTags.find((v) => v.id === r.tag);
   const [x, y] = t ? [+f2(t.at[0]), +f2(t.at[1] + t.h * 0.5)] : r.at;
-  return `<text class="rp-label is-${r.when}" data-room="${r.id}" data-cy="${f2(y - 0.33)}" x="${x}" y="${y}">${r.name}</text>`;
+  const cls = ['rp-label', r.when ? `is-${r.when}` : '', r.minor ? 'is-minor' : ''].filter(Boolean).join(' ');
+  return `<text class="${cls}" data-room="${r.id}" data-cy="${f2(y - 0.33)}" x="${x}" y="${y}">${r.name}</text>`;
 }).join('');
 const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${VIEW.x} ${VIEW.y} ${VIEW.w} ${VIEW.h}" width="${VIEW.w * 16}" height="${VIEW.h * 16}" class="rome-plan">` +
-  `<title>First-floor plan, proposed</title><style>${css}</style>` +
-  group('base') + group('demo') + group('new') + `<g class="rp-labels">${tags.map(label).join('')}${extra}</g>` + scale + '</svg>\n';
+  `<title>${cfg.title}</title><style>${css}</style>` +
+  group('base') + group('demo') + group('new') + `<g class="rp-labels">${tags.map(label).join('')}${extra}</g>` + scale + north + '</svg>\n';
 fs.mkdirSync(path.dirname(OUT), { recursive: true });
 fs.writeFileSync(OUT, svg);
 const kb = (s) => `${(s.length / 1024).toFixed(0)} KB`;
 console.log(path.relative(process.cwd(), OUT), kb(svg), '| poché', Object.entries(poche).map(([k, v]) => `${k} ${kb(v)}`).join(', '),
   '| rooms', tags.map((t) => t.id).join(' '));
+}
+
+const which = process.argv[2] || 'all';
+for (const k of Object.keys(FLOORS)) if (which === 'all' || which === k) build(k);

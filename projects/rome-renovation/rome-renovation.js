@@ -1,8 +1,14 @@
 /**
- * Rome case page: turns the first-floor plan (a plain SVG image rendered by case.js, shape 'plan') into one plan with
+ * Rome case page: moves the hero above the title, and turns each plan (a plain SVG image rendered by case.js, shape 'plan') into one plan with
  * Existing / Changes / Proposed tabs. The SVG is inlined so its layer groups (.rp-base, .rp-demo, .rp-new) can be
  * switched; room names become HTML so they stay readable at phone widths. If anything fails, the image stays as it is.
  */
+(function () {
+  // Hero above the title (the shared renderer puts it after the intro).
+  const hero = document.querySelector('#case-root > .case-hero');
+  if (hero) hero.parentNode.prepend(hero);
+})();
+
 (function () {
   const project = (window.WY_PROJECTS || []).find((p) => p.slug === document.body.dataset.project);
   if (!project || !window.fetch || !window.DOMParser) return;

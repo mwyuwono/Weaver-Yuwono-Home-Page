@@ -81,19 +81,20 @@ window.WY_PROJECTS = [
     category: 'architecture',
     title: 'Historic Renovation',
     location: 'Rome, Georgia',
-    year: '2021',
+    year: '2021–22',
     type: 'Renovation design',
     headline: 'A kitchen to live in, and a piazza on the courtyard.',
     summary: [
-      'In 2021, Stanton and I bought an 1890s house in the historic district of Rome, Georgia. We had been living in the Northeast and, during a somewhat transitional time, wanted a home closer to my family. We chose this house for its lovely architecture and for what we considered the best neighborhood in town: downtown, walkable to everything and set among steep, rolling hills with long views.',
-      'We like to cook, so the design began with a welcoming kitchen where we could spend our time. We also wanted full-size bathrooms, ample closets and a better connection to the courtyard.',
-      'For the exterior, we specified materials beyond what the historic district standards require. Cedar shakes on the main roof, for example, would give the house a more historic appearance and a greater sense of quality.'
+      'In 2021, Stanton and I bought an 1890s house in the historic district of Rome, Georgia. We had been living in the Northeast and wanted a home closer to my family, and we chose this one for its architecture and its neighborhood: downtown, walkable to everything and set among steep hills with long views.',
+      'Over 2021 and early 2022, I designed its renovation in AutoCAD. The design moves the kitchen to the front of the house, adds a laundry room behind it and full-size bathrooms upstairs, and turns a paved courtyard into an outdoor room with a piazza.'
     ],
     facts: [
       { label: 'Role', value: 'Designer' },
+      { label: 'Project', value: 'Design, 2021–22' },
       { label: 'Existing house', value: '1890s, about 2,500 sq ft' },
       { label: 'Scope', value: 'Kitchen, laundry, bathrooms, closets and piazza' },
-      { label: 'Drawings', value: 'AutoCAD plans, elevations and renderings' }
+      { label: 'Software', value: 'AutoCAD' },
+      { label: 'Drawings', value: 'Plans, elevations, details and renderings' }
     ],
     card: {
       src: '../projects/assets/images/rome-thumb-900.jpg',
@@ -110,16 +111,16 @@ window.WY_PROJECTS = [
       {
         heading: 'The kitchen and laundry',
         body: [
-          'The original kitchen was at the back of the house, in a room intended for staff and likely used by a cook rather than the family. That arrangement does not fit the way we live. I moved the kitchen into a larger room at the front, off the entry hall, with a peninsula for the sink and the range along the hall wall.',
-          'Behind the kitchen, a large laundry room closes off from both the kitchen and the hall with pocket doors. It also gives us a second place to clear dishes while entertaining and keeps the main kitchen attractive and tidy. Guests arriving from the side porch come into a small entry that opens directly to the kitchen.',
+          'The original kitchen was at the back of the house, in a room intended for staff and likely used by a cook rather than the family. We like to cook and wanted to spend our time in a welcoming kitchen, so the design moves it to a larger room at the front, off the entry hall, with a sink peninsula and the range along the hall wall.',
+          'Behind the kitchen, the plan adds a large laundry room that closes off from both the kitchen and the hall with pocket doors. It doubles as a place to clear dishes while entertaining, so the kitchen itself stays tidy. Guests arriving from the side porch come into a small entry that opens directly to the kitchen.',
           'The plan shows the house as we found it, the removals and the proposed layout, with new construction in green.'
         ],
         images: [
           {
             // Drawn from the AutoCAD file by tools/rome-plans/export.mjs; rome-renovation.js adds the state tabs.
-            src: '../assets/plans/rome-first-floor-v4.svg',
+            src: '../assets/plans/rome-first-floor-v5.svg',
             shape: 'plan',
-            alt: 'Proposed first-floor plan, with new construction in green: a kitchen at front left with a peninsula, a laundry room behind it with two pocket doors, an entry from the side porch that opens to the kitchen, new powder-room fixtures, and the piazza with its fireplace on the courtyard',
+            alt: 'Proposed first-floor plan, with new construction in green: a kitchen at front left with a peninsula, a laundry room behind it with two pocket doors, an entry from the side porch that opens to the kitchen, new powder-room fixtures, and the piazza with its fireplace on the courtyard, below the retaining wall',
             plan: {
               initial: 'proposed',
               states: [
@@ -155,36 +156,37 @@ window.WY_PROJECTS = [
         ]
       },
       {
-        heading: 'Kitchen study',
-        body: 'An earlier study with a freestanding island. The later plan makes it a peninsula and adds the laundry.',
+        heading: 'Upstairs',
+        body: [
+          'An 1890s house was never planned for the bathrooms and amenities we use today. As far as we can tell, this one was built without electricity, and any early plumbing would have been very primitive. Upstairs, the design reconfigures the rooms for full-size bathrooms and ample closets. The plan shows the second floor as we found it, the changes and the proposed layout.'
+        ],
         images: [
           {
-            src: '../assets/images/rome-kitchen-view.jpg',
-            alt: 'Perspective rendering of the kitchen: four stools at a marble-topped island, the range between two tall refrigeration columns, a tall window at left and a black glazed door with a transom at right',
-            caption: 'Perspective rendering'
-          },
-          {
-            src: '../assets/images/rome-kitchen-2000.jpg',
-            full: '../assets/images/rome-kitchen-full.jpg',
-            alt: 'Rendered elevations of the glass-front cabinetry and arched opening, and of the range wall with its tall window and Dutch door',
-            caption: 'Rendered elevations of the cabinet and range walls'
-          },
-          {
-            src: '../assets/sheets/rome-renovation-07.jpg',
-            full: '../assets/sheets/rome-renovation-07.svg',
-            alt: 'Sheet A202: elevations of the four kitchen walls and the four sides of the island, a cabinet profile and a kitchen plan',
-            label: 'A202',
-            caption: 'Kitchen elevations and details'
-          }
-        ]
-      },
-      {
-        heading: 'The street front',
-        images: [
-          {
-            src: '../assets/images/rome-front-wash.webp',
-            alt: 'Ink-and-wash elevation of the front of the house: shingle walls, a cedar shake roof with a dormer, the front gable with an arched louvered vent, a hooded arched front door above brick steps, and the open side porch at left with square columns and an X-pattern railing',
-            caption: 'Front elevation, ink-and-wash rendering'
+            // Drawn from the AutoCAD file by tools/rome-plans/export.mjs; rome-renovation.js adds the state tabs.
+            src: '../assets/plans/rome-second-floor-v1.svg',
+            shape: 'plan',
+            alt: 'Proposed second-floor plan, with new construction in green: a primary bath in the rear room at upper right, with a vanity, a toilet, a shower and two closets before the fireplace; a reworked guest bath with a separate toilet room; and a new closet wall between the two bedrooms at left',
+            plan: {
+              initial: 'proposed',
+              states: [
+                {
+                  id: 'existing',
+                  label: 'Existing',
+                  alt: 'Existing second-floor plan: the stair landing and hallway at center, a bedroom at back left, small rooms and closets at front left, a bathroom with a tub at front center, a large room with a fireplace at back right and the primary bedroom with a fireplace at front right'
+                },
+                {
+                  id: 'changes',
+                  label: 'Changes',
+                  alt: 'Demolition plan, with removals dashed in terracotta: the partitions and small rooms at front left, the walls and fixtures of the bathroom at front center, a small closet in the back right room and two doors'
+                },
+                {
+                  id: 'proposed',
+                  label: 'Proposed',
+                  alt: 'Proposed second-floor plan, with new construction in green: a primary bath in the rear room at upper right, with a vanity, a toilet, a shower and two closets before the fireplace; a reworked guest bath with a separate toilet room; and a new closet wall between the two bedrooms at left'
+                }
+              ],
+              legend: { existing: 'Existing walls', removed: 'Removed', new: 'New construction' }
+            }
           }
         ]
       },
@@ -234,39 +236,68 @@ window.WY_PROJECTS = [
             caption: 'Looking toward the driveway gate from the piazza corner, in 2021 and as designed.'
           },
           {
-            src: '../assets/images/rome-rear-wash.webp',
+            src: '../assets/images/rome-rear-wash-v2.webp',
             alt: 'Ink-and-wash elevation of the rear: the pedimented piazza with two Doric columns and a standing-seam roof, the exposed brick chimney with an outdoor fireplace, a Greek-key parapet over the rear entry, and the hipped garage wing at right',
             caption: 'Rear elevation with the piazza, ink-and-wash rendering'
-          },
-          {
-            src: '../assets/images/rome-rear-porch-elevation.webp',
-            alt: 'Rear elevation showing the proposed pedimented piazza and its columns in front of the existing house',
-            label: 'A201',
-            caption: 'Rear elevation with the proposed piazza'
           }
         ]
       },
       {
-        heading: 'Bathrooms and closets',
-        body: [
-          'An 1890s house was never planned for the bathrooms and amenities we use today. As far as we can tell, this one was built without electricity, and any early plumbing would have been very primitive. Upstairs, I reconfigured the rooms to make space for full-size bathrooms and ample closets.',
-          'In the primary bath, I detailed marble trim and a recessed shower niche. The guest bath drawings record a ceiling that varies from 8\'-8" to 8\'-11", and show storage concealed in the wall beside the sink behind a flush jib door.',
-          'In the later plan, the guest bath’s toilet compartment gets its own door, and a closet and a small wall cabinet sit beside the sink.',
-          'Elevations from the 2021 drawing set; the layouts continued to develop.'
-        ],
+        heading: 'The street front',
+        body: 'The house is in Rome’s historic district. For the exterior, we specified materials beyond what the district standards require. Cedar shakes on the main roof, for example, would give the house a more historic look and a greater sense of quality.',
+        images: [
+          {
+            src: '../assets/images/rome-front-wash-v2.webp',
+            alt: 'Ink-and-wash elevation of the front of the house: shingle walls, a cedar shake roof with a dormer, the front gable with an arched louvered vent, a hooded arched front door above brick steps, and the open side porch at left with square columns and an X-pattern railing',
+            caption: 'Front elevation, ink-and-wash rendering'
+          }
+        ]
+      },
+      {
+        heading: 'Design development',
+        body: 'These studies come from the October 2021 drawing set. It shows an undivided kitchen with a freestanding island, a first elevation of the piazza and the first bath layouts. The 2022 revision brings the laundry downstairs into a new room behind the kitchen and turns the island into a peninsula fixed to the new wall. The bath layouts continued to develop.',
         grid: true,
         images: [
+          {
+            src: '../assets/images/rome-kitchen-plan-2021.webp',
+            alt: 'Kitchen plan from the 2021 drawing set: a freestanding island with a sink and dishwasher in the middle of the room, the range between two refrigeration columns on the side-porch wall, and elevation callouts',
+            label: '2021',
+            caption: 'Kitchen plan, October 2021'
+          },
+          {
+            src: '../assets/images/rome-kitchen-plan-2022.webp',
+            alt: 'Kitchen plan from the 2022 design: a sink peninsula fixed to the rear wall, the range on the hall wall, refrigeration on the side-porch wall, and the new laundry room behind with pocket doors, new walls in green',
+            label: '2022',
+            caption: 'Kitchen plan, 2022'
+          },
+          {
+            src: '../assets/images/rome-kitchen-view.jpg',
+            alt: 'Perspective rendering of the kitchen: four stools at a marble-topped island, the range between two tall refrigeration columns, a tall window at left and a black glazed door with a transom at right',
+            caption: 'Perspective rendering, 2021 study'
+          },
+          {
+            src: '../assets/images/rome-kitchen-2000.jpg',
+            full: '../assets/images/rome-kitchen-full.jpg',
+            alt: 'Rendered elevations of the glass-front cabinetry and arched opening, and of the range wall with its tall window and Dutch door',
+            caption: 'Rendered elevations, 2021 study'
+          },
+          {
+            src: '../assets/images/rome-rear-porch-elevation.webp',
+            alt: 'Rear elevation showing the pedimented piazza and its columns in front of the existing house',
+            label: 'A201',
+            caption: 'Initial study of the piazza'
+          },
           {
             src: '../assets/images/rome-primary-bath-elevation.webp',
             alt: 'Primary bath elevation: a fireplace surround between two tall windows, with a pedestal sink at left and a toilet at right',
             label: 'A203',
-            caption: 'Primary bath, fireplace wall'
+            caption: 'Primary bath, 2021: fireplace wall'
           },
           {
             src: '../assets/images/rome-guest-bath-elevation.webp',
             alt: 'Guest bath elevation with a pedestal sink and mirrored cabinet, and a section through the storage concealed in the adjacent wall',
             label: 'A204',
-            caption: 'Guest bath, concealed storage beside the sink'
+            caption: 'Guest bath, 2021: a flush jib door conceals storage beside the sink'
           }
         ]
       }
@@ -279,7 +310,9 @@ window.WY_PROJECTS = [
       { src: '../assets/sheets/rome-renovation-07.jpg', full: '../assets/sheets/rome-renovation-07.svg', label: 'A202', title: 'Kitchen elevations and details' },
       { src: '../assets/sheets/rome-renovation-08.jpg', full: '../assets/sheets/rome-renovation-08.svg', label: 'A203', title: 'Primary bath' },
       { src: '../assets/sheets/rome-renovation-09.jpg', full: '../assets/sheets/rome-renovation-09.svg', label: 'A204', title: 'Guest bath' }
-    ]
+    ],
+    outcomeHeading: 'Reflection',
+    outcome: 'I completed the design as a full AutoCAD set: survey, demolition and proposed plans, elevations and details, drawn to standard conventions. Much of the work was replanning, as an 1890s layout organized around a staff kitchen is reworked for a family kitchen, a laundry room and full-size bathrooms. The detailing stays traditional, from the kitchen casework and marble to the piazza’s Doric columns and Roman-lattice rail and the cedar shake roof. Outside, the design turns a fully paved yard below the high retaining wall into an outdoor room.'
   },
   {
     slug: 'artwork',

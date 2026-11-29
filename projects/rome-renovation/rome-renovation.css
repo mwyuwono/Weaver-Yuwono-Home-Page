@@ -3,8 +3,24 @@
 [data-project="rome-renovation"] .case-section__text + .case-sheets { margin-top: 32px; }
 [data-project="rome-renovation"] .case-fact dd { text-wrap: pretty; }
 [data-project="rome-renovation"] .case-footer > a:first-child { white-space: nowrap; }
-/* Short windows crop the hero; keep the top, where the clock tower is. */
-[data-project="rome-renovation"] .case-hero img { object-position: 50% 0; }
+/* Hero: above the title (rome-renovation.js moves it), wider than the text column, up to 1280 px (the source is 1536 px).
+   Short windows crop it, keeping the clock tower and the front door. */
+body[data-project="rome-renovation"] { overflow-x: clip; }
+[data-project="rome-renovation"] .case-hero {
+  width: min(100vw, 1280px);
+  margin: 24px 0 0 calc(50% - min(50vw, 640px));
+}
+[data-project="rome-renovation"] .case-hero img { max-height: 86vh; object-position: 50% 15%; }
+[data-project="rome-renovation"] .case-hero figcaption { max-width: 1040px; margin-inline: auto; padding-inline: 24px; }
+[data-project="rome-renovation"] .case-hero + .case-intro { padding-top: 48px; }
+@media (max-width: 1280px) {
+  [data-project="rome-renovation"] .case-hero img { border-radius: 0; }
+}
+@media (max-width: 600px) {
+  [data-project="rome-renovation"] .case-hero { margin-top: 16px; }
+  [data-project="rome-renovation"] .case-hero figcaption { padding-inline: 16px; }
+  [data-project="rome-renovation"] .case-hero + .case-intro { padding-top: 32px; }
+}
 
 /* Before/after comparison slider (built by projects/case/case.js). Without .is-enhanced the two
    images simply stack, each with its label. */
@@ -124,7 +140,7 @@
   mix-blend-mode: multiply;
 }
 
-/* First-floor plan (projects/assets/plans/rome-first-floor-v4.svg, enhanced by rome-renovation.js): one plan with
+/* Floor plans (projects/assets/plans/rome-*-floor-*.svg, enhanced by rome-renovation.js): each one plan with
    Existing / Changes / Proposed tabs. The figure's data-state picks which layer groups show. */
 [data-project="rome-renovation"] .is-plan.is-enhanced {
   --rp-removed: #b4572e;
