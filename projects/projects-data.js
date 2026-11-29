@@ -117,7 +117,7 @@ window.WY_PROJECTS = [
         images: [
           {
             // Drawn from the AutoCAD file by tools/rome-plans/export.mjs; rome-renovation.js adds the state tabs.
-            src: '../assets/plans/rome-first-floor-v3.svg',
+            src: '../assets/plans/rome-first-floor-v4.svg',
             shape: 'plan',
             alt: 'Proposed first-floor plan, with new construction in green: a kitchen at front left with a peninsula, a laundry room behind it with two pocket doors, an entry from the side porch that opens to the kitchen, new powder-room fixtures, and the piazza with its fireplace on the courtyard',
             plan: {

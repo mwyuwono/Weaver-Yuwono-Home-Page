@@ -1,4 +1,4 @@
-// Rome first-floor plan: DXF -> one layered SVG for the case page (projects/assets/plans/rome-first-floor-v3.svg).
+// Rome first-floor plan: DXF -> one layered SVG for the case page (projects/assets/plans/rome-first-floor-v4.svg).
 //   node tools/rome-plans/export.mjs            (needs rsvg-convert, magick and autotrace from Homebrew)
 // Source: the DXF read by ../rome-rear-3d/dxf.mjs (path in its gitignored sources.local.json). The plan used is the copy
 // near DXF y 4090–5034, the one with the rear porch that matches the plotted A102/A104 sheets (see the note in dxf.mjs).
@@ -14,11 +14,11 @@ import { fileURLToPath } from 'node:url';
 import { readPairs, parse, toPolylines } from '../rome-rear-3d/dxf.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-const OUT = path.join(HERE, '../../projects/assets/plans/rome-first-floor-v3.svg');
+const OUT = path.join(HERE, '../../projects/assets/plans/rome-first-floor-v4.svg');
 const BOX = [322, 1002, 4067, 5067]; // DXF inches: first floor with porch and courtyard
 const VIEW = { x: -0.5, y: 18.5, w: 57.5, h: 64.5 }; // plan feet (y down), crops the empty courtyard
 const LAYERS = {
-  base: { wall: 'A-WALL', line: ['A-DOOR', 'A-GLAZ'], fine: ['A-CASE', 'A-FLOR'], head: ['A-WALL-HEAD'], site: ['L-SITE-WALL'] },
+  base: { wall: 'A-WALL', line: ['A-DOOR', 'A-GLAZ'], fine: ['A-CASE', 'A-FLOR'], head: ['A-WALL-HEAD'] }, // L-SITE-WALL is left out: only a fragment of it falls in the view
   demo: { wall: 'A-WALL-DEMO', line: ['A-DOOR-DEMO'], fine: ['A-CASE-DEMO', 'P-FIXT-DEMO', 'A-FLOR-DEMO'] },
   new: { wall: 'A-WALL-NEWW', line: ['A-DOOR-NEWW', 'A-GLAZ-NEWW'], fine: ['A-CASE-NEWW', 'P-FIXT-NEWW', 'A-FLOR-NEWW', 'A-FLOR-APPL-NEWW-1'] },
 };
@@ -106,7 +106,9 @@ for (const e of d.entities) {
     if (pts.length > 1 && pts.some(inBox)) (byLayer[layer] ||= []).push(pts.map(toFt));
   }
 }
-const lay = (names) => [].concat(names).flatMap((n) => byLayer[n] || []);
+// Short lines running west off the side porch read as strays at this scale, so they are left out of the lines and the fill.
+const WEST = 0.3; // plan feet; the porch edge is at 0.34
+const lay = (names) => [].concat(names).flatMap((n) => byLayer[n] || []).filter((p) => p.every(([x]) => x >= WEST));
 
 // Room names from the room schedule table, tags from A-FLOR-ID.
 const names = {};
@@ -213,7 +215,6 @@ function group(key) {
   const L = LAYERS[key];
   const [walls, openings] = key === 'new' ? splitOpenings(lay(L.wall)) : [lay(L.wall), []];
   return `<g class="rp-${key}">` +
-    (L.site ? el('rp-site', lay(L.site)) : '') +
     el('rp-fine', lay(L.fine)) + (L.head ? el('rp-head', lay(L.head)) : '') + el('rp-line', lay(L.line)) +
     (poche[key] ? `<path class="rp-poche" fill-rule="evenodd" d="${poche[key]}"/>` : '') + el('rp-wall', walls) + el('rp-head', openings) + '</g>';
 }
@@ -229,8 +230,8 @@ const sx = VIEW.x + 1.5, sy = VIEW.y + VIEW.h - 1.6; // scale bar, 10 ft, bottom
 const scale = `<g class="rp-scale"><path class="rp-line" d="M${sx} ${sy}h10M${sx} ${sy - 0.35}v0.7M${sx + 5} ${sy - 0.25}v0.5M${sx + 10} ${sy - 0.35}v0.7"/>` +
   [[0, '0'], [5, '5'], [10, '10 ft']].map(([o, s]) => `<text class="rp-scale-label" x="${sx + o}" y="${f2(sy + 1.25)}">${s}</text>`).join('') + '</g>';
 
-const css = `.rp-poche{fill:#1a1b12}.rp-wall,.rp-line,.rp-fine,.rp-head,.rp-site{fill:none;stroke:#1a1b12;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}` +
-  `.rp-wall{stroke-width:.8px}.rp-line{stroke-width:.8px}.rp-fine{stroke:#5a5d55;stroke-width:.55px}.rp-head{stroke:#5a5d55;stroke-width:.55px;stroke-dasharray:4 3}.rp-site{stroke:#5a5d55;stroke-width:.8px}` +
+const css = `.rp-poche{fill:#1a1b12}.rp-wall,.rp-line,.rp-fine,.rp-head{fill:none;stroke:#1a1b12;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}` +
+  `.rp-wall{stroke-width:.8px}.rp-line{stroke-width:.8px}.rp-fine{stroke:#5a5d55;stroke-width:.55px}.rp-head{stroke:#5a5d55;stroke-width:.55px;stroke-dasharray:4 3}` +
   `.rp-demo,.rp-label.is-old{display:none}.rp-new .rp-poche{fill:#5f8a5c}.rp-new .rp-wall,.rp-new .rp-line,.rp-new .rp-fine,.rp-new .rp-head{stroke:#3f6a45}` +
   `.rp-label,.rp-scale-label{font-family:"Noto Sans",Arial,sans-serif;font-size:.95px;letter-spacing:.04px;fill:#5a5d55;text-anchor:middle}`;
 const extra = EXTRA.map((r) => {

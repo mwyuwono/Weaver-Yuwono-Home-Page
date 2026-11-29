@@ -1,3 +1,10 @@
+/* Page spacing and wrapping. */
+[data-project="rome-renovation"] .case-section__text + figure { margin-top: 32px; }
+[data-project="rome-renovation"] .case-fact dd { text-wrap: pretty; }
+[data-project="rome-renovation"] .case-footer > a:first-child { white-space: nowrap; }
+/* Short windows crop the hero; keep the top, where the clock tower is. */
+[data-project="rome-renovation"] .case-hero img { object-position: 50% 0; }
+
 /* Before/after comparison slider (built by projects/case/case.js). Without .is-enhanced the two
    images simply stack, each with its label. */
 [data-project="rome-renovation"] .case-compare__pane { position: relative; }
@@ -20,6 +27,8 @@
   --pos: 50%;
   position: relative;
   aspect-ratio: 4 / 3;
+  width: min(100%, 96vh * 4 / 3); /* the whole view fits a short window */
+  margin: 0 auto;
   overflow: hidden;
   border-radius: 8px;
   background: var(--case-paper);
@@ -112,7 +121,7 @@
   mix-blend-mode: multiply;
 }
 
-/* First-floor plan (projects/assets/plans/rome-first-floor-v3.svg, enhanced by rome-renovation.js): one plan with
+/* First-floor plan (projects/assets/plans/rome-first-floor-v4.svg, enhanced by rome-renovation.js): one plan with
    Existing / Changes / Proposed tabs. The figure's data-state picks which layer groups show. */
 [data-project="rome-renovation"] .is-plan.is-enhanced {
   --rp-removed: #b4572e;
@@ -153,8 +162,7 @@
 [data-project="rome-renovation"] .rp-wall,
 [data-project="rome-renovation"] .rp-line,
 [data-project="rome-renovation"] .rp-fine,
-[data-project="rome-renovation"] .rp-head,
-[data-project="rome-renovation"] .rp-site {
+[data-project="rome-renovation"] .rp-head {
   fill: none;
   stroke: var(--case-ink);
   stroke-width: 0.8px;
@@ -164,7 +172,6 @@
 }
 [data-project="rome-renovation"] .rp-fine { stroke: var(--case-soft); stroke-width: 0.55px; }
 [data-project="rome-renovation"] .rp-head { stroke: var(--case-soft); stroke-width: 0.55px; stroke-dasharray: 4 3; }
-[data-project="rome-renovation"] .rp-site { stroke: var(--case-soft); }
 
 [data-project="rome-renovation"] .rp-demo,
 [data-project="rome-renovation"] .rp-new { opacity: 0; }
@@ -190,6 +197,8 @@
   letter-spacing: 0.03em;
   text-align: center;
   white-space: pre;
+  /* A paper halo keeps names legible where door swings and openings cross them. */
+  text-shadow: 0 0 2px var(--case-paper), 0 0 2px var(--case-paper), 0 0 3px var(--case-paper), 0 0 3px var(--case-paper);
 }
 [data-project="rome-renovation"] .rp-tag.is-new { opacity: 0; }
 [data-project="rome-renovation"] [data-state="proposed"] .rp-tag.is-new { opacity: 1; }
@@ -222,6 +231,65 @@
   background: rgba(180, 87, 46, 0.22);
 }
 [data-project="rome-renovation"] .rp-legend__item--new .rp-legend__swatch { background: var(--rp-new); }
+[data-project="rome-renovation"] .rp-scalebar { display: none; }
+
+/* Without the script the plan is a plain image; it still fits the window. */
+[data-project="rome-renovation"] .is-plan:not(.is-enhanced) img { max-height: 96vh; object-fit: contain; }
+
+/* Desktop screens: the whole plan fits the window (card at most 96vh), with the tabs at the top left and the legend
+   and scale at the bottom left, over the drawing's empty margin. */
+@media (min-width: 601px) and (min-height: 560px) {
+  [data-project="rome-renovation"] .is-plan.is-enhanced {
+    position: relative;
+    padding: 12px;
+    scroll-margin-block: 2vh;
+  }
+  [data-project="rome-renovation"] .rp-stage { width: min(100%, 760px, (96vh - 24px) * var(--rp-ratio)); }
+  [data-project="rome-renovation"] .rp-tabs {
+    position: absolute;
+    z-index: 1;
+    top: 16px;
+    left: 16px;
+    flex-direction: column;
+    margin: 0;
+  }
+  [data-project="rome-renovation"] .rp-tab { background: var(--case-paper); text-align: left; }
+  [data-project="rome-renovation"] .rp-tab[aria-selected="true"] { background: var(--case-ink); }
+  [data-project="rome-renovation"] .rp-key {
+    position: absolute;
+    z-index: 1;
+    bottom: 16px;
+    left: 16px;
+    pointer-events: none;
+  }
+  [data-project="rome-renovation"] .rp-legend { flex-direction: column; gap: 6px; margin: 0; }
+  [data-project="rome-renovation"] .rp-scale,
+  [data-project="rome-renovation"] .rp-tag--scale { display: none; }
+  [data-project="rome-renovation"] .rp-scalebar {
+    --rp-bar: calc(var(--rp-ft, 11px) * 10);
+    position: relative;
+    display: block;
+    width: var(--rp-bar);
+    height: 22px;
+    margin: 14px 0 12px;
+    border-top: 1px solid var(--case-ink);
+    color: var(--case-soft);
+    font: 400 11px/1 var(--case-label);
+  }
+  [data-project="rome-renovation"] .rp-scalebar::before {
+    content: "";
+    position: absolute;
+    top: -5px;
+    left: 0;
+    right: 0;
+    height: 9px;
+    border-inline: 1px solid var(--case-ink);
+    background: linear-gradient(var(--case-ink), var(--case-ink)) center / 1px 7px no-repeat;
+  }
+  [data-project="rome-renovation"] .rp-scalebar span { position: absolute; top: 9px; left: 0; transform: translateX(-50%); white-space: nowrap; }
+  [data-project="rome-renovation"] .rp-scalebar span:nth-child(2) { left: 50%; }
+  [data-project="rome-renovation"] .rp-scalebar span:nth-child(3) { left: 100%; }
+}
 
 @media (max-width: 600px) {
   [data-project="rome-renovation"] .is-plan.is-enhanced { padding: 16px 10px 14px; }

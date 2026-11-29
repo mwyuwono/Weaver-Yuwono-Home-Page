@@ -71,7 +71,7 @@
     tablist.addEventListener('keydown', (e) => {
       const i = tabs.indexOf(document.activeElement);
       if (i < 0) return;
-      const to = { ArrowLeft: i - 1, ArrowRight: i + 1, Home: 0, End: tabs.length - 1 }[e.key];
+      const to = { ArrowLeft: i - 1, ArrowUp: i - 1, ArrowRight: i + 1, ArrowDown: i + 1, Home: 0, End: tabs.length - 1 }[e.key];
       if (to == null) return;
       e.preventDefault();
       const k = (to + tabs.length) % tabs.length;
@@ -89,6 +89,19 @@
       return [k, li];
     }));
 
+    // Desktop screens: a 10 ft scale bar in HTML, at the card's left edge with the legend (the SVG's own bar is hidden).
+    const bar = el('div', 'rp-scalebar');
+    bar.setAttribute('aria-hidden', 'true');
+    bar.append(el('span', null, '0'), el('span', null, '5'), el('span', null, '10 ft'));
+    const key = el('div', 'rp-key');
+    key.append(legend, bar);
+
+    // Tabs stack vertically over the drawing on desktop screens and sit in a row otherwise (rome-renovation.css).
+    const wide = window.matchMedia('(min-width: 601px) and (min-height: 560px)');
+    const orient = () => tablist.setAttribute('aria-orientation', wide.matches ? 'vertical' : 'horizontal');
+    wide.addEventListener('change', orient);
+    orient();
+
     function select(sid) {
       const s = states.find((v) => v.id === sid) || states[states.length - 1];
       fig.dataset.state = s.id;
@@ -102,7 +115,11 @@
       Object.entries(items).forEach(([k, li]) => { li.hidden = !(keys[s.id] || []).includes(k); });
     }
 
-    fig.replaceChildren(tablist, stage, legend);
+    fig.style.setProperty('--rp-ratio', vw / vh);
+    fig.replaceChildren(tablist, stage, key);
+    if (window.ResizeObserver) {
+      new ResizeObserver(() => fig.style.setProperty('--rp-ft', `${stage.clientWidth / vw}px`)).observe(stage);
+    }
     fig.classList.add('is-enhanced');
     select(x.plan.initial || states[states.length - 1].id);
   }
