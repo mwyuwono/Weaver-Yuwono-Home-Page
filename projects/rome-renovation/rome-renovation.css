@@ -1,5 +1,6 @@
 /* Page spacing and wrapping. */
-[data-project="rome-renovation"] .case-section__text + figure { margin-top: 32px; }
+[data-project="rome-renovation"] .case-section__text + figure,
+[data-project="rome-renovation"] .case-section__text + .case-sheets { margin-top: 32px; }
 [data-project="rome-renovation"] .case-fact dd { text-wrap: pretty; }
 [data-project="rome-renovation"] .case-footer > a:first-child { white-space: nowrap; }
 /* Short windows crop the hero; keep the top, where the clock tower is. */
@@ -110,13 +111,15 @@
 
 /* Line drawings: white in the image takes the paper colour behind it. */
 [data-project="rome-renovation"] .case-sheet a,
-[data-project="rome-renovation"] .case-feature a:has(> img[src*="elevation"]) {
+[data-project="rome-renovation"] .case-feature a:has(> img[src*="elevation"]),
+[data-project="rome-renovation"] .case-feature a:has(> img[src*="/sheets/"]) {
   display: block;
   background: var(--case-paper);
   border-radius: 8px;
 }
 [data-project="rome-renovation"] .case-sheet img,
-[data-project="rome-renovation"] .case-feature img[src*="elevation"] {
+[data-project="rome-renovation"] .case-feature img[src*="elevation"],
+[data-project="rome-renovation"] .case-feature img[src*="/sheets/"] {
   background: transparent;
   mix-blend-mode: multiply;
 }

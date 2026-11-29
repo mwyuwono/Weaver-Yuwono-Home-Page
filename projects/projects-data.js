@@ -145,6 +145,30 @@ window.WY_PROJECTS = [
         ]
       },
       {
+        heading: 'Kitchen study',
+        body: 'An earlier study with a freestanding island. The later plan makes it a peninsula and adds the laundry.',
+        images: [
+          {
+            src: '../assets/images/rome-kitchen-view.jpg',
+            alt: 'Perspective rendering of the kitchen: four stools at a marble-topped island, the range between two tall refrigeration columns, a tall window at left and a black glazed door with a transom at right',
+            caption: 'Perspective rendering'
+          },
+          {
+            src: '../assets/images/rome-kitchen-2000.jpg',
+            full: '../assets/images/rome-kitchen-full.jpg',
+            alt: 'Rendered elevations of the glass-front cabinetry and arched opening, and of the range wall with its tall window and Dutch door',
+            caption: 'Rendered elevations of the cabinet and range walls'
+          },
+          {
+            src: '../assets/sheets/rome-renovation-07.jpg',
+            full: '../assets/sheets/rome-renovation-07.svg',
+            alt: 'Sheet A202: elevations of the four kitchen walls and the four sides of the island, a cabinet profile and a kitchen plan',
+            label: 'A202',
+            caption: 'Kitchen elevations and details'
+          }
+        ]
+      },
+      {
         heading: 'The courtyard piazza',
         body: [
           'When we bought the house, the courtyard was completely paved, without any plants, and felt uninviting. The house sits on a very steep hill, however, and a high retaining wall behind it encloses the courtyard like a private room.',
@@ -201,13 +225,35 @@ window.WY_PROJECTS = [
         heading: 'Bathrooms and closets',
         body: [
           'An 1890s house was never planned for the bathrooms and amenities we use today. As far as we can tell, this one was built without electricity, and any early plumbing would have been very primitive. Upstairs, I reconfigured the rooms to make space for full-size bathrooms and ample closets.',
-          'In the guest bath, the shower and toilet each have their own door, and a closet and a small wall cabinet sit beside the sink.'
+          'In the primary bath, I detailed marble trim and a recessed shower niche. The guest bath drawings record a ceiling that varies from 8\'-8" to 8\'-11", and show storage concealed in the wall beside the sink behind a flush jib door.',
+          'In the later plan, the guest bath’s toilet compartment gets its own door, and a closet and a small wall cabinet sit beside the sink.',
+          'Elevations from the 2021 drawing set; the layouts continued to develop.'
+        ],
+        grid: true,
+        images: [
+          {
+            src: '../assets/images/rome-primary-bath-elevation.webp',
+            alt: 'Primary bath elevation: a fireplace surround between two tall windows, with a pedestal sink at left and a toilet at right',
+            label: 'A203',
+            caption: 'Primary bath, fireplace wall'
+          },
+          {
+            src: '../assets/images/rome-guest-bath-elevation.webp',
+            alt: 'Guest bath elevation with a pedestal sink and mirrored cabinet, and a section through the storage concealed in the adjacent wall',
+            label: 'A204',
+            caption: 'Guest bath, concealed storage beside the sink'
+          }
         ]
       }
     ],
     sheets: [
       { src: '../assets/sheets/rome-renovation-01.jpg', full: '../assets/sheets/rome-renovation-01.svg', label: 'A101', title: 'Existing conditions, as built' },
-      { src: '../assets/sheets/rome-renovation-06.jpg', full: '../assets/sheets/rome-renovation-06.svg', label: 'A201', title: 'Rear porch addition, elevations' }
+      { src: '../assets/sheets/rome-renovation-02.jpg', full: '../assets/sheets/rome-renovation-02.svg', label: 'A102', title: 'First floor demolition and new work' },
+      { src: '../assets/sheets/rome-renovation-04.jpg', full: '../assets/sheets/rome-renovation-04.svg', label: 'A104', title: 'First floor plan' },
+      { src: '../assets/sheets/rome-renovation-06.jpg', full: '../assets/sheets/rome-renovation-06.svg', label: 'A201', title: 'Rear porch addition, elevations' },
+      { src: '../assets/sheets/rome-renovation-07.jpg', full: '../assets/sheets/rome-renovation-07.svg', label: 'A202', title: 'Kitchen elevations and details' },
+      { src: '../assets/sheets/rome-renovation-08.jpg', full: '../assets/sheets/rome-renovation-08.svg', label: 'A203', title: 'Primary bath' },
+      { src: '../assets/sheets/rome-renovation-09.jpg', full: '../assets/sheets/rome-renovation-09.svg', label: 'A204', title: 'Guest bath' }
     ]
   },
   {

@@ -26,7 +26,8 @@ This repository contains the Weaver-Yuwono family website with two pages:
 
 Static HTML/CSS/JS: no build step, no CDN design system. GitHub: https://github.com/mwyuwono/Weaver-Yuwono-Home-Page.
 The working copy lives on Google Drive, where git is slow (`git diff`/`merge` can exceed 120 s): use long timeouts.
-Preview locally with `python3 -m http.server 8765` from the repo root.
+Preview locally with `python3 -m http.server 8765` from the repo root; in the Claude app, use `preview_start` with
+`weaver-yuwono-site`.
 
 ## Adding a case page
 
@@ -48,6 +49,12 @@ Hold every new project to the standard set by Andover Trask (Nov 2026):
 - **Headings must match the content** (not "The collection" over six of ten-plus products).
 - **Critique before showing.** Review the page at 1280 and 375 px as a hiring reviewer would: what is missing, what
   weakens it, whether Matt's own design work is visible. Fix it or report it.
+- **The portfolio shows capability, not just the final state.** Keep earlier studies that demonstrate design or drawing
+  skill, and label their stage once per group. When a design changes, check text, alt text and the current plan against
+  it. Remove an artifact only if it exposes private details, misleads even when labeled, or Matt asks. Before
+  recommending removal, say what work would be lost and offer a labeled alternative.
+- **Search public drawings' text** for street names, not only title blocks.
+- **After a push,** confirm the changed text on the live site; a new asset can appear before other files update.
 - **Cut clutter.** Caption an image only when the caption adds something the image and text don't (a press source and date,
   a disclosure). No decorative dividers. Photo credits go in one closing line.
 - **Review rounds:** for a new case page, render the full page at 1280 px to a PDF in `.claude/preview/` and open it in
@@ -127,8 +134,10 @@ from the DXF: layer groups `.rp-base` / `.rp-demo` / `.rp-new`, room names from 
 flood fill. `projects/rome-renovation/rome-renovation.js` inlines it with Existing / Changes / Proposed tabs (copy and alt
 text in projects-data.js); without the script the SVG shows as a plain image of the proposed plan.
 
-- Use the DXF plan copy near y 4090 (has the porch, matches the plotted sheets). The sheet viewports all point at the
-  porch-less copy near y 423, so don't pick a plan by its layout.
+- The 2022 design (DXF copy near y 4090) is current; the 10/04/2021 sheets are outdated for the kitchen and baths. Sheet
+  viewports point at an older copy, so don't pick a plan by its layout.
+- `OPENINGS`, `EXTRA` and `RENAMED` in export.mjs hold hand-set openings and labels; recheck them after any new DXF
+  export. Fixture blocks need their hidden views filtered out.
 - Labels: names, line breaks, nudges, hidden-on-phone (`MINOR`) and skipped rooms are constants at the top of export.mjs.
 - `projects/assets/` is cached for a day: give a changed plan a new filename (e.g. `-v2`) and update projects-data.js.
 
