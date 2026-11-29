@@ -27,7 +27,7 @@ This repository contains the Weaver-Yuwono family website with two pages:
 Static HTML/CSS/JS: no build step, no CDN design system. GitHub: https://github.com/mwyuwono/Weaver-Yuwono-Home-Page.
 The working copy lives on Google Drive, where git is slow (`git diff`/`merge` can exceed 120 s): use long timeouts.
 Preview locally with `python3 -m http.server 8765` from the repo root; in the Claude app, use `preview_start` with
-`weaver-yuwono-site`.
+`static` (port 8765, which `render.sh` also needs).
 
 ## Adding a case page
 
@@ -35,17 +35,22 @@ Hold every new project to the standard set by Andover Trask (Nov 2026):
 
 - **Save facts, then write.** Before drafting or rewriting copy, follow `Tasks/Weaver-Yuwono Website/WRITING_STANDARD.txt`
   in the Bullfinch Drive folder. Save every project fact Matt supplies to that task's
-  `Evidence/Notes/<project>-project-facts.txt` in the same turn, and read that record before asking him anything.
+  `Evidence/Notes/<project>-project-facts.txt` in the same turn, and read that record and the documented sources (Drive files, CAD, Matt's photo albums)
+  before asking him anything; ask only when they conflict or are silent.
   Fact records stay in Bullfinch, never in this public repo.
 - **Evidence first.** Inventory the Drive sources and public coverage before writing. Every fact needs a source
   (a Drive file, press, or Matt's word). When sources conflict (dates, names, sale wording), ask Matt rather than
   choosing. Never infer product names, materials or credits from how something looks. Present as Matt's
   only what he designed; leave out partner graphics. Copy is first person and restrained; Matt approves it.
+  Field measurements and photos outrank sheet dimensions for existing conditions; record the conflict.
 - **A portfolio story, not a bio.** Open with the strongest true hook (origin and result). Then, as the material
   allows: the signature piece, the full range, the design process (drawings beside finished work), the brand,
   how it was made, reach (partners, press, impact), and a closing reflection naming concrete skills and successes.
   Lead with what made the work premium (for example, selling direct to customers); retailer or wholesale programmes
   go later or not at all. Matt judges positioning.
+- **Sections and elevations.** Cut perpendicular to a ridge so roofs read pitched, and check the view direction against
+  the sheets and photos (looking east, north is on the left). Label in sentence case in a serif close to the site's,
+  legible at 750 px wide.
 - **Headings must match the content** (not "The collection" over six of ten-plus products).
 - **Critique before showing.** Review the page at 1280 and 375 px as a hiring reviewer would: what is missing, what
   weakens it, whether Matt's own design work is visible. Fix it or report it.
