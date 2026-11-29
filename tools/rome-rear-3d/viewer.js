@@ -16,6 +16,8 @@ if (q.has('shot')) document.body.classList.add('shot');
 // &mask=proposed|removed: white = Proposed (or Removed) geometry, black everything else, unlit (inpainting masks).
 const photoCam = view === 'photo' ? await fetch(`./cameras/${q.get('cam')}.camera.json`, { cache: 'no-store' }).then((r) => r.json()) : null;
 const maskKind = q.get('mask'); // 'proposed' | 'removed' | null
+// &clay=1: untextured massing (one off-white material, grey glazing, ink edges; garden hidden) for rendering references.
+const clay = q.has('clay');
 const VW = photoCam ? photoCam.width : innerWidth, VH = photoCam ? photoCam.height : innerHeight;
 const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
 renderer.setPixelRatio(q.has('shot') || photoCam ? 1 : Math.min(2, devicePixelRatio));
@@ -29,7 +31,7 @@ renderer.outputColorSpace = THREE.SRGBColorSpace;
 document.body.appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(maskKind ? '#000000' : view === 'rear' || view === 'plan' ? '#eef0f1' : '#dfe7ec');
+scene.background = new THREE.Color(maskKind ? '#000000' : clay ? '#ffffff' : view === 'rear' || view === 'plan' ? '#eef0f1' : '#dfe7ec');
 
 // lights
 scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
@@ -109,14 +111,23 @@ const [gltf, checks] = await Promise.all([
 ]);
 const root = gltf.scene;
 const inGroup = (o, re) => { for (let n = o; n && n !== root; n = n.parent) if (re.test(n.name)) return true; return false; };
+const EDGE = new THREE.LineBasicMaterial({ color: 0x3c3c3c, transparent: true, opacity: 0.55 });
 const WHITE = new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false }), BLACK = new THREE.MeshBasicMaterial({ color: 0x000000, toneMapped: false });
 root.traverse((o) => {
   const hidden = mode === 'existing' || maskKind === 'removed' ? /^Proposed(_\d+)?$/ : /^Removed(_\d+)?$/;
   if (hidden.test(o.name)) o.visible = false;
   if (q.has('clean') && /^(Site|Garden)(_\d+)?$/.test(o.name) && o.parent && o.parent !== root) o.visible = false;
+  if (clay && /^Garden(_\d+)?$/.test(o.name)) o.visible = false;
   if (!o.isMesh) return;
   if (maskKind) { o.material = inGroup(o, maskKind === 'removed' ? /^Removed(_\d+)?$/ : /^Proposed(_\d+)?$/) ? WHITE : BLACK; o.castShadow = o.receiveShadow = false; return; }
   const m = o.material, name = m.name;
+  if (clay) {
+    const tone = name === 'glass' ? '#6f7275' : name === 'firebox' ? '#3e3e3e' : name === 'iron' ? '#4a4a4a' : /ground|paving|gravel|lawn|soil/.test(name) ? '#e4e2dd' : '#f1efea';
+    o.material = new THREE.MeshStandardMaterial({ color: tone, roughness: 0.95, metalness: 0, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
+    o.castShadow = !/ground|paving|gravel/i.test(name); o.receiveShadow = true;
+    if (name !== 'iron' && name !== 'ground') o.add(new THREE.LineSegments(new THREE.EdgesGeometry(o.geometry, 28), EDGE));
+    return;
+  }
   const nm = new THREE.MeshStandardMaterial({ name, color: m.color.clone(), roughness: m.roughness, metalness: m.metalness });
   if (TEX[name] && !q.has('flat')) { nm.map = TEX[name]; nm.color.multiplyScalar(1.12); }
   if (name === 'glass') nm.envMapIntensity = 1.5;
@@ -152,6 +163,9 @@ if (view === 'photo') {
     axo: [[78, 92, 52], [30, 40, 8]],
     orbit: [[78, 92, 52], [30, 40, 8]],
   };
+  const num = (k) => q.get(k) && q.get(k).split(',').map(Number);
+  if (num('pos')) presets.custom = [num('pos'), num('tgt')];
+  if (q.get('fov')) { camera.fov = +q.get('fov'); camera.updateProjectionMatrix(); }
   const [p, t] = presets[view] || presets.orbit;
   camera.position.copy(W3(...p)); camera.lookAt(W3(...t));
   if (view === 'orbit') { controls = new OrbitControls(camera, renderer.domElement); controls.target.copy(W3(...t)); controls.update(); }
