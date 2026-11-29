@@ -131,7 +131,7 @@ root.traverse((o) => {
   const hidden = mode === 'existing' || maskKind === 'removed' ? /^Proposed(_\d+)?$/ : /^Removed(_\d+)?$/;
   if (hidden.test(o.name)) o.visible = false;
   if (q.has('clean') && /^(Site|Garden)(_\d+)?$/.test(o.name) && o.parent && o.parent !== root) o.visible = false;
-  if (clay && /^Garden(_\d+)?$/.test(o.name)) o.visible = false;
+  if (clay && !q.has('garden') && /^Garden(_\d+)?$/.test(o.name)) o.visible = false; // &garden=1 keeps planting as clay massing
   if (!o.isMesh) return;
   if (maskKind) { o.material = inGroup(o, maskKind === 'removed' ? /^Removed(_\d+)?$/ : /^Proposed(_\d+)?$/) ? WHITE : BLACK; o.castShadow = o.receiveShadow = false; return; }
   const m = o.material, name = m.name;
@@ -155,7 +155,8 @@ root.traverse((o) => {
     return;
   }
   if (clay) {
-    const tone = name === 'glass' ? '#6f7275' : name === 'firebox' ? '#3e3e3e' : name === 'iron' ? '#4a4a4a' : /ground|paving|gravel|lawn|soil/.test(name) ? '#e4e2dd' : '#f1efea';
+    if (name === 'contour') { o.visible = false; return; } // grade contour lines read as stripes in clay
+    const tone = /^foliage|^bloom|^trunk/.test(name) ? '#d9d8d2' : name === 'glass' ? '#6f7275' : name === 'firebox' ? '#3e3e3e' : name === 'iron' ? '#4a4a4a' : /ground|paving|gravel|lawn|soil/.test(name) ? '#e4e2dd' : '#f1efea';
     o.material = new THREE.MeshStandardMaterial({ color: tone, roughness: 0.95, metalness: 0, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
     o.castShadow = !/ground|paving|gravel/i.test(name); o.receiveShadow = true;
     if (name !== 'iron' && name !== 'ground') o.add(new THREE.LineSegments(new THREE.EdgesGeometry(o.geometry, 28), EDGE));
