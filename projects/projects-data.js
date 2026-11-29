@@ -141,6 +141,16 @@ window.WY_PROJECTS = [
               ],
               legend: { existing: 'Existing walls', removed: 'Removed', new: 'New construction' }
             }
+          },
+          {
+            src: '../assets/images/rome-kitchen-2022-a.webp',
+            alt: 'Concept rendering of the kitchen from the front windows: a marble-topped peninsula with a sink, fixed to the rear wall, with stools on its left; the range and hood at right; a side-by-side refrigerator at left; a doorless opening to the side entry and a pocket door to the laundry',
+            caption: 'Concept rendering, from the front windows toward the laundry'
+          },
+          {
+            src: '../assets/images/rome-kitchen-2022-b.webp',
+            alt: 'Concept rendering of the kitchen from the entry hall: a side window, the refrigerator and glass-front cabinets on the far wall, the peninsula with its sink, the opening to the side entry and the laundry pocket door',
+            caption: 'Concept rendering, from the entry hall toward the side porch'
           }
         ]
       },
@@ -165,6 +175,16 @@ window.WY_PROJECTS = [
             alt: 'Sheet A202: elevations of the four kitchen walls and the four sides of the island, a cabinet profile and a kitchen plan',
             label: 'A202',
             caption: 'Kitchen elevations and details'
+          }
+        ]
+      },
+      {
+        heading: 'The street front',
+        images: [
+          {
+            src: '../assets/images/rome-front-wash.webp',
+            alt: 'Ink-and-wash elevation of the front of the house: shingle walls, a cedar shake roof with a dormer, the front gable with an arched louvered vent, a hooded arched front door above brick steps, and the open side porch at left with square columns and an X-pattern railing',
+            caption: 'Front elevation, ink-and-wash rendering'
           }
         ]
       },
@@ -212,6 +232,11 @@ window.WY_PROJECTS = [
               height: 1536
             },
             caption: 'Looking toward the driveway gate from the piazza corner, in 2021 and as designed.'
+          },
+          {
+            src: '../assets/images/rome-rear-wash.webp',
+            alt: 'Ink-and-wash elevation of the rear: the pedimented piazza with two Doric columns and a standing-seam roof, the exposed brick chimney with an outdoor fireplace, a Greek-key parapet over the rear entry, and the hipped garage wing at right',
+            caption: 'Rear elevation with the piazza, ink-and-wash rendering'
           },
           {
             src: '../assets/images/rome-rear-porch-elevation.webp',
