@@ -158,14 +158,15 @@ const MATERIALS = {
   iron: { c: '#1c1c1c', r: 0.5, m: 0.6 },
   site_wall: { c: '#bdb4a5', r: 1.0 },       // parged, quiet warm neutral [decision Nov 2026: murals removed, walls parged]
   terracotta: { c: '#a8644a', r: 0.95 }, zinc: { c: '#8b9093', r: 0.6, m: 0.3 }, // planters [decision]
-  bloom_white: { c: '#e6e2d6', r: 1.0 },
+  bloom_white: { c: '#ebe7da', r: 1.0 },       // white / cream blooms
   paving_aggregate: { c: '#9d978c', r: 1.0 },
   gravel: { c: '#aea596', r: 1.0 },
   stone: { c: '#bdb5a6', r: 0.95 },
   lawn: { c: '#6c8a4c', r: 1.0 },
   soil: { c: '#4b3e31', r: 1.0 },
+  groundcover: { c: '#556b45', r: 1.0 }, // low evergreen groundcover / moss between plants: softscape, not bare soil
   foliage_a: { c: '#4d6b3a', r: 1.0 }, foliage_b: { c: '#5f7f45', r: 1.0 }, foliage_c: { c: '#3e5a33', r: 1.0 },
-  bloom: { c: '#c9a3b8', r: 1.0 },
+  bloom: { c: '#e8dcbf', r: 1.0 },            // cream [Matt, 2026-11-29: blooms white or cream only]
   trunk: { c: '#5a4a3b', r: 1.0 },
   ground: { c: '#8f8a80', r: 1.0 },
   ground_upper: { c: '#7d8466', r: 1.0 },   // planted bank above the wall (schematic)
@@ -413,7 +414,7 @@ for (const d of D.doorsExisting) addDoor(d.removed ? RM('Openings') : EX('Openin
 // ------------------------------------------------------------------ PROPOSED porch
 const PO = D.porch, FP = D.fireplace, RE = D.rearEntry;
 {
-  const base = obj(PR('Porch'), 'Porch brick foundation and floor', 'brick_floor', { source: 'A201 note: brick floor and foundation' });
+  const base = obj(PR('Porch'), 'Porch brick foundation, floor and steps (tumbled red brick)', 'brick', { source: 'A201 note: brick floor and foundation' });
   box(base, PO.x0, PO.x1, PO.y0, PO.y1, 0, D.FF);
   box(base, RE.x0, RE.x1, RE.y0, RE.y1, 0, D.FF);
   for (const s of PO.steps) box(base, s.x0, s.x1, PO.stepY0, PO.y1, 0, s.top);
@@ -481,7 +482,7 @@ const PO = D.porch, FP = D.fireplace, RE = D.rearEntry;
   box(fb, ox0, ox0 + 0.06, y1 - FP.recess, y1, hz, FP.openingZ1);
   box(fb, ox1 - 0.06, ox1, y1 - FP.recess, y1, hz, FP.openingZ1);
   box(fb, cl - 0.35, cl + 0.35, y0 + 0.4, y0 + 1.0, FP.stackTop, FP.stackTop + 0.45); // flue liner
-  box(obj(PR('Fireplace'), 'Brick hearth', 'brick_floor'), sx0, sx1, y1, y1 + FP.hearth.depth, D.FF, hz);
+  box(obj(PR('Fireplace'), 'Brick hearth', 'brick'), sx0, sx1, y1, y1 + FP.hearth.depth, D.FF, hz);
 }
 { // rear entry: open bay, Roman-lattice railing, flat roof with Greek-key parapet
   const w = obj(PR('Rear entry'), 'Rear entry walls (shakes)', 'shake_wall', { source: 'A104 poché; A201 A1/A2' });
@@ -552,11 +553,12 @@ const bedPoly = (bed) => bed.poly.map(([x, y]) => [x, y === 'wall' ? D.wallY(x) 
 const segDist = (p, a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], t = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (dx * dx + dy * dy))); return Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy); };
 const edgeDist = (p, poly) => Math.min(...poly.map((a, i) => segDist(p, a, poly[(i + 1) % poly.length])));
 {
-  extrude(obj(PR('Garden'), 'Garage approach (gravel, kept clear)', 'gravel', { source: 'decision: keep the garage approach clear' }), GD.driveCourt, -0.04, 0.02, alongZ);
-  keepOut.push(GD.driveCourt);
-  extrude(obj(PR('Garden'), 'Courtyard floor (pea gravel)', 'gravel', { source: 'approved renderings Nov 2026' }), D.site.courtyard, -0.05, 0.0, alongZ);
-  // stone steppers along each path: irregular slabs, ~1.9 ft on centre, alternating offsets
-  const st = obj(PR('Garden'), 'Stone stepping paths', 'stone', { source: 'approved renderings Nov 2026; layout conceptual' });
+  // ground under everything: groundcover (softscape; no gravel court any more) [Matt, 2026-11-29]
+  extrude(obj(PR('Garden'), 'Courtyard ground (groundcover)', 'groundcover', { source: 'Matt, 2026-11-29: mostly softscape' }), D.site.courtyard, -0.05, 0.0, alongZ);
+  // tumbled red brick walk, gate to the 110 doors, and the small court in front of them
+  extrude(obj(PR('Garden'), 'Brick walk and 110 court (tumbled red brick)', 'brick', { source: 'Matt, 2026-11-29: brick and flagstone only' }), GD.walk.poly, -0.04, 0.03, alongZ);
+  // flagstone steppers along each path: irregular slabs, ~1.9 ft on centre, alternating offsets
+  const st = obj(PR('Garden'), 'Flagstone paths', 'stone', { source: 'Matt, 2026-11-29; layout conceptual' });
   let sk = 3;
   const rnd = () => ((sk = (sk * 9301 + 49297) % 233280) / 233280);
   for (const path of GD.paths) {
@@ -571,44 +573,61 @@ const edgeDist = (p, poly) => Math.min(...poly.map((a, i) => segDist(p, a, poly[
       }
     }
   }
-  // gravel landing and stone bench at the foot of the north wall
+  // flagstone landings: foot of the piazza steps, and at the stone bench against the north wall
   const ld = GD.landing, bn = GD.bench;
-  extrude(obj(PR('Garden'), 'Gravel landing at the wall', 'gravel'), [[ld.x0, ld.y0], [ld.x1, ld.y0], [ld.x1, D.wallY(ld.x1)], [ld.x0, D.wallY(ld.x0)]], -0.02, 0.03, alongZ);
+  const landings = [...GD.landings.map((l) => l.poly), [[ld.x0, ld.y0], [ld.x1, ld.y0], [ld.x1, D.wallY(ld.x1)], [ld.x0, D.wallY(ld.x0)]]];
+  const lg = obj(PR('Garden'), 'Flagstone landings', 'stone', { source: 'Matt, 2026-11-29' });
+  for (const poly of landings) extrude(lg, poly, -0.02, 0.05, alongZ);
   const bench = obj(PR('Garden'), 'Stone bench against the wall', 'stone', { source: 'conceptual' });
   const yb = D.wallY((bn.x0 + bn.x1) / 2) - 0.02;
   box(bench, bn.x0, bn.x1, yb - bn.d, yb - 0.1, bn.seat - 0.25, bn.seat);
   for (const x of [bn.x0 + 0.15, bn.x1 - 0.65]) box(bench, x, x + 0.5, yb - bn.d + 0.15, yb - 0.2, 0, bn.seat - 0.25);
   // beds
-  const soil = obj(PR('Garden'), 'Planting beds', 'soil', { source: 'conceptual, after the approved renderings' });
+  const soil = obj(PR('Garden'), 'Planting beds', 'groundcover', { source: 'conceptual, after the approved renderings' });
   const beds = GD.beds.map(bedPoly);
   for (const poly of beds) extrude(soil, poly, -0.02, 0.1, alongZ);
-  // loose planting: jittered grid inside each bed; mix of shrubs (hydrangea), ferns / hostas, grasses, perennials, foxglove spikes
+  extrude(obj(PR('Garden'), 'Lawn panel', 'lawn', { source: 'Matt, 2026-11-29: ~10 x 7 ft panel edged by planting' }), GD.lawn.poly, 0.0, 0.13, alongZ);
+  // loose planting: jittered grid inside each bed; mix of shrubs, ferns / hostas, grasses, white perennials, foxglove spikes. All blooms white or cream.
   const fol = ['foliage_a', 'foliage_b', 'foliage_c'];
   const shrubs = fol.map((m) => obj(PR('Garden'), `Shrubs (${m})`, m));
+  const tall = fol.map((m) => obj(PR('Garden'), `Gate screen shrubs (${m})`, m));
   const low = obj(PR('Garden'), 'Ferns and hostas (planting)', 'foliage_b'), grass = obj(PR('Garden'), 'Grasses (planting)', 'foliage_c');
-  const bl = obj(PR('Garden'), 'Flowering perennials', 'bloom'), bl2 = obj(PR('Garden'), 'Flowering perennials (white)', 'bloom_white');
+  const bl = obj(PR('Garden'), 'Flowering perennials (white and cream)', 'bloom_white');
   let gs = GD.plantSeed;
   const gr = () => ((gs = (gs * 9301 + 49297) % 233280) / 233280);
-  const sp = GD.plantSpacing, nearPath = (p) => GD.paths.some((pa) => pa.pts.some((q, i) => i + 1 < pa.pts.length && segDist(p, q, pa.pts[i + 1]) < pa.w / 2 + 0.6));
+  const GZ = D.garden.gateScreen, inGateZone = (p) => p[0] < GZ.x1 + 0.1 && p[1] > D.site.gate.y0 - 0.1 && p[1] < D.site.gate.y1 + 0.3;
+  const polyDist = (p, poly) => (inPoly(p, poly) ? 0 : edgeDist(p, poly));
+  // keep planting off flagstone, brick, the lawn and pots; r = the plant's horizontal radius
+  const blocked = (p, r) => GD.paths.some((pa) => pa.pts.some((q, i) => i + 1 < pa.pts.length && segDist(p, q, pa.pts[i + 1]) < pa.w / 2 + r * 1.2 + 0.3))
+    || landings.some((l) => polyDist(p, l) < r * 1.2 + 0.3) || polyDist(p, GD.walk.poly) < r * 1.2 + 0.4 || polyDist(p, GD.lawn.poly) < r * 0.5
+    || GD.planters.some((pt) => Math.hypot(p[0] - pt.x, p[1] - pt.y) < pt.r1 + r * 0.9);
+  const lawnEdge = (p) => polyDist(p, GD.lawn.poly) < 1.4; // taller edging planting around the lawn panel
   let k = 0;
-  for (const poly of beds) {
-    const xs = poly.map((p) => p[0]), ys = poly.map((p) => p[1]);
+  for (const [bi, poly] of beds.entries()) {
+    const low0 = GD.beds[bi].low;
+    const xs = poly.map((p) => p[0]), ys = poly.map((p) => p[1]), sp = GD.gateSpacing;
     for (let x = Math.min(...xs) + sp / 2; x < Math.max(...xs); x += sp) for (let y = Math.min(...ys) + sp / 2; y < Math.max(...ys); y += sp) {
       const p = [x + (gr() - 0.5) * sp * 0.8, y + (gr() - 0.5) * sp * 0.8];
-      if (!inPoly(p, poly) || nearPath(p)) continue;
-      const e = edgeDist(p, poly), back = D.wallY(p[0]) - p[1] < 4.5 || p[0] > 52.6; // against a wall: taller planting
-      const roll = gr();
-      if (e < 0.55) continue;
-      if (back && roll < 0.45 && e > 1.0) { const r = 1.0 + gr() * 0.5; blob(shrubs[k % 3], p[0], p[1], r * 0.85, Math.min(r, e), r * 0.85, 7 + k); }
-      else if (roll < 0.62) { const r = 0.55 + gr() * 0.3; blob(low, p[0], p[1], r * 0.45, Math.min(r, e), r * 0.45, 13 + k, 8, 5); }
-      else if (roll < 0.77) { const r = 0.45 + gr() * 0.2; blob(grass, p[0], p[1], r * 1.1, r, r * 1.1, 17 + k, 7, 5); }
-      else if (roll < 0.9) blob(k % 2 ? bl : bl2, p[0], p[1], 0.6, 0.45, 0.5, 11 + k, 8, 5);
-      else { blob(bl, p[0], p[1], 1.6, 0.18, 1.5, 19 + k, 6, 5); blob(low, p[0], p[1], 0.3, 0.45, 0.3, 23 + k, 7, 4); } // foxglove spike
+      const gz = inGateZone(p), roll = gr(), thin = gr();
+      if (!inPoly(p, poly)) continue;
+      if (!gz && thin > (sp / GD.plantSpacing) ** 2) continue; // thinner outside the gate screen
+      const e = edgeDist(p, poly), back = D.wallY(p[0]) - p[1] < 4.5 || p[0] > 52.6 || lawnEdge(p); // against a wall / around the lawn: taller planting
+      if (e < (low0 ? 0.28 : 0.55)) continue;
+      if (low0) { const r = 0.3 + gr() * 0.15; if (!blocked(p, r)) blob(low, p[0], p[1], r * 0.5, Math.min(r, e), r * 0.5, 13 + k, 8, 5); k++; continue; }
+      if (gz && roll < 0.75 && e > 0.75) { // gate screen: tall, dense shrubs (4-5.7 ft)
+        const r = 1.0 + gr() * 0.4, rr = Math.min(r, e), h = r * 1.9; if (blocked(p, rr)) continue;
+        blob(tall[k % 3], p[0], p[1], h, rr, h, 7 + k); k++; continue;
+      }
+      if (back && roll < 0.45 && e > 1.0) { const r = 1.0 + gr() * 0.5; if (blocked(p, Math.min(r, e))) continue; blob(shrubs[k % 3], p[0], p[1], r * 0.85, Math.min(r, e), r * 0.85, 7 + k); }
+      else if (roll < 0.62) { const r = 0.55 + gr() * 0.3; if (blocked(p, Math.min(r, e))) continue; blob(low, p[0], p[1], r * 0.45, Math.min(r, e), r * 0.45, 13 + k, 8, 5); }
+      else if (roll < 0.77) { const r = 0.45 + gr() * 0.2; if (blocked(p, r)) continue; blob(grass, p[0], p[1], r * 1.1, r, r * 1.1, 17 + k, 7, 5); }
+      else if (roll < 0.9) { if (blocked(p, 0.5)) continue; blob(bl, p[0], p[1], 0.6, 0.45, 0.5, 11 + k, 8, 5); }
+      else { if (blocked(p, 0.5)) continue; blob(bl, p[0], p[1], 1.6, 0.18, 1.5, 19 + k, 6, 5); blob(low, p[0], p[1], 0.3, 0.45, 0.3, 23 + k, 7, 4); } // foxglove spike
       k++;
     }
   }
   // climbers on the parged north wall
-  const cl = obj(PR('Garden'), 'Climbing roses on the wall (planting)', 'foliage_a'), clb = obj(PR('Garden'), 'Climbing roses, blooms', 'bloom');
+  const cl = obj(PR('Garden'), 'Climbing roses on the wall (planting)', 'foliage_a'), clb = obj(PR('Garden'), 'Climbing roses, blooms (white)', 'bloom_white');
   for (const c of GD.climbers) for (let x = c.x0; x < c.x1; x += 0.9) {
     const z = 1.2 + gr() * (c.h - 1.8), y = D.wallY(x) - 0.25;
     blob(cl, x, y, z, 0.8, 0.9, 29 + x * 3, 7, 5);
@@ -619,7 +638,13 @@ const edgeDist = (p, poly) => Math.min(...poly.map((a, i) => segDist(p, a, poly[
     const g = obj(PR('Garden'), `Planter ${pt.id} (${pt.mat})`, pt.mat, { source: 'decision: zinc or terra cotta only' }), z0 = pt.z || 0;
     if (pt.square) { box(g, pt.x - pt.r1, pt.x + pt.r1, pt.y - pt.r1, pt.y + pt.r1, z0, z0 + pt.h); box(g, pt.x - pt.r1 - 0.06, pt.x + pt.r1 + 0.06, pt.y - pt.r1 - 0.06, pt.y + pt.r1 + 0.06, z0 + pt.h - 0.15, z0 + pt.h); }
     else { cylinder(g, pt.x, pt.y, pt.r0, pt.r1, z0, z0 + pt.h, 18); ring(g, pt.x, pt.y, pt.r1 - 0.05, pt.r1 + 0.08, z0 + pt.h - 0.18, z0 + pt.h, 18); }
-    blob(obj(PR('Garden'), `Planter ${pt.id} plant (potted)`, 'foliage_b'), pt.x, pt.y, z0 + pt.h + pt.plant * 0.5, pt.plant, pt.plant * 0.75, 37 + pt.x);
+    if (pt.shrubH) { // substantial shrub, shrubH above the rim, with a few white blooms
+      const sg = obj(PR('Garden'), `Planter ${pt.id} shrub (potted)`, 'foliage_b'), rim = z0 + pt.h;
+      blob(sg, pt.x, pt.y, rim + pt.shrubH * 0.5, pt.plant, pt.shrubH * 0.5, 37 + pt.x);
+      blob(sg, pt.x + 0.5, pt.y + 0.3, rim + pt.shrubH * 0.62, pt.plant * 0.7, pt.shrubH * 0.4, 41 + pt.x);
+      const sb = obj(PR('Garden'), `Planter ${pt.id} blooms (white)`, 'bloom_white');
+      for (const [dx, dy, dz] of [[0.7, 0.4, 0.8], [-0.6, 0.6, 0.55], [0.1, -0.8, 0.7], [-0.4, -0.5, 0.35]]) blob(sb, pt.x + dx * pt.plant * 0.7, pt.y + dy * pt.plant * 0.7, rim + pt.shrubH * dz, 0.35, 0.3, 43 + pt.x + dx, 7, 5);
+    } else blob(obj(PR('Garden'), `Planter ${pt.id} plant (potted)`, 'foliage_b'), pt.x, pt.y, z0 + pt.h + pt.plant * 0.5, pt.plant, pt.plant * 0.75, 37 + pt.x);
   }
   const trunk = obj(PR('Garden'), 'Tree trunks', 'trunk'), can = obj(PR('Garden'), 'Tree canopies', 'foliage_a');
   for (const t of GD.trees) {
@@ -663,18 +688,33 @@ const ck = (name, value, ok, note) => checks.push({ name, value, ok, note });
   const ne = RE.parapet.peds[1];
   ck('Rear-entry NE pedestal vs porch eave', `pedestal x ${ne[0]}–${ne[1]}, z ${RE.roof.z1}–${RE.parapet.capTop}; porch eave from x ${R.x0} (roof top ${R.eaveZ}–${topAt(ne[1]).toFixed(2)} under the pedestal)`, false,
     'As drawn in the DXF A2: the pedestal sits on the 33.51–35.51 pier and the porch eave dies into its east 1.12 ft. Needs a flashing / cricket detail.');
-  const dc = D.garden.driveCourt;
   const plantPts = [];
-  for (const o of objects) if (o.path[1] === 'Garden' && /Shrub|Tree|perennial|planting|beds|Ferns|Grasses/i.test(o.name)) for (let i = 0; i < o.g.pos.length; i += 3) plantPts.push([o.g.pos[i], o.g.pos[i + 1]]);
-  const intr = plantPts.filter((pt) => inPoly(pt, dc)).length;
-  const pots = D.garden.planters.filter((p) => inPoly([p.x, p.y], dc));
-  ck('Garage approach clear of planting', `${intr} bed / shrub / tree vertices inside the approach (gate swing radius ${((D.site.gate.y1 - D.site.gate.y0) / 2).toFixed(1)} ft stays inside it); pots in it: ${pots.map((p) => `${p.id} ${(p.x - 20.53 - p.r1).toFixed(2)} ft off the 110 wall`).join(', ') || 'none'}`, intr === 0 && pots.every((p) => p.x - 20.53 < 1.6), 'Gate → 110 doors → garage wing kept as gravel; only the two door pots (as in the approved gate rendering) stand in it, against the wall.');
-  const bedHits = D.garden.beds.map(bedPoly).flatMap((poly) => poly.filter((p) => inPoly(p, dc)));
+  for (const o of objects) if (o.path[1] === 'Garden' && /Shrub|Tree canopies|perennial|planting\)|Ferns|Grasses|Lawn|blooms/i.test(o.name)) for (let i = 0; i < o.g.pos.length; i += 3) plantPts.push([o.g.pos[i], o.g.pos[i + 1], /Lawn/.test(o.name)]);
+  const wk = D.garden.walk, polyLen = (c, p) => { let m = Infinity; for (let i = 0; i + 1 < c.length; i++) m = Math.min(m, segDist(p, c[i], c[i + 1])); return m; };
+  const bedPolys = D.garden.beds.map(bedPoly);
+  const walkPts = plantPts.filter((q) => !q[2]).map((q) => [q[0], q[1]]).concat(bedPolys.flat());
+  const minClear = Math.min(...walkPts.map((q) => polyLen(wk.c, q)), ...D.garden.planters.map((p) => polyLen(wk.c, [p.x, p.y]) - Math.max(p.r1, p.plant)));
+  ck('Brick walk, gate opening to the 110 doors, is clear', `walk ${wk.w} ft wide; nearest bed / shrub vertex or pot edge ${minClear.toFixed(2)} ft from the centreline (clear width ${(2 * minClear).toFixed(1)} ft); ${walkPts.filter((q) => inPoly(q, wk.poly)).length} vertices on the brick`, minClear >= 1.75 && !walkPts.some((q) => inPoly(q, wk.poly)), 'No bed or shrub vertices or pots on the walk; at least 3.5 ft clear width.');
+  { const GZ = D.garden.gateScreen, gy0 = D.site.gate.y0, gy1 = D.site.gate.y1; let minOpen = Infinity, maxOpen = 0, otherGap = 0;
+    for (let x = GZ.x0 + 0.3; x <= GZ.x1; x += 0.2) {
+      const runs = []; let a0 = null;
+      for (let y = gy0; y <= gy1 + 1e-9; y += 0.05) { const cov = bedPolys.some((poly) => inPoly([x, y], poly)); if (!cov && a0 === null) a0 = y; if (cov && a0 !== null) { runs.push([a0, y]); a0 = null; } }
+      if (a0 !== null) runs.push([a0, gy1]);
+      for (const [r0, r1] of runs) { if (r0 <= 44.5 && r1 >= 44.5) { minOpen = Math.min(minOpen, r1 - r0); maxOpen = Math.max(maxOpen, r1 - r0); } else if (r1 - r0 > 0.3) otherGap = Math.max(otherGap, r1 - r0); }
+    }
+    ck('Gate screen leaves a 4 ft opening at the walk', `opening ${minOpen.toFixed(2)}–${maxOpen.toFixed(2)} ft wide at the walk (y ${GZ.opening.join('–')}); other uncovered gaps along the gate ${otherGap.toFixed(2)} ft; ${D.garden.planters.filter((p) => p.gate).length} large planters (${D.garden.planters.filter((p) => p.gate).map((p) => `${p.mat} ${p.h} ft + shrub ${p.shrubH} ft`).join(', ')})`,
+      minOpen >= 4.0 && minOpen < 5.5 && otherGap < 0.3, 'Bed x 0.5–4.5 inside the gate line (bed starts 0.3 ft off the fence); planting and planters hide the gate except at the walk.'); }
+  const wallOver = Math.max(...bedPolys.flat().map(([x, y]) => y - D.wallY(x))), bx = bedPolys.flat().map((q) => q[0]);
   { const W = D.site, nwL = Math.hypot(W.northWall.b[0] - W.northWall.a[0], W.northWall.b[1] - W.northWall.a[1]), ep = W.eastWall.prof, last = ep[ep.length - 1];
     ck('Retaining walls vs tape measurements', `north ${W.northWall.h0}→${W.northWall.h1} ft over ${nwL.toFixed(2)} ft plan (tape 54.83 ft); east ${ep[0][1]} ft at the corner, steps end ${(W.eastWall.y1 - last[0]).toFixed(2)} vs house wall ${W.eastWall.y0}; west ${W.westWall.prof[0][1]}→${W.westWall.prof[1][1]} ft; grade at the wall top, +${(D.upperGradeZ(D.upperGrade.depth, 40) - D.northWallTop(40)).toFixed(1)} ft over ${D.upperGrade.depth} ft`,
       Math.abs(nwL - 54.83) < 1.5 && Math.abs((W.eastWall.y1 - last[0]) - W.eastWall.y0) < 0.05 && D.upperGradeZ(0, 30) === D.northWallTop(30),
       'Owner tape measurements (Matt field, Nov 29 2026). Plan length of the north wall is ~1.2 ft over the tape 54\'10" (56.07 ft model line vs tape between ends; plan line kept). East 10.5 ft section and the west-wall slope are photo estimates.'); }
-  ck('Beds outside the approach and inside the walls', `${bedHits.length} bed vertices in the approach; max bed y past the wall face ${Math.max(...D.garden.beds.map(bedPoly).flat().map(([x, y]) => y - D.wallY(x))).toFixed(2)} ft`, bedHits.length === 0, '');
+  ck('Beds stay inside the walls', `max bed y past the north wall face ${wallOver.toFixed(2)} ft; bed x ${Math.min(...bx).toFixed(2)}–${Math.max(...bx).toFixed(2)} (walls 0.5 / 55.91)`, wallOver <= 0.001 && Math.min(...bx) >= 0.5 && Math.max(...bx) <= 55.91, '');
+  { const fl = D.garden.paths, pathHit = plantPts.filter((q) => !q[2] && fl.some((pa) => pa.pts.some((c, i) => i + 1 < pa.pts.length && segDist(q, c, pa.pts[i + 1]) < pa.w / 2))).length;
+    const lands = [...D.garden.landings.map((l) => l.poly), [[D.garden.landing.x0, D.garden.landing.y0], [D.garden.landing.x1, D.garden.landing.y0], [D.garden.landing.x1, D.wallY(D.garden.landing.x1)], [D.garden.landing.x0, D.wallY(D.garden.landing.x0)]]];
+    const landHit = plantPts.filter((q) => !q[2] && lands.some((l) => inPoly(q, l))).length + bedPolys.flat().filter((q) => lands.some((l) => inPoly(q, l)) || fl.some((pa) => pa.pts.some((c, i) => i + 1 < pa.pts.length && segDist(q, c, pa.pts[i + 1]) < pa.w / 2))).length;
+    const pots = D.garden.planters.filter((p) => !p.gate && lands.concat([D.garden.walk.poly]).some((l) => inPoly([p.x, p.y], l))).map((p) => p.id);
+    ck('No planting on the flagstone paths or landings', `${pathHit} planting vertices on the paths; ${landHit} on landings (or bed vertices on either); pots standing on hardscape: ${pots.join(', ') || 'none'}`, pathHit === 0 && landHit === 0, 'Flagstone paths: porch steps to the brick walk, and the axis to the wall bench; landings at the steps and at the bench.'); }
 }
 
 // ------------------------------------------------------------------ garage-side camera: sightline search

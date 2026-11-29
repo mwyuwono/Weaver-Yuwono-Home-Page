@@ -138,8 +138,8 @@ root.traverse((o) => {
   if (drawing) {
     const T = { shake_wall: '#e6e0d5', clapboard: '#e6e0d5', trim: '#f6f3ec', trim_shade: '#ddd7cc', roof_shake: '#c9c0b2', metal_roof: '#9f9b94', roof_flat: '#bdb7ad',
       brick: '#c7a08e', brick_floor: '#cfae9d', firebox: '#3b3531', glass: '#9aa0a3', door: '#c2ad96', garage_door: '#eeeae2', shutter: '#d9d3c7', wood: '#cdb293',
-      iron: '#3b3b38', site_wall: '#e0d8c9', paving_aggregate: '#e4dfd5', gravel: '#ece7dd', stone: '#d3ccbf', lawn: '#c9d1b9', soil: '#cfc2ad',
-      foliage_a: '#a9b893', foliage_b: '#bcc8a6', foliage_c: '#98a985', bloom: '#e2c9d2', bloom_white: '#f3f0e8', trunk: '#8d7f6f',
+      iron: '#3b3b38', site_wall: '#e0d8c9', paving_aggregate: '#e4dfd5', gravel: '#ece7dd', stone: '#d3ccbf', lawn: '#c9d1b9', soil: '#cfc2ad', groundcover: '#b9c3a6',
+      foliage_a: '#a9b893', foliage_b: '#bcc8a6', foliage_c: '#98a985', bloom: '#efe6cf', bloom_white: '#f3f0e8', trunk: '#8d7f6f',
       terracotta: '#c98f72', zinc: '#a8acad', ground: PAPER, ground_upper: '#d3d9c2', contour: '#8e977e' };
     const plant = /^foliage|^bloom|^trunk/.test(name);
     o.material = new THREE.MeshLambertMaterial({ color: T[name] || '#e6e1d8', polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1, flatShading: plant });

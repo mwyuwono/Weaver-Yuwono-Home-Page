@@ -166,29 +166,45 @@ export const upperGradeZ = (d, x) => northWallTop(x) + upperGrade.slope * Math.m
 export const upperGrade = { slope: 11 / 130, depth: 40, x0: 0.13, x1: 56.74 }; // z = northWallTop(x) + slope·d, d = ft north of the wall
 
 export const garden = { // walled "secret garden" [Matt, Nov 2026: approved renderings rome-courtyard-proposed-v2, rome-gate-proposed;
-  // loose, organic planting; gravel court with stone stepping paths; zinc or terra cotta planters; walls parged a quiet neutral]
-  driveCourt: [[0.5, 40.62], [0.5, 56.7], [24.0, 56.7], [24.0, 40.62], [26.41, 40.62], [26.41, 33.0], [20.53, 33.0], [20.53, 40.62]], // gravel, kept clear [decision]
-  floor: 'gravel', // whole courtyard floor: pea gravel, as in both approved renderings (replaces the 2021 aggregate paving)
-  beds: [ // planting beds (plan polygons; edges drawn loose on purpose) [conceptual, after the approved renderings]
-    { id: 'north-west', poly: [[1.0, 57.5], [6.0, 57.9], [11.5, 57.3], [17.0, 57.8], [22.5, 57.3], [24.4, 56.6], [24.9, 53.4], [26.6, 51.6],
-      [29.2, 51.0], [32.3, 51.3], [32.4, 54.9], [35.5, 55.4], [38.6, 55.0], [41.7, 56.0], [41.8, 58.9], [40.5, 59.3], [40.5, 'wall'], [1.0, 'wall']] },
-    { id: 'north-east', poly: [[45.4, 55.9], [47.6, 55.1], [50.4, 55.5], [52.6, 54.7], [52.65, 33.15], [55.85, 33.15], [55.85, 'wall'],
+  // loose, organic planting; zinc or terra cotta planters; walls parged a quiet neutral]
+  // Redesign [Matt, 2026-11-29]: mostly softscape; hardscape is brick and flagstone only (no gravel court); planting and planters screen the inside
+  // of the iron gate; greens with white or cream blooms only; piazza floor, base and steps are tumbled red brick like the chimneys.
+  walk: { // tumbled red brick walk, 4 ft wide, gate south leaf -> 110 doors; the court in front of the 110 doors is paved in brick too [Matt, 2026-11-29]
+    c: [[0.5, 44.5], [24.4, 44.5], [24.4, 37.5]], w: 4.0, // centreline used by the clearance check
+    poly: [[0.5, 42.5], [20.53, 42.5], [20.53, 33.0], [26.41, 33.0], [26.41, 46.5], [0.5, 46.5]],
+  },
+  gateScreen: { x0: 0.5, x1: 4.5, opening: [42.5, 46.5] }, // bed 4 ft deep inside the gate line, full gate length except the walk opening [Matt, 2026-11-29]
+  lawn: { poly: [[8.3, 49.0], [11.5, 48.5], [15.2, 48.8], [17.9, 50.2], [18.3, 53.0], [17.0, 55.2], [13.2, 55.7], [9.6, 55.1], [8.1, 52.3]] }, // ~10 x 7 ft lawn / moss panel [Matt, 2026-11-29]
+  beds: [ // planting beds (plan polygons; edges drawn loose on purpose) [conceptual, after the approved renderings; extended to cover the old gravel court, Matt 2026-11-29]
+    { id: 'courtyard-west', poly: [[0.8, 47.0], [3.0, 46.8], [4.6, 46.9], [8, 47.3], [12, 47.0], [16, 47.35], [19.4, 47.1], [19.6, 50.3], [21.5, 52.0], [24.2, 52.0], [27.0, 51.8], [29.8, 51.0],
+      [32.3, 51.0], [32.4, 54.2], [35.5, 53.9], [38.6, 53.7], [41.7, 54.0], [41.8, 58.9], [40.5, 59.3], [40.5, 'wall'], [0.8, 'wall']] },
+    { id: 'gate-south', poly: [[0.8, 40.95], [2.6, 41.0], [4.5, 41.05], [4.6, 42.1], [3.0, 42.4], [0.8, 42.3]] },
+    { id: 'garage-edge', poly: [[5.4, 41.0], [10, 41.05], [15, 41.0], [19.8, 41.1], [19.7, 42.05], [15, 42.2], [10, 42.0], [5.4, 42.15]], low: true },
+    { id: 'north-east', poly: [[45.4, 54.2], [47.6, 53.8], [50.4, 54.1], [52.6, 53.9], [52.65, 33.15], [55.85, 33.15], [55.85, 'wall'],
       [46.8, 'wall'], [46.8, 59.3], [45.5, 58.8]] },
-    { id: 'rear-entry', poly: [[26.6, 39.85], [32.45, 39.85], [32.45, 45.2], [30.2, 45.9], [27.4, 45.5], [24.4, 46.3], [24.3, 41.0], [26.6, 40.9]] },
+    { id: 'rear-entry', poly: [[26.9, 39.85], [32.45, 39.85], [32.45, 45.0], [30.2, 45.5], [27.9, 45.3], [26.9, 44.6]] },
   ],
-  paths: [ // irregular stone steppers set in the gravel [approved renderings]
-    { id: 'porch-steps-to-court', w: 2.6, pts: [[32.6, 47.6], [29.6, 48.1], [26.9, 49.0], [24.1, 49.4]] },
+  paths: [ // irregular flagstones [Matt, 2026-11-29]
+    { id: 'porch-steps-to-court', w: 2.6, pts: [[32.6, 47.6], [29.6, 48.1], [26.9, 49.0], [24.1, 49.4], [22.4, 47.2]] }, // brick walk -> piazza steps
     { id: 'porch-to-wall-bench', w: 2.4, pts: [[43.6, 53.7], [43.1, 56.4], [43.6, 59.0]] }, // on the fireplace / pediment axis
   ],
-  landing: { x0: 40.6, x1: 46.6, y0: 59.0 }, // gravel sitting place at the foot of the wall (to the wall face)
+  landings: [ // flagstone landings [Matt, 2026-11-29]
+    { id: 'piazza-steps', poly: [[30.1, 46.7], [32.6, 46.4], [32.7, 49.6], [30.5, 50.0], [29.7, 48.2]] }, // at the foot of the piazza steps
+  ],
+  landing: { x0: 40.6, x1: 46.6, y0: 59.0 }, // flagstone sitting place at the foot of the wall, replacing the gravel landing (to the wall face) [Matt, 2026-11-29]
   bench: { x0: 42.1, x1: 45.1, d: 1.6, seat: 1.5, back: 3.0 }, // stone bench against the wall [conceptual]
   planters: [ // [decision: classic weathered zinc or terra cotta only]
-    { id: 'pot-110-door', mat: 'terracotta', x: 21.6, y: 34.9, r0: 0.75, r1: 0.95, h: 1.9, plant: 1.2 }, // by the kept door, as in the gate rendering
+    { id: 'pot-110-door', mat: 'terracotta', x: 21.6, y: 34.9, r0: 0.75, r1: 0.95, h: 1.9, plant: 1.2 }, // on the brick court by the kept door
     { id: 'pot-110-door-2', mat: 'terracotta', x: 21.3, y: 33.55, r0: 0.5, r1: 0.65, h: 1.3, plant: 0.8 },  // (in front of the infilled door)
     { id: 'pot-porch-hearth', mat: 'terracotta', x: 39.4, y: 34.6, r0: 0.75, r1: 1.0, h: 2.0, z: 1.0, plant: 1.3 }, // on the porch floor
-    { id: 'pot-porch-steps', mat: 'terracotta', x: 33.3, y: 53.6, r0: 0.6, r1: 0.8, h: 1.6, plant: 1.0 },
+    { id: 'pot-porch-steps', mat: 'terracotta', x: 31.0, y: 50.2, r0: 0.6, r1: 0.8, h: 1.6, plant: 1.0 }, // on the edge of the flagstone landing
     { id: 'zinc-bench-west', mat: 'zinc', x: 41.25, y: 60.9, r0: 0.6, r1: 0.7, h: 1.8, plant: 1.0, square: true },
     { id: 'zinc-bench-east', mat: 'zinc', x: 45.95, y: 60.6, r0: 0.6, r1: 0.7, h: 1.8, plant: 1.0, square: true },
+    // gate screen: large planters, ~2.7 ft tall, each with a shrub 3.5 ft above the rim, so the screen reads at 5.5-6 ft [Matt, 2026-11-29]
+    { id: 'gate-pot-1', mat: 'zinc', x: 2.6, y: 41.5, r0: 0.65, r1: 0.8, h: 2.5, plant: 0.8, shrubH: 3.5, gate: true },
+    { id: 'gate-pot-2', mat: 'terracotta', x: 2.7, y: 49.3, r0: 0.95, r1: 1.2, h: 2.7, plant: 1.6, shrubH: 3.6, gate: true },
+    { id: 'gate-pot-3', mat: 'zinc', x: 2.6, y: 52.4, r0: 0.95, r1: 1.2, h: 2.7, plant: 1.6, shrubH: 3.7, gate: true },
+    { id: 'gate-pot-4', mat: 'terracotta', x: 2.7, y: 55.2, r0: 0.95, r1: 1.2, h: 2.7, plant: 1.6, shrubH: 3.5, gate: true },
   ],
   climbers: [ // roses / hydrangea vine on the parged walls: [x0, x1] along the north wall, height
     { x0: 4.0, x1: 9.0, h: 6.8 }, { x0: 15.0, x1: 19.5, h: 6.2 }, { x0: 27.0, x1: 33.0, h: 7.0 }, { x0: 48.5, x1: 54.0, h: 6.5 },
@@ -196,6 +212,6 @@ export const garden = { // walled "secret garden" [Matt, Nov 2026: approved rend
   trees: [ // small multi-stem trees (e.g. dogwood) [conceptual]
     { x: 8.6, y: 61.6, h: 10.5, r: 3.0 }, { x: 51.6, y: 57.6, h: 11.0, r: 3.2 },
   ],
-  plantSeed: 831, plantSpacing: 1.7, // scatter density for shrubs / perennials / ferns inside the beds
+  plantSeed: 831, plantSpacing: 1.25, gateSpacing: 1.15, // scatter density for shrubs / perennials / ferns inside the beds (gate screen denser)
 };
 export const cameras = { garageSide: null }; // filled by build.mjs (sightline search)
