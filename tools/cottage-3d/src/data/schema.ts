@@ -222,7 +222,32 @@ export interface Site {
    */
   terrain: { left: Vec2[]; right: Vec2[]; stepX: number };
   retainingWalls: { outline: Vec2[]; baseY: number; topY: number }[];
-  frontSteps: { outline: Vec2[]; bottomY: number; topY: number; risers: number } | null;
+  /**
+   * Front stoop at door E, all painted trim (sheet A-501: entry steps plan, front and right elevation details). x is
+   * measured from centerX, z out from the front wall face (z = 0), Y absolute like everything else.
+   */
+  stoop: {
+    centerX: number;
+    /** Grade at the stoop (front elevation) and the buried underside of every body (so sloping ground never shows a gap). */
+    gradeY: number;
+    baseY: number;
+    treadThick: number;
+    /** Tread nosing past its riser. */
+    nosing: number;
+    /** Landing first, then each step down: tread top, tread width, riser (body) width, tread front edge z. */
+    treads: { topY: number; width: number; riserWidth: number; frontZ: number }[];
+    /** The two plinths at the front ends of the cheek walls: x from centre (inner/outer faces), z extent. */
+    plinth: {
+      innerX: number; outerX: number; backZ: number; frontZ: number;
+      /** Recessed panels with a bevelled margin: on the front face and on the outer side face. */
+      panels: { face: 'front' | 'side'; width: number; height: number; topY: number }[];
+      bevel: number; panelDepth: number;
+    };
+    /** Coping over plinth and cheek wall, overhanging both by `overhang`, with a low ridge running front to back. */
+    coping: { overhang: number; bottomY: number; topY: number; ridgeY: number };
+    /** Cheek wall behind the plinth (z 0..plinth.backZ): outer face set back `recess`, horizontal board joints (Y). */
+    cheek: { recess: number; joints: number[]; groove: number };
+  } | null;
   /** Rear porch outside back door F (under the wing hip roof). */
   porch: {
     deck: { x0: number; x1: number; z0: number; z1: number; topY: number; bottomY: number };

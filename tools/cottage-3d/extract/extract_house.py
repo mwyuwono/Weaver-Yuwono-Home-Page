@@ -1226,17 +1226,25 @@ def build(dxf_path, out_path):
     rw.append(dict(outline=ret1, baseY=r2(rw_base), topY=r2(rw_top)))
     ret2 = xfb.box_poly(4881.84, -3377.98, 4895.55, -3237.42)
     rw.append(dict(outline=ret2, baseY=r2(bsmt_floor), topY=r2(rw_top)))
-    # front step cheeks (brick)
-    xff = XF['first']
-    cheek_top = gf + 17.7
-    rw.append(dict(outline=xff.box_poly(5677, -3830, 5689, -3782), baseY=r2(gf), topY=r2(cheek_top)))
-    rw.append(dict(outline=xff.box_poly(5760, -3830, 5772, -3782), baseY=r2(gf), topY=r2(cheek_top)))
     note('Retaining walls: (1) right-side wall from S-FNDN (80x13.7", top Y=%.1f / base %.1f taken from the side elevation, brick-clad); '
-         '(2) 12" wall at the basement walk-out stair, 140" long behind the rear wing (S-FNDN, height assumed = same top); '
-         '(3,4) brick step cheeks beside the front stoop (top = grade + 17.7" from the front elevation).' % (rw_top, rw_base))
-    steps = dict(outline=xff.box_poly(5689, -3840, 5760, -3782), bottomY=r2(gf), topY=-1.5, risers=3)
-    note('Front steps: between the brick cheeks, 71" wide x 58" deep, 3 risers from grade Y=%.1f to the stoop (door threshold Y=0, '
-         'top set -1.5).' % gf)
+         '(2) 12" wall at the basement walk-out stair, 140" long behind the rear wing (S-FNDN, height assumed = same top).' % (rw_top, rw_base))
+    # Front stoop: sheet A-501 (entry steps plan 1"=1', front/right elevation details 3"=1'; PDF vectors at true scale),
+    # centred on the first-plan step outline (x 5689..5760). Heights are above front grade gf; z is out from the front wall.
+    xff = XF['first']
+    sx = xff.box_poly(5689, -3840, 5760, -3782)
+    cx = r2(0.5 * (min(p[0] for p in sx) + max(p[0] for p in sx)))
+    g = lambda h: r2(gf + h)
+    stoop = dict(centerX=cx, gradeY=r2(gf), baseY=g(-6.0), treadThick=1.5, nosing=1.0,
+                 treads=[dict(topY=g(17.75), width=71.0, riserWidth=72.0, frontZ=36.0),
+                         dict(topY=g(11.75), width=72.0, riserWidth=72.0, frontZ=47.0),
+                         dict(topY=g(5.75), width=91.0, riserWidth=90.0, frontZ=59.0)],
+                 plinth=dict(innerX=36.0, outerX=47.0, backZ=36.0, frontZ=47.0,
+                             panels=[dict(face='front', width=5.0, height=6.5, topY=g(14.25)),
+                                     dict(face='side', width=5.0, height=10.0, topY=g(14.25))],
+                             bevel=0.5, panelDepth=0.5),
+                 coping=dict(overhang=0.5, bottomY=g(16.25), topY=g(17.75), ridgeY=g(18.42)),
+                 cheek=dict(recess=0.75, joints=[g(11.67), g(6.67), g(1.67)], groove=0.5))
+    note('Front stoop (sheet A-501, PDF vectors at true scale: entry steps plan 1"=1\', front and right elevation details 3"=1\'): painted trim, centred on the plan step outline (DXF x 5689..5760 -> x=203.8). Heights from grade Y=-23.52 (front elevation; the A-501 door threshold is 23.6" above grade, matching): bottom tread top +5.75, middle +11.75, landing +17.75 (Y=-5.77, level with the door pilaster bases), treads 1.5" thick with 1" nosings. Depths from the wall (A-501 plan dims 3\', 11", 11", 4\'-10"): landing to 36", middle tread to 47" (flush with the plinth fronts), bottom riser at 58" and nosing at 59" (right elevation: 12" past the plinth). Widths (A-501 7\'-11" overall, 2\'-11 1/2" and 3\'-9 1/2" from the centreline): landing 71" between the copings, middle 72" between the plinth shafts, bottom tread 91" (riser 90"). Plinths 11" x 11" at the front of 11" cheek walls, coping 12" wide (0.5" overhang), 1.5" board from +16.25 to +17.75 with a ridge to +18.42. Recessed panels with 0.5" bevels: front 5" x 6.5" (2" below the coping, 2" above the bottom tread), side 5" x 10" (to the bottom tread underside), both centred. Cheek wall behind the plinth: horizontal boards with joints 4.58/9.58/14.58" below the coping (right elevation). ESTIMATES (no drawn value): panel recess 0.5", cheek-wall setback 0.75" behind the plinth face (the rendering shades it as set back), bodies buried 6" below grade; board joints drawn as 0.5" x 0.25" grooves so they read as lines (the drawing gives the joint lines only).')
     # rear porch outside back door F (measured on the rear/side elevations; sits under the wing hip roof)
     porch = dict(
         deck=dict(x0=57.4, x1=113.3, z0=-404.0, z1=-313.0, topY=0.1, bottomY=-9.2),
@@ -1258,7 +1266,7 @@ def build(dxf_path, out_path):
          'x<=0 side and the rear-left terrace (stops at the retaining wall x=%.1f), right profile = x>=%.1f side and the rear walk-out. '
          'In between (z>-D) grade is interpolated across x.' % (ret2[0][0], W))
     site = dict(margin=1200.0, terrain=dict(left=terrain['left'], right=terrain['right'], stepX=r2(wing_x0)), retainingWalls=rw,
-                frontSteps=steps, porch=porch, fence=fence)
+                stoop=stoop, porch=porch, fence=fence)
 
     # ---------- meta ----------
     for s in notes_open:

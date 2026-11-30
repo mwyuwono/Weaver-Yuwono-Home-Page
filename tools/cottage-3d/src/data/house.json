@@ -19,8 +19,8 @@
       "Rear wing roof is a HIP (plan \"Roof Below\"): eave rectangle x 52.8..355.2 (61.0\" past the wing left wall, over the porch), far eave z=-409.2 (fascia +2.6\"), eave top Y=120.5, apex x=204.0 on the main rear wall z=-315.0, Y=141.7; wing wall tops Y=110.1.",
       "seamSpacing 31.25 = ANSI31 hatch scale 250 x 0.125 used to draw the roof seams on the front elevation (drawn spacing; real standing seam would be tighter).",
       "Chimney: shaft 36\" (z) x 24\" (x, outside the left wall face), centred z=-157.5; top Y=321.7. Base set to -52 (buried, ground at the chimney is ~-48; the brick runs down to grade). chimney.breast: the base is 54\" (z) wide from grade up to the second subfloor (Y=117.25), then chamfers to the 36\" shaft by Y=126.3 (left elevation).",
-      "Retaining walls: (1) right-side wall from S-FNDN (80x13.7\", top Y=-30.5 / base -85.1 taken from the side elevation, brick-clad); (2) 12\" wall at the basement walk-out stair, 140\" long behind the rear wing (S-FNDN, height assumed = same top); (3,4) brick step cheeks beside the front stoop (top = grade + 17.7\" from the front elevation).",
-      "Front steps: between the brick cheeks, 71\" wide x 58\" deep, 3 risers from grade Y=-23.5 to the stoop (door threshold Y=0, top set -1.5).",
+      "Retaining walls: (1) right-side wall from S-FNDN (80x13.7\", top Y=-30.5 / base -85.1 taken from the side elevation, brick-clad); (2) 12\" wall at the basement walk-out stair, 140\" long behind the rear wing (S-FNDN, height assumed = same top).",
+      "Front stoop (sheet A-501, PDF vectors at true scale: entry steps plan 1\"=1', front and right elevation details 3\"=1'): painted trim, centred on the plan step outline (DXF x 5689..5760 -> x=203.8). Heights from grade Y=-23.52 (front elevation; the A-501 door threshold is 23.6\" above grade, matching): bottom tread top +5.75, middle +11.75, landing +17.75 (Y=-5.77, level with the door pilaster bases), treads 1.5\" thick with 1\" nosings. Depths from the wall (A-501 plan dims 3', 11\", 11\", 4'-10\"): landing to 36\", middle tread to 47\" (flush with the plinth fronts), bottom riser at 58\" and nosing at 59\" (right elevation: 12\" past the plinth). Widths (A-501 7'-11\" overall, 2'-11 1/2\" and 3'-9 1/2\" from the centreline): landing 71\" between the copings, middle 72\" between the plinth shafts, bottom tread 91\" (riser 90\"). Plinths 11\" x 11\" at the front of 11\" cheek walls, coping 12\" wide (0.5\" overhang), 1.5\" board from +16.25 to +17.75 with a ridge to +18.42. Recessed panels with 0.5\" bevels: front 5\" x 6.5\" (2\" below the coping, 2\" above the bottom tread), side 5\" x 10\" (to the bottom tread underside), both centred. Cheek wall behind the plinth: horizontal boards with joints 4.58/9.58/14.58\" below the coping (right elevation). ESTIMATES (no drawn value): panel recess 0.5\", cheek-wall setback 0.75\" behind the plinth face (the rendering shades it as set back), bodies buried 6\" below grade; board joints drawn as 0.5\" x 0.25\" grooves so they read as lines (the drawing gives the joint lines only).",
       "Rear porch (outside back door F): deck platform x 57.4..113.3 / z -404.0..-313.0, top Y=0.1; 7-riser stair running -x to the terrace (Y=-48.2); one 9.5\" post at (64.6, -397.5) with a full capital up to the beam underside (Y=110.1) carrying the wing hip roof corner; rails run post-to-post (butting the column faces); baluster rails and a lattice skirt under the deck, built down to grade at render time. All measured on the rear/left elevations.",
       "Fenced storage (basement level, x 350..408 behind the wing): three 8\" posts with caps, three rails per side and a low curb, from the rear elevation.",
       "Terrain: grade profiles read from the V-layer grade splines of the left and right elevations ([z, Y] pairs). Left profile = x<=0 side and the rear-left terrace (stops at the retaining wall x=113.8), right profile = x>=408.0 side and the rear walk-out. In between (z>-D) grade is interpolated across x.",
@@ -4842,74 +4842,71 @@
         ],
         "baseY": -117.25,
         "topY": -30.52
-      },
-      {
-        "outline": [
-          [
-            156.3,
-            48.0
-          ],
-          [
-            156.3,
-            0.0
-          ],
-          [
-            168.3,
-            0.0
-          ],
-          [
-            168.3,
-            48.0
-          ]
-        ],
-        "baseY": -23.52,
-        "topY": -5.82
-      },
-      {
-        "outline": [
-          [
-            239.3,
-            48.0
-          ],
-          [
-            239.3,
-            0.0
-          ],
-          [
-            251.3,
-            0.0
-          ],
-          [
-            251.3,
-            48.0
-          ]
-        ],
-        "baseY": -23.52,
-        "topY": -5.82
       }
     ],
-    "frontSteps": {
-      "outline": [
-        [
-          168.3,
-          58.0
-        ],
-        [
-          168.3,
-          0.0
-        ],
-        [
-          239.3,
-          0.0
-        ],
-        [
-          239.3,
-          58.0
-        ]
+    "stoop": {
+      "centerX": 203.8,
+      "gradeY": -23.52,
+      "baseY": -29.52,
+      "treadThick": 1.5,
+      "nosing": 1.0,
+      "treads": [
+        {
+          "topY": -5.77,
+          "width": 71.0,
+          "riserWidth": 72.0,
+          "frontZ": 36.0
+        },
+        {
+          "topY": -11.77,
+          "width": 72.0,
+          "riserWidth": 72.0,
+          "frontZ": 47.0
+        },
+        {
+          "topY": -17.77,
+          "width": 91.0,
+          "riserWidth": 90.0,
+          "frontZ": 59.0
+        }
       ],
-      "bottomY": -23.52,
-      "topY": -1.5,
-      "risers": 3
+      "plinth": {
+        "innerX": 36.0,
+        "outerX": 47.0,
+        "backZ": 36.0,
+        "frontZ": 47.0,
+        "panels": [
+          {
+            "face": "front",
+            "width": 5.0,
+            "height": 6.5,
+            "topY": -9.27
+          },
+          {
+            "face": "side",
+            "width": 5.0,
+            "height": 10.0,
+            "topY": -9.27
+          }
+        ],
+        "bevel": 0.5,
+        "panelDepth": 0.5
+      },
+      "coping": {
+        "overhang": 0.5,
+        "bottomY": -7.27,
+        "topY": -5.77,
+        "ridgeY": -5.1
+      },
+      "cheek": {
+        "recess": 0.75,
+        "joints": [
+          -11.85,
+          -16.85,
+          -21.85
+        ],
+        "groove": 0.5
+      }
     },
     "porch": {
       "deck": {
