@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="no-js">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -23,17 +23,16 @@
         <header class="home-head">
             <a class="home-logo" href="/" aria-label="Weaver-Yuwono home"><img src="/landing-assets/logo-light.svg" alt="" width="69" height="44"></a>
             <h1 class="home-title">Weaver-Yuwono</h1>
-            <p class="home-lede">The home page of Matt and Stanton Weaver-Yuwono.</p>
         </header>
 
         <main>
-            <div class="people">
-                <section class="person" aria-labelledby="p-stanton">
+            <div class="people" data-sel="matt">
+                <section class="person person--stanton" data-person="stanton" aria-labelledby="p-stanton">
                     <div class="person__photo">
                         <img src="/landing-assets/stanton-headshot.jpg" alt="Stanton Yuwono" width="1000" height="1339" style="object-position: 50% 30%">
                     </div>
                     <div class="person__head">
-                        <p class="eyebrow">Mercer</p>
+                        <p class="eyebrow">Marsh McLennan (Mercer)</p>
                         <h2 class="person__name" id="p-stanton">Stanton</h2>
                     </div>
                     <ul class="links">
@@ -44,7 +43,7 @@
                     </ul>
                 </section>
 
-                <section class="person" aria-labelledby="p-matt">
+                <section class="person person--matt is-active" data-person="matt" aria-labelledby="p-matt">
                     <div class="person__photo">
                         <img src="/landing-assets/matt-headshot.jpg" alt="Matt Weaver-Yuwono" width="896" height="1200" style="object-position: 50% 28%">
                     </div>
@@ -113,5 +112,52 @@
             </section>
         </main>
     </div>
+    <script>
+    // Phone layout: Stanton and Matt sit side by side; tapping a portrait shows that person's links.
+    (function () {
+        var root = document.documentElement;
+        root.className = root.className.replace('no-js', 'js');
+        var people = document.querySelector('.people');
+        if (!people) return;
+        var cards = people.querySelectorAll('.person');
+        var phone = window.matchMedia('(max-width: 600px)');
+        function select(who) {
+            people.setAttribute('data-sel', who);
+            cards.forEach(function (card) {
+                var on = card.getAttribute('data-person') === who;
+                card.classList.toggle('is-active', on);
+                var photo = card.querySelector('.person__photo');
+                if (phone.matches) photo.setAttribute('aria-pressed', on ? 'true' : 'false');
+            });
+        }
+        function sync() {
+            cards.forEach(function (card) {
+                var photo = card.querySelector('.person__photo');
+                var name = card.querySelector('.person__name').textContent;
+                if (phone.matches) {
+                    photo.setAttribute('role', 'button');
+                    photo.setAttribute('tabindex', '0');
+                    photo.setAttribute('aria-label', 'Show ' + name + '\u2019s links');
+                } else {
+                    ['role', 'tabindex', 'aria-label', 'aria-pressed'].forEach(function (a) { photo.removeAttribute(a); });
+                }
+            });
+            select(people.getAttribute('data-sel') || 'matt');
+        }
+        cards.forEach(function (card) {
+            var who = card.getAttribute('data-person');
+            var photo = card.querySelector('.person__photo');
+            var name = card.querySelector('.person__name');
+            [photo, name].forEach(function (el) {
+                el.addEventListener('click', function () { if (phone.matches) select(who); });
+            });
+            photo.addEventListener('keydown', function (e) {
+                if (phone.matches && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); select(who); }
+            });
+        });
+        if (phone.addEventListener) phone.addEventListener('change', sync); else phone.addListener(sync);
+        sync();
+    })();
+    </script>
 </body>
 </html>

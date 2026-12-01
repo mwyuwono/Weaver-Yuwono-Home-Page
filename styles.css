@@ -46,11 +46,6 @@ body.home {
   font: 400 clamp(3rem, 7vw, 6rem)/1 var(--home-display);
   letter-spacing: -0.02em;
 }
-.home-lede {
-  margin: 0;
-  font: italic 400 1.25rem/1.5 var(--home-display);
-  color: var(--home-soft);
-}
 
 .eyebrow {
   margin: 0;
@@ -139,6 +134,7 @@ body.home {
   border-top: 1px solid var(--home-rule);
 }
 .feature--reverse { flex-wrap: wrap-reverse; }
+.feature + .feature { border-top: 0; padding-top: 56px; }
 .feature:last-child { padding-bottom: 0; }
 .feature__media { flex: 3 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
 .feature__pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
@@ -185,9 +181,75 @@ body.home {
 }
 
 @media (max-width: 600px) {
-  .home-wrap { padding: 0 20px 80px; }
-  .home-head { padding: 40px 0 56px; }
+  .home-wrap { padding: 0 20px 72px; }
+  .home-head { gap: 12px; padding: 28px 0; }
+  .home-logo img { height: 32px; }
+  .home-title { white-space: nowrap; font-size: clamp(34px, 10.4vw, 48px); }
   .person__name, .feature__title { font-size: 2.75rem; }
-  .houses { margin-top: 88px; }
-  .feature { padding: 56px 0; }
+  .link { min-height: 64px; padding: 14px 0; }
+  .link__title { font-size: 1.3125rem; }
+  .houses { margin-top: 72px; padding-top: 48px; border-top: 0; }
+  .houses__head { padding-bottom: 40px; }
+  .feature { padding: 56px 0 0; border-top: 0; }
+  .feature + .feature { padding-top: 56px; }
+
+  /* Side-by-side picker (needs JS; without it the profiles stack). */
+  .js .people {
+    display: grid;
+    grid-template-columns: 1fr 1.75fr;
+    grid-template-rows: auto auto auto minmax(200px, auto);
+    column-gap: 12px;
+    row-gap: 0;
+    align-items: start;
+    transition: grid-template-columns 0.55s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .js .people[data-sel="stanton"] { grid-template-columns: 1.75fr 1fr; }
+  .js .person, .js .person__head { display: contents; }
+  .js .person--stanton .person__photo, .js .person--stanton .person__name { grid-column: 1; }
+  .js .person--matt .person__photo, .js .person--matt .person__name { grid-column: 2; }
+  .js .person__photo {
+    grid-row: 1;
+    aspect-ratio: auto;
+    height: 300px;
+    cursor: pointer;
+    transition: opacity 0.4s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .js .person__photo:focus-visible { outline: 2px solid var(--home-ink); outline-offset: 4px; }
+  .js .person__name {
+    grid-row: 2;
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    height: 36px;
+    margin-top: 10px;
+    font-size: 24px;
+    cursor: pointer;
+    transition: font-size 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .js .person__name::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: -10px;
+    width: 28px;
+    height: 1px;
+    background: var(--home-ink);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .js .person.is-active .person__name { font-size: 36px; }
+  .js .person.is-active .person__name::after { opacity: 1; }
+  .js .person:not(.is-active) .person__photo { opacity: 0.55; }
+  .js .person .eyebrow { grid-row: 3; grid-column: 1 / -1; margin: 34px 0 14px; }
+  .js .person .links { grid-row: 4; grid-column: 1 / -1; border-bottom: 0; }
+  .js .person:not(.is-active) .eyebrow, .js .person:not(.is-active) .links { display: none; }
+  .js .person.is-active .eyebrow, .js .person.is-active .links { animation: wy-in 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+}
+
+@keyframes wy-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+@media (max-width: 600px) and (prefers-reduced-motion: reduce) {
+  .js .people, .js .person__photo, .js .person__name, .js .person__name::after { transition: none; }
+  .js .person.is-active .eyebrow, .js .person.is-active .links { animation: none; }
 }
