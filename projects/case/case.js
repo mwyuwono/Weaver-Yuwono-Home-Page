@@ -231,8 +231,30 @@
       e.preventDefault();
     });
     frame.append(handle);
-    set(50);
     fig.classList.add('is-enhanced');
+    // Intro: rest on the whole "before" image, then, once the slider scrolls into view, ease across to 20% before / 80% after
+    // (a hint that it can be dragged). Any touch, key or drag by the reader cancels it; reduced motion keeps the 50% start.
+    const calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (calm || !('IntersectionObserver' in window) || !window.requestAnimationFrame) { set(50); return; }
+    set(100);
+    let raf = 0, delay = 0;
+    const stop = () => { cancelAnimationFrame(raf); clearTimeout(delay); };
+    ['pointerdown', 'keydown'].forEach((t) => frame.addEventListener(t, stop, true));
+    const io = new IntersectionObserver((entries) => {
+      if (!entries.some((en) => en.isIntersecting)) return;
+      io.disconnect();
+      delay = setTimeout(() => {
+        const from = pos, to = 20, ms = 1000, t0 = performance.now();
+        const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2); // easeInOutCubic
+        const tick = (now) => {
+          const t = Math.min(1, (now - t0) / ms);
+          set(from + (to - from) * ease(t));
+          if (t < 1) raf = requestAnimationFrame(tick);
+        };
+        raf = requestAnimationFrame(tick);
+      }, 250);
+    }, { threshold: 0.6 });
+    io.observe(frame);
   }
 
   // Sections: a heading, optional text (body paragraphs, a quote, a facts list) and an optional gallery.

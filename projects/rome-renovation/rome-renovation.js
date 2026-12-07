@@ -127,6 +127,21 @@
       new ResizeObserver(() => fig.style.setProperty('--rp-ft', `${stage.clientWidth / vw}px`)).observe(stage);
     }
     fig.classList.add('is-enhanced');
-    select(x.plan.initial || states[states.length - 1].id);
+    // Intro: start on Existing, then, once the plan scrolls into view, step through Changes to the final view (Proposed), a hint
+    // that the tabs work. A click or key press on the tabs cancels it; reduced motion goes straight to the final view.
+    const final = states.findIndex((s) => s.id === (x.plan.initial || states[states.length - 1].id));
+    const last = final < 0 ? states.length - 1 : final;
+    const calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (calm || last < 1 || !('IntersectionObserver' in window)) { select(states[last].id); return; }
+    select(states[0].id);
+    const timers = [];
+    const stop = () => timers.forEach(clearTimeout);
+    ['pointerdown', 'keydown'].forEach((t) => tablist.addEventListener(t, stop, true));
+    const io = new IntersectionObserver((entries) => {
+      if (!entries.some((en) => en.isIntersecting)) return;
+      io.disconnect();
+      for (let k = 1; k <= last; k++) timers.push(setTimeout(() => select(states[k].id), 450 + (k - 1) * 800));
+    }, { threshold: 0.5 });
+    io.observe(stage);
   }
 })();
