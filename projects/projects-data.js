@@ -245,8 +245,9 @@ window.WY_PROJECTS = [
             caption: 'Rear elevation with the piazza, ink-and-wash rendering'
           },
           {
-            src: '../assets/images/rome-courtyard-section.webp',
-            alt: 'Section through the side wing, the new piazza and the walled courtyard, where the retaining wall rises 9 to 14 feet under a board fence. Below, a site section shows the ground rising about 60 feet from the street past the house to the city clock tower.'
+            src: '../assets/images/rome-courtyard-site-section-v8.webp',
+            alt: 'Site section from the side street to the city clock tower. The ground rises about 60 feet from the street, past the house and its retaining walls, to the clock tower, which stands at 694 feet and rises to 798 feet.',
+            caption: 'Site section to the clock tower. True scale; ground approximate, from contours. Seen from the side street.'
           }
         ]
       },
