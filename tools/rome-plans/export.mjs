@@ -1,5 +1,5 @@
 // Rome floor plans: DXF -> one layered SVG per floor for the case page (projects/assets/plans/rome-first-floor-v5.svg and
-// rome-second-floor-v1.svg).
+// rome-second-floor-v2.svg).
 //   node tools/rome-plans/export.mjs [first|second|all]   (default all; needs rsvg-convert, magick and autotrace from Homebrew)
 // Source: the DXF read by ../rome-rear-3d/dxf.mjs (path in its gitignored sources.local.json). First floor: the copy near
 // DXF y 4090–5034, the one with the rear porch that matches the plotted A102/A104 sheets (see the note in dxf.mjs); its
@@ -52,7 +52,7 @@ const FLOORS = {
     siteWall: { layer: 'L-SITE-WALL', minLen: 400, x: [324, 1003] }, // rear retaining wall: the long sloped face lines, between the side walls
   },
   second: {
-    out: 'rome-second-floor-v1.svg', title: 'Second-floor plan, proposed',
+    out: 'rome-second-floor-v2.svg', title: 'Second-floor plan, proposed',
     box: [1015, 1550, 485, 940],
     view: { x: 0, y: 0, w: 44.5, h: 40 },
     short: { 206: 'Primary bedroom', 207: 'Primary\ncloset', 208: 'Primary\nbath' }, // the page says "primary"
@@ -68,6 +68,9 @@ const FLOORS = {
     seeds: [[29.2, 8.3], [39.6, 8.3], [39.8, 16],
       // ... and the shower door swing, which straddles the wall: a seed grid either side of the wall band (y 13.57-14.14)
       ...[[12.45, 13.5], [14.2, 15.1]].flatMap(([a, b]) => Array.from({ length: 200 }, (_, k) => [38.3 + (k % 20) * 0.1, a + Math.floor(k / 20) * (b - a) / 9]))],
+    // The closet wall's two faces (y 19.28 and 19.69) stop at x 1.63 with no face line against the west wall, so the fill leaked:
+    // closing segments, plan feet, used only to close regions for the poche (not drawn).
+    close: [[[1.63, 19.28], [1.63, 19.69]], [[5.29, 20.65], [6.38, 20.65]]],
     west: -1e9,
   },
 };
@@ -167,8 +170,8 @@ const tags = allTags.filter((t) => !SKIP.has(t.id));
 // Computed for the existing condition (A-WALL + DEMO) and the proposed one (A-WALL + NEWW); remaining wall is the union.
 const S = 40, W = Math.ceil((x1 - x0) / 12 * S), H = Math.ceil((y1 - y0) / 12 * S), N = W * H;
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'rome-plan-'));
-function raster(layers, name) { // 1 where a line of these layers is drawn
-  const lines = lay(layers).map((p) => `<polyline points="${p.map(([x, y]) => `${(x * S).toFixed(1)},${(y * S).toFixed(1)}`).join(' ')}"/>`).join('');
+function raster(layers, name) { // 1 where a line of these layers is drawn (the floor's closing segments count as new-wall lines)
+  const lines = lay(layers).concat(name === 'nw' ? cfg.close || [] : []).map((p) => `<polyline points="${p.map(([x, y]) => `${(x * S).toFixed(1)},${(y * S).toFixed(1)}`).join(' ')}"/>`).join('');
   const svgf = path.join(tmp, `${name}.svg`), pgm = path.join(tmp, `${name}.pgm`);
   fs.writeFileSync(svgf, `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><rect width="100%" height="100%" fill="#fff"/><g fill="none" stroke="#000" stroke-width="2">${lines}</g></svg>`);
   run('rsvg-convert', [svgf, '-o', path.join(tmp, `${name}.png`)]);

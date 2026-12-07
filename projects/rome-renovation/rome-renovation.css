@@ -148,7 +148,7 @@ body[data-project="rome-renovation"] { overflow-x: clip; }
   --rp-new-line: #3f6a45;
   padding: 24px 24px 20px;
   border-radius: 8px;
-  background: var(--case-paper);
+  border: 1px solid var(--case-rule);
 }
 [data-project="rome-renovation"] .rp-tabs {
   display: flex;

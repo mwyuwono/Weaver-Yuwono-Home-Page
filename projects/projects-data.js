@@ -168,7 +168,7 @@ window.WY_PROJECTS = [
         images: [
           {
             // Drawn from the AutoCAD file by tools/rome-plans/export.mjs; rome-renovation.js adds the state tabs.
-            src: '../assets/plans/rome-second-floor-v1.svg',
+            src: '../assets/plans/rome-second-floor-v2.svg',
             shape: 'plan',
             alt: 'Proposed second-floor plan, with new construction in green: a primary bath in the rear room at upper right, with a vanity, a toilet, a shower and two closets before the fireplace; a reworked guest bath with a separate toilet room; and a new closet wall between the two bedrooms at left',
             plan: {
