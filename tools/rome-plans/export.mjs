@@ -1,5 +1,5 @@
-// Rome floor plans: DXF -> one layered SVG per floor for the case page (projects/assets/plans/rome-first-floor-v5.svg and
-// rome-second-floor-v2.svg).
+// Rome floor plans: DXF -> one layered SVG per floor for the case page (projects/assets/plans/rome-first-floor-v6.svg and
+// rome-second-floor-v3.svg).
 //   node tools/rome-plans/export.mjs [first|second|all]   (default all; needs rsvg-convert, magick and autotrace from Homebrew)
 // Source: the DXF read by ../rome-rear-3d/dxf.mjs (path in its gitignored sources.local.json). First floor: the copy near
 // DXF y 4090–5034, the one with the rear porch that matches the plotted A102/A104 sheets (see the note in dxf.mjs); its
@@ -17,13 +17,15 @@ import { readPairs, parse, toPolylines } from '../rome-rear-3d/dxf.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const LAYERS = {
-  base: { wall: 'A-WALL', line: ['A-DOOR', 'A-GLAZ'], fine: ['A-CASE', 'A-FLOR'], head: ['A-WALL-HEAD'] },
-  demo: { wall: 'A-WALL-DEMO', line: ['A-DOOR-DEMO'], fine: ['A-CASE-DEMO', 'P-FIXT-DEMO', 'A-FLOR-DEMO'], head: ['A-WALL-HEAD-DEMO'] },
-  new: { wall: 'A-WALL-NEWW', line: ['A-DOOR-NEWW', 'A-GLAZ-NEWW'], fine: ['A-CASE-NEWW', 'P-FIXT-NEWW', 'A-FLOR-NEWW', 'A-FLOR-APPL-NEWW-1'] },
+  base: { wall: 'A-WALL', line: ['A-DOOR', 'A-GLAZ'], fine: ['A-CASE', 'A-FLOR'], head: ['A-WALL-HEAD'], swing: ['A-DOOR~sw'] },
+  demo: { wall: 'A-WALL-DEMO', line: ['A-DOOR-DEMO'], fine: ['A-CASE-DEMO', 'P-FIXT-DEMO', 'A-FLOR-DEMO'], head: ['A-WALL-HEAD-DEMO'], swing: ['A-DOOR-DEMO~sw'] },
+  new: { wall: 'A-WALL-NEWW', line: ['A-DOOR-NEWW', 'A-GLAZ-NEWW'], fine: ['A-CASE-NEWW', 'P-FIXT-NEWW', 'A-FLOR-NEWW', 'A-FLOR-APPL-NEWW-1'], swing: ['A-DOOR-NEWW~sw'] },
 };
 // North arrow, degrees clockwise from plan-up to the direction the arrow points (true north). Per the sheet title-block
 // compass, confirmed by the owner 2026-11-29: true north is 45 degrees counter-clockwise of plan north (plan-up).
 const NORTH_DEG = -45;
+// Door swings are drawn faded (class rp-swing) and only this fraction open: the dynamic door blocks hold a 90 degree swing.
+const DOOR_OPEN = 0.5;
 // Per-floor settings. BOX: DXF inches; VIEW: plan feet (y down, origin at the BOX's west/north-most corner).
 // Display names come from the DXF room schedule, sentence case; SHORT shortens one where the full name crowds the room (\n = break).
 // OPENINGS: cased openings on the new-wall layer, [x0, x1, y0, y1] in plan feet, left unfilled with dashed faces.
@@ -32,13 +34,14 @@ const NORTH_DEG = -45;
 // MINOR: hidden on narrow screens. NUDGE: label offsets, feet. SEEDS: extra flood seeds, plan feet. WEST: drop lines west of x.
 const FLOORS = {
   first: {
-    out: 'rome-first-floor-v5.svg', title: 'First-floor plan, proposed',
+    out: 'rome-first-floor-v6.svg', title: 'First-floor plan, proposed',
     box: [322, 1002, 4067, 5067], // first floor with porch and courtyard
     view: { x: -0.5, y: 4.5, w: 57.5, h: 78.5 }, // up to the retaining wall (north) and the front steps (south)
     short: { 113: 'Piazza', 105: 'Powder\nroom' },
     openings: [[12.94, 16.231, 52.165, 52.999]], // side entry to kitchen (no door)
-    renamed: new Set(['101', '104', '108']),
+    renamed: new Set(['101', '104', '106', '108']),
     extra: [{ id: 'laundry', name: 'Laundry', when: 'new', at: [23.1, 50.6] },
+      { id: '106', name: 'Pantry', when: 'old', tag: '106' }, // the proposed bar was a pantry
       { id: '108', name: 'Kitchen', when: 'old', tag: '108' }, // the original kitchen, at its room tag
       { id: '101', name: 'Parlor', when: 'old', tag: '101' }, // probable earlier use of the front-left room
       { id: '104', name: 'Dining room', when: 'old', tag: '104' }, // probable earlier use of the front-right room
@@ -48,11 +51,18 @@ const FLOORS = {
     minor: new Set(['105', '106', '107', '109', '112']),
     nudge: { 105: [0.4, 0.2], 112: [0.9, 0] },
     seeds: Array.from({ length: 30 }, (_, k) => [30.9, 73.5 + k * 0.3]), // front steps: treads are closed rectangles
+    // CLOSEBASE: face-line gaps in existing walls ([x, y] pairs, plan feet), closed for the fill only: a 0.17 ft gap at the end of the
+    // wall between the parlor and the stair hall, and the powder-room walls, whose ends open into the window span of the east wall.
+    closeBase: [[[26.60, 49.58], [26.77, 49.58]], [[52.15, 47.82], [52.52, 47.82]], [[52.15, 52.28], [52.52, 52.28]], [[52.15, 55.07], [52.52, 55.07]]],
+    dashed: [[20.5, 27.3, 38.7, 38.95], [26.4, 26.55, 38.7, 39.9]], // roof overhang between the garage storage and the rear entry
+    // Side porch: no walls between the columns (nothing at all in the existing state; the proposed rails are drawn as double lines).
+    unfill: [[-3, 1.6, 52.4, 59.65, 'all'], [-3, 0.45, 51.6, 52.2, 'all'], [1.5, 5.2, 59.6, 60.8, 'all'], [6.15, 10.05, 59.6, 60.8, 'all'], [5.2, 6.15, 59.6, 60.8, 'base']],
+    tint: true, untint: [[-3, 10.0, 43.4, 61], [20.7, 26.3, 38.9, 42.8], [26.2, 34.8, 72.6, 84]],
     west: 0.3, // short lines running west off the side porch read as strays at this scale; the porch edge is at 0.34
     siteWall: { layer: 'L-SITE-WALL', minLen: 400, x: [324, 1003] }, // rear retaining wall: the long sloped face lines, between the side walls
   },
   second: {
-    out: 'rome-second-floor-v2.svg', title: 'Second-floor plan, proposed',
+    out: 'rome-second-floor-v3.svg', title: 'Second-floor plan, proposed',
     box: [1015, 1550, 485, 940],
     view: { x: 0, y: 0, w: 44.5, h: 40 },
     short: { 206: 'Primary bedroom', 207: 'Primary\ncloset', 208: 'Primary\nbath' }, // the page says "primary"
@@ -71,6 +81,7 @@ const FLOORS = {
     // The closet wall's two faces (y 19.28 and 19.69) stop at x 1.63 with no face line against the west wall, so the fill leaked:
     // closing segments, plan feet, used only to close regions for the poche (not drawn).
     close: [[[1.63, 19.28], [1.63, 19.69]], [[5.29, 20.65], [6.38, 20.65]]],
+    tint: true,
     west: -1e9,
   },
 };
@@ -80,6 +91,7 @@ const g = (e, c, def = 0) => { const f = e.g.find(([k]) => k === c); return f ? 
 const gs = (e, c) => e.g.filter(([k]) => k === c).map(([, v]) => +v);
 
 function polys(e) {
+  if (e.type === 'POLYRAW') return [e.pts];
   if (e.type === 'ELLIPSE') {
     const cx = g(e, 10), cy = g(e, 20), mx = g(e, 11), my = g(e, 21), ra = g(e, 40, 1);
     let t0 = g(e, 41, 0), t1 = g(e, 42, 2 * Math.PI);
@@ -115,12 +127,24 @@ function blockEntities(b) {
     const clear = ({ far }) => Math.min(1e9, ...jambs.map((p) => Math.hypot(p[0] - far[0], p[1] - far[1])));
     const leaf = leaves.sort((m, n) => clear(n) - clear(m))[0];
     ents = ents.filter((c) => (c.type !== 'ARC' && c.type !== 'LWPOLYLINE') || c === arc || (leaf && c === leaf.c));
+    if (leaf && DOOR_OPEN < 1) { // swing the leaf back toward its closed position and shorten the arc to match
+      const dist = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]);
+      const openAtEnd = dist(leaf.far, ends[1]) <= dist(leaf.far, ends[0]); // leaf rests on the arc's end angle (51) or start angle (50)
+      const full = sweep(arc), part = full * DOOR_OPEN, rot = (openAtEnd ? -1 : 1) * (full - part) * Math.PI / 180;
+      const cs = Math.cos(rot), sn = Math.sin(rot);
+      const pts = polys(leaf.c)[0].map(([x, y]) => [cx + (x - cx) * cs - (y - cy) * sn, cy + (x - cx) * sn + (y - cy) * cs]);
+      const own = leaf.c.g.find(([k]) => k === 8);
+      const garc = arc.g.map(([k, v]) => (openAtEnd && k === 51 ? [k, String(g(arc, 50) + part)] : !openAtEnd && k === 50 ? [k, String(g(arc, 51) - part)] : [k, v]));
+      ents = ents.map((c) => (c === arc ? { ...arc, g: garc, sw: true } : leaf && c === leaf.c ? { type: 'POLYRAW', g: own ? [own] : [], pts, sw: true } : c));
+    } else ents = ents.map((c) => (c === arc || (leaf && c === leaf.c) ? { ...c, sw: true } : c));
   }
   return ents;
 }
 function expand(e, xf, layer, depth = 0) {
   const own = (e.g.find(([k]) => k === 8) || [])[1];
-  const L = !own || own === '0' ? layer : own;
+  const L0 = !own || own === '0' ? layer : own;
+  const L = L0;
+  const Ls = e.sw || (e.type === 'ARC' && /^A-DOOR/.test(L0)) ? `${L0}~sw` : L0;
   if (e.type === 'INSERT') {
     const b = d.blocks[(e.g.find(([c]) => c === 2) || [])[1]];
     if (!b || depth > 4) return [];
@@ -130,7 +154,7 @@ function expand(e, xf, layer, depth = 0) {
     const ents = L.startsWith('P-FIXT') ? (b.ents || []).filter((c) => g(c, 60) !== 1) : blockEntities(b);
     return ents.flatMap((c) => expand(c, inner, L, depth + 1));
   }
-  return polys(e).map((p) => ({ layer: L, pts: p.map(xf) }));
+  return polys(e).map((p) => ({ layer: Ls, pts: p.map(xf) }));
 }
 
 
@@ -150,7 +174,10 @@ for (const e of d.entities) {
 }
 // Floor-specific stray filter (first floor: short lines west of the side porch), applied to the lines and the fill.
 const WEST = cfg.west;
-const lay = (names) => [].concat(names).flatMap((n) => byLayer[n] || []).filter((p) => p.every(([x]) => x >= WEST));
+// DASHED: boxes [x0, x1, y0, y1] around wall-layer lines that are really overhang or roof edges: drawn dashed, never filled.
+const inDashed = (p) => (cfg.dashed || []).some(([a, b, c, e]) => p.every(([x, y]) => x >= a && x <= b && y >= c && y <= e));
+const lay = (names) => [].concat(names).flatMap((n) => byLayer[n] || []).filter((p) => p.every(([x]) => x >= WEST) && !inDashed(p));
+const dashedOf = (layer) => (byLayer[layer] || []).filter(inDashed);
 
 // Room names from the room schedule table, tags from A-FLOR-ID.
 const names = {};
@@ -170,8 +197,8 @@ const tags = allTags.filter((t) => !SKIP.has(t.id));
 // Computed for the existing condition (A-WALL + DEMO) and the proposed one (A-WALL + NEWW); remaining wall is the union.
 const S = 40, W = Math.ceil((x1 - x0) / 12 * S), H = Math.ceil((y1 - y0) / 12 * S), N = W * H;
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'rome-plan-'));
-function raster(layers, name) { // 1 where a line of these layers is drawn (the floor's closing segments count as new-wall lines)
-  const lines = lay(layers).concat(name === 'nw' ? cfg.close || [] : []).map((p) => `<polyline points="${p.map(([x, y]) => `${(x * S).toFixed(1)},${(y * S).toFixed(1)}`).join(' ')}"/>`).join('');
+function raster(layers, name) { // 1 where a line of these layers is drawn (the floor's closing segments count as wall lines)
+  const lines = lay(layers).concat(name === 'nw' ? cfg.close || [] : name === 'w' ? cfg.closeBase || [] : []).map((p) => `<polyline points="${p.map(([x, y]) => `${(x * S).toFixed(1)},${(y * S).toFixed(1)}`).join(' ')}"/>`).join('');
   const svgf = path.join(tmp, `${name}.svg`), pgm = path.join(tmp, `${name}.pgm`);
   fs.writeFileSync(svgf, `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><rect width="100%" height="100%" fill="#fff"/><g fill="none" stroke="#000" stroke-width="2">${lines}</g></svg>`);
   run('rsvg-convert', [svgf, '-o', path.join(tmp, `${name}.png`)]);
@@ -211,20 +238,46 @@ function regions(lineSets, seeds) { // lineSets: [{key, px}] -> {key: Uint8Array
   }
   return out;
 }
-function trace(m, name) {
-  const pbm = path.join(tmp, `${name}.pbm`), rowBytes = Math.ceil(W / 8), body = Buffer.alloc(rowBytes * H);
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (m[y * W + x]) body[y * rowBytes + (x >> 3)] |= 0x80 >> (x & 7);
-  fs.writeFileSync(pbm, Buffer.concat([Buffer.from(`P4\n${W} ${H}\n`), body]));
+function trace(m, name, w = W, h = H, sc = S, blackOnly = false) {
+  const pbm = path.join(tmp, `${name}.pbm`), rowBytes = Math.ceil(w / 8), body = Buffer.alloc(rowBytes * h);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (m[y * w + x]) body[y * rowBytes + (x >> 3)] |= 0x80 >> (x & 7);
+  fs.writeFileSync(pbm, Buffer.concat([Buffer.from(`P4\n${w} ${h}\n`), body]));
   const svg = run('autotrace', ['-output-format', 'svg', '-color-count', '2', '-corner-threshold', '70', '-line-threshold', '2', '-error-threshold', '0.9', pbm], { maxBuffer: 1 << 26 }).toString();
   // first shape is the white background; the rest (black regions and the white holes inside them) combine even-odd
-  return [...svg.matchAll(/ d="([^"]+)"/g)].slice(1).map((mm) => mm[1]).join(' ')
-    .replace(/-?\d+(\.\d+)?/g, (n) => String(+(+n / S).toFixed(2)));
+  const shapes = blackOnly ? [...svg.matchAll(/<path[^>]*fill:#0[^>]* d="([^"]+)"/g)] : [...svg.matchAll(/ d="([^"]+)"/g)].slice(1);
+  return shapes.map((mm) => mm[1]).join(' ')
+    .replace(/-?\d+(\.\d+)?/g, (n) => String(+(+n / sc).toFixed(2)));
 }
 const px = { base: raster('A-WALL', 'w'), demo: raster('A-WALL-DEMO', 'dm'), new: raster('A-WALL-NEWW', 'nw') };
 const existing = regions([{ key: 'base', px: px.base }, { key: 'demo', px: px.demo }], ptSeeds.concat(glaz('A-GLAZ')));
 const openSeeds = OPENINGS.map(([a, b, c, e]) => [(a + b) / 2 * S, (c + e) / 2 * S]);
 const proposed = regions([{ key: 'base', px: px.base }, { key: 'new', px: px.new }], ptSeeds.concat(glaz(['A-GLAZ', 'A-GLAZ-NEWW']), openSeeds));
 const baseMask = existing.base.map((v, i) => v | proposed.base[i]);
+// UNFILL: boxes [x0, x1, y0, y1, which] cleared from the fill (base, new or all): open porch edges drawn as lines, not walls.
+for (const [a, b, c, e, which] of cfg.unfill || []) {
+  const targets = which === 'new' ? [proposed.new] : which === 'base' ? [baseMask, existing.demo] : [baseMask, existing.demo, proposed.new];
+  for (let y = Math.max(0, Math.floor(c * S)); y <= Math.min(H - 1, Math.ceil(e * S)); y++) for (let x = Math.max(0, Math.floor(a * S)); x <= Math.min(W - 1, Math.ceil(b * S)); x++) for (const m of targets) m[y * W + x] = 0;
+}
+// House footprint tint: the existing wall lines closed over doorways (square dilation, 2 ft), flooded from outside, eroded back.
+let tint = '';
+if (cfg.tint) {
+  const FS = 10, R = 20, PAD = R + 2, fw = Math.ceil(W / 4) + 2 * PAD, fh = Math.ceil(H / 4) + 2 * PAD, fn = fw * fh, on = new Uint8Array(fn); // PAD: room to flood around walls near the box edge
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (px.base[y * W + x] | px.demo[y * W + x]) on[((y >> 2) + PAD) * fw + (x >> 2) + PAD] = 1;
+  const grow = (m) => { // square dilation by R cells, separable
+    const t = new Uint8Array(fn), o = new Uint8Array(fn);
+    for (let y = 0; y < fh; y++) { let last = -1e9; for (let x = 0; x < fw; x++) { if (m[y * fw + x]) last = x; if (x - last <= R) t[y * fw + x] = 1; } last = 1e9; for (let x = fw - 1; x >= 0; x--) { if (m[y * fw + x]) last = x; if (last - x <= R) t[y * fw + x] = 1; } }
+    for (let x = 0; x < fw; x++) { let last = -1e9; for (let y = 0; y < fh; y++) { if (t[y * fw + x]) last = y; if (y - last <= R) o[y * fw + x] = 1; } last = 1e9; for (let y = fh - 1; y >= 0; y--) { if (t[y * fw + x]) last = y; if (last - y <= R) o[y * fw + x] = 1; } }
+    return o;
+  };
+  const D = grow(on), out = new Uint8Array(fn), q = new Int32Array(fn);
+  let h = 0, tl = 0;
+  for (let i = 0; i < fn; i++) { const x = i % fw, y = (i / fw) | 0; if ((x === 0 || y === 0 || x === fw - 1 || y === fh - 1) && !D[i] && !out[i]) { out[i] = 1; q[tl++] = i; } }
+  while (h < tl) { const i = q[h++], x = i % fw; for (const j of [x > 0 ? i - 1 : -1, x < fw - 1 ? i + 1 : -1, i >= fw ? i - fw : -1, i < fn - fw ? i + fw : -1]) if (j >= 0 && !D[j] && !out[j]) { out[j] = 1; q[tl++] = j; } }
+  const away = grow(out), fp = new Uint8Array(fn);
+  for (let i = 0; i < fn; i++) fp[i] = away[i] ? 0 : 1;
+  for (const [a, b, c, e] of cfg.untint || []) for (let y = Math.max(0, Math.floor(c * FS) + PAD); y <= Math.min(fh - 1, Math.ceil(e * FS) + PAD); y++) for (let x = Math.max(0, Math.floor(a * FS) + PAD); x <= Math.min(fw - 1, Math.ceil(b * FS) + PAD); x++) fp[y * fw + x] = 0;
+  tint = trace(fp, 'tint', fw, fh, FS, true).replace(/-?\d+(\.\d+)?/g, (n) => String(+(+n - PAD / FS).toFixed(2))); // back to plan feet
+}
 const poche = { base: trace(baseMask, 'base'), demo: trace(existing.demo, 'demo'), new: trace(proposed.new, 'new') };
 fs.rmSync(tmp, { recursive: true, force: true });
 // Compact path data: absolute start, relative steps, 2 decimals (0.24 in).
@@ -271,7 +324,7 @@ function group(k) {
   const L = LAYERS[k];
   const [walls, openings] = k === 'new' ? splitOpenings(lay(L.wall)) : [lay(L.wall), []];
   return `<g class="rp-${k}">` +
-    el('rp-fine', lay(L.fine)) + (L.head ? el('rp-head', lay(L.head)) : '') + el('rp-line', lay(L.line)) +
+    el('rp-fine', lay(L.fine)) + el('rp-head', (L.head ? lay(L.head) : []).concat(dashedOf(L.wall))) + el('rp-line', lay(L.line)) + el('rp-swing', lay(L.swing)) +
     ((poche[k] || (k === 'base' && siteWall)) ? `<path class="rp-poche" fill-rule="evenodd" d="${(poche[k] || '') + (k === 'base' ? siteWall : '')}"/>` : '') + el('rp-wall', walls) + el('rp-head', openings) + '</g>';
 }
 const label = (t) => {
@@ -293,9 +346,9 @@ const north = `<g class="rp-north"><g transform="translate(${f2(nx)} ${f2(ny)})$
   '<path class="rp-line" d="M1.2 0a1.2 1.2 0 1 0-2.4 0a1.2 1.2 0 1 0 2.4 0M0-1.9L-.7 1.1 0 .55"/><path class="rp-poche" d="M0-1.9L.7 1.1 0 .55z"/></g>' +
   `<path class="rp-line" d="M${f2(nl[0] - 0.4)} ${f2(nl[1] + 0.6)}v-1.2l.8 1.2v-1.2"/></g>`; // circle, half-filled arrow, N
 
-const css = `.rp-poche{fill:#1a1b12}.rp-wall,.rp-line,.rp-fine,.rp-head{fill:none;stroke:#1a1b12;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}` +
-  `.rp-wall{stroke-width:.8px}.rp-line{stroke-width:.8px}.rp-fine{stroke:#5a5d55;stroke-width:.55px}.rp-head{stroke:#5a5d55;stroke-width:.55px;stroke-dasharray:4 3}` +
-  `.rp-demo,.rp-label.is-old{display:none}.rp-new .rp-poche{fill:#5f8a5c}.rp-new .rp-wall,.rp-new .rp-line,.rp-new .rp-fine,.rp-new .rp-head{stroke:#3f6a45}` +
+const css = `.rp-tint{fill:var(--case-paper,#f8f7f3)}.rp-poche{fill:#1a1b12}.rp-wall,.rp-line,.rp-swing,.rp-fine,.rp-head{fill:none;stroke:#1a1b12;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}` +
+  `.rp-wall{stroke-width:.8px}.rp-line,.rp-swing{stroke-width:.8px}.rp-swing{opacity:.2}.rp-fine{stroke:#5a5d55;stroke-width:.55px}.rp-head{stroke:#5a5d55;stroke-width:.55px;stroke-dasharray:4 3}` +
+  `.rp-demo,.rp-label.is-old{display:none}.rp-new .rp-poche{fill:#5f8a5c}.rp-new .rp-wall,.rp-new .rp-line,.rp-new .rp-swing,.rp-new .rp-fine,.rp-new .rp-head{stroke:#3f6a45}` +
   `.rp-label,.rp-scale-label{font-family:"Noto Sans",Arial,sans-serif;font-size:.95px;letter-spacing:.04px;fill:#5a5d55;text-anchor:middle}`;
 const extra = EXTRA.map((r) => {
   const t = allTags.find((v) => v.id === r.tag);
@@ -304,7 +357,7 @@ const extra = EXTRA.map((r) => {
   return `<text class="${cls}" data-room="${r.id}" data-cy="${f2(y - 0.33)}" x="${x}" y="${y}">${r.name}</text>`;
 }).join('');
 const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${VIEW.x} ${VIEW.y} ${VIEW.w} ${VIEW.h}" width="${VIEW.w * 16}" height="${VIEW.h * 16}" class="rome-plan">` +
-  `<title>${cfg.title}</title><style>${css}</style>` +
+  `<title>${cfg.title}</title><style>${css}</style>` + (tint ? `<path class="rp-tint" fill-rule="evenodd" d="${tint}"/>` : '') +
   group('base') + group('demo') + group('new') + `<g class="rp-labels">${tags.map(label).join('')}${extra}</g>` + scale + north + '</svg>\n';
 fs.mkdirSync(path.dirname(OUT), { recursive: true });
 fs.writeFileSync(OUT, svg);

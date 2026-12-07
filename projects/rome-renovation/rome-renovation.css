@@ -177,9 +177,11 @@ body[data-project="rome-renovation"] { overflow-x: clip; }
 [data-project="rome-renovation"] .rp-stage { position: relative; max-width: 760px; margin: 0 auto; }
 [data-project="rome-renovation"] .rp-stage svg { display: block; width: 100%; height: 100%; overflow: hidden; }
 
+[data-project="rome-renovation"] .rp-tint { fill: var(--case-paper); }
 [data-project="rome-renovation"] .rp-poche { fill: var(--case-ink); }
 [data-project="rome-renovation"] .rp-wall,
 [data-project="rome-renovation"] .rp-line,
+[data-project="rome-renovation"] .rp-swing,
 [data-project="rome-renovation"] .rp-fine,
 [data-project="rome-renovation"] .rp-head {
   fill: none;
@@ -191,6 +193,7 @@ body[data-project="rome-renovation"] { overflow-x: clip; }
 }
 [data-project="rome-renovation"] .rp-fine { stroke: var(--case-soft); stroke-width: 0.55px; }
 [data-project="rome-renovation"] .rp-head { stroke: var(--case-soft); stroke-width: 0.55px; stroke-dasharray: 4 3; }
+[data-project="rome-renovation"] .rp-swing { opacity: 0.2; }
 
 [data-project="rome-renovation"] .rp-demo,
 [data-project="rome-renovation"] .rp-new { opacity: 0; }
@@ -201,10 +204,12 @@ body[data-project="rome-renovation"] { overflow-x: clip; }
 [data-project="rome-renovation"] [data-state="changes"] .rp-demo .rp-poche { fill: var(--rp-removed); fill-opacity: 0.22; }
 [data-project="rome-renovation"] [data-state="changes"] .rp-demo .rp-wall,
 [data-project="rome-renovation"] [data-state="changes"] .rp-demo .rp-line,
+[data-project="rome-renovation"] [data-state="changes"] .rp-demo .rp-swing,
 [data-project="rome-renovation"] [data-state="changes"] .rp-demo .rp-fine { stroke: var(--rp-removed); stroke-width: 0.9px; stroke-dasharray: 3 2; }
 [data-project="rome-renovation"] .rp-new .rp-poche { fill: var(--rp-new); }
 [data-project="rome-renovation"] .rp-new .rp-wall,
 [data-project="rome-renovation"] .rp-new .rp-line,
+[data-project="rome-renovation"] .rp-new .rp-swing,
 [data-project="rome-renovation"] .rp-new .rp-fine { stroke: var(--rp-new-line); }
 
 [data-project="rome-renovation"] .rp-tags { position: absolute; inset: 0; pointer-events: none; }
