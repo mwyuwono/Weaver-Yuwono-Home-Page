@@ -81,12 +81,19 @@ window.WY_PROJECTS = [
     category: 'architecture',
     title: 'Historic Renovation',
     location: 'Rome, Georgia',
-    year: '2021–22',
-    type: 'Renovation design',
-    headline: 'A kitchen to live in, and a piazza on the courtyard.',
+    year: '',
+    type: 'Renovation & expansion',
+    headline: 'A historic house adapted to our way of living.',
     summary: [
-      'In 2021, Stanton and I bought an 1890s house in the historic district of Rome, Georgia. We had been living in the Northeast and wanted a home closer to my family, and we chose this one for its architecture and its neighborhood: downtown, walkable to everything and set among steep hills with long views.',
-      'Over 2021 and early 2022, I designed its renovation in AutoCAD. The design moves the kitchen to the front of the house, adds a laundry room behind it and full-size bathrooms upstairs, and turns a paved courtyard into an outdoor room with a piazza.'
+      'In 2021, Stanton and I were living in New York City, but spending most of our time upstate, waiting for the endless waves of COVID-19 to pass. Feeling restless and cut off, we decided to look for an outpost near my family in Rome, Georgia, a mid-sized town in the foothills of the Appalachian Mountains.',
+      'Even without family ties, I could make a strong case for Rome and its uniquely beautiful downtown. Sitting at the confluence of two rivers and surrounded by tall hills, the town pairs late 19th-century architecture with mountain views. Broad Street—Rome’s Main Street—is squeezed between the Oostanaula River and steep hills crowned by a historic neighborhood. The steepest, Neely Hill, serves as the pedestal for a post-Civil War water tower later fitted with massive clocks; over the other side lies the Etowah River. Perched between the two is the appropriately named “Between the Rivers” historic district—the real basis for my argument.',
+      'Choosing a neighborhood was easy; snagging a house in the late-pandemic market was another story. We began by writing to the owners of off-market houses—for one, we even sent flowers. No luck. Finally, Zillow alerted us to a newly listed 1890s house on the slope of Neely Hill, just below the clocktower. We arranged a FaceTime tour with our realtor and submitted an offer from New York. By the time we saw it in person and grasped the scale of the work required, it was already ours.',
+      'As I had done in Connecticut, I planned a full overhaul—from core systems to layout and architectural design. Working in AutoCAD, I measured and documented as-built conditions to understand the existing structure, then reconfigured the floor plans for our modern lifestyle—which unfortunately does not feature a live-in maid, but does demand proper closets, generous bathrooms, and an EV charger. Once the floor plans were (mostly) locked, I drew the elevations. Almost everything needed attention, from core systems—the wood roof, knob-and-tube electrical, nonexistent HVAC—to the outdated layout and an incredible courtyard encased in cement.',
+      'Because the house sits on a ledge cut into Neely Hill, that level courtyard was achieved with a soaring retaining wall, making it feel like a private outdoor room. Looking past the sad wall-to-wall pavement, it was an appealing space for entertaining, but it lacked a logical connection to the house. Originally, a long central hallway ran from the front entrance straight to the courtyard. Somewhere along the way, the back end was walled off for a makeshift laundry room opening onto a small kitchen—clearly designed for a maid, with its own exterior-access lavatory tucked behind a butler’s pantry and powder room.',
+      'Because the house sits in a protected historic district, altering any exterior within sight of a public road is difficult—which meant almost the entire house. The enclosed courtyard, however, gave us room to expand.',
+      'Downstairs, we relocated the kitchen to a generous room that was likely an original parlor, adding a new mudroom, pantry, and laundry. That let us unblock the central hall, restore courtyard access, and extend the hallway outside into a covered porch opening onto an entertaining space with a new wood-burning fireplace. To replace the concrete, we hired a landscaper to create something organic and a bit wild—what you’d imagine in a shady Deep South courtyard.',
+      'Upstairs, we reallocated the footprint for our two-person household, keeping three bedrooms in an entirely new arrangement: two former bedrooms became a single primary suite, with two smaller bedrooms and an expanded guest bath across the stair hall.',
+      'The floor plans, elevations, and renderings below trace how those changes came together.'
     ],
     facts: [
       { label: 'Role', value: 'Designer' },
@@ -104,15 +111,13 @@ window.WY_PROJECTS = [
     hero: {
       src: '../assets/images/rome-thumb-1536.jpg',
       srcset: '../assets/images/rome-thumb-900.jpg 900w, ../assets/images/rome-thumb-1536.jpg 1536w',
-      alt: 'Rendering of the house from the street: gray shingle walls, steep gables and an arched front door, with the city clock tower behind',
-      caption: 'Rendering, the house from the street'
+      alt: 'Rendering of the house from the street: gray shingle walls, steep gables and an arched front door, with the city clock tower behind'
     },
     features: [
       {
         heading: 'The kitchen and laundry',
         body: [
-          'The original kitchen was at the back of the house, in a room intended for staff and likely used by a cook rather than the family. We like to cook and wanted to spend our time in a welcoming kitchen, so the design moves it to a larger room at the front, off the entry hall, with a sink peninsula and the range along the hall wall.',
-          'Behind the kitchen, the plan adds a large laundry room that closes off from both the kitchen and the hall with pocket doors. It doubles as a place to clear dishes while entertaining, so the kitchen itself stays tidy. Guests arriving from the side porch come into a small entry that opens directly to the kitchen.',
+          'We like to cook and wanted to spend our time in a welcoming kitchen, so the design gives it a sink peninsula, with the range along the hall wall. Behind it, the new laundry room closes off from both the kitchen and the hall with pocket doors. It doubles as a place to clear dishes while entertaining, so the kitchen itself stays tidy. Guests arriving from the side porch come into a small entry that opens directly to the kitchen.',
           'The plan shows the house as we found it, the removals and the proposed layout, with new construction in green.'
         ],
         images: [
@@ -158,7 +163,7 @@ window.WY_PROJECTS = [
       {
         heading: 'Upstairs',
         body: [
-          'An 1890s house was never planned for the bathrooms and amenities we use today. As far as we can tell, this one was built without electricity, and any early plumbing would have been very primitive. Upstairs, the design reconfigures the rooms for full-size bathrooms and ample closets. The plan shows the second floor as we found it, the changes and the proposed layout.'
+          'An 1890s house was never planned for the bathrooms we use today. As far as we can tell, this one was built without electricity, and any early plumbing would have been very primitive. The plan shows the second floor as we found it, the changes and the proposed layout.'
         ],
         images: [
           {
@@ -193,8 +198,7 @@ window.WY_PROJECTS = [
       {
         heading: 'The courtyard piazza',
         body: [
-          'When we bought the house, the courtyard was completely paved, without any plants, and felt uninviting. The house sits on a very steep hill, however, and a high retaining wall behind it encloses the courtyard like a private room.',
-          'To make use of that setting, we planned to remove the paving and extend the house with a large piazza, a place between indoors and the courtyard for summer dinners or a wood fire in the colder months. I drew it with a brick floor level with the rear entry, four Doric wood columns, a standing-seam metal roof, fixed shutters for privacy and an outdoor fireplace.'
+          'I drew the piazza with a brick floor level with the rear entry, four Doric wood columns, a standing-seam metal roof, fixed shutters for privacy and an outdoor fireplace, a place between indoors and the courtyard for summer dinners or a wood fire in the colder months.'
         ],
         images: [
           {
@@ -214,7 +218,7 @@ window.WY_PROJECTS = [
               width: 2048,
               height: 1536
             },
-            caption: 'The courtyard in 2021, and as designed.'
+            caption: 'The courtyard before, and as designed.'
           },
           {
             compare: {
@@ -233,7 +237,7 @@ window.WY_PROJECTS = [
               width: 2048,
               height: 1536
             },
-            caption: 'Looking toward the driveway gate from the piazza corner, in 2021 and as designed.'
+            caption: 'Looking toward the driveway gate from the piazza corner, before and as designed.'
           },
           {
             src: '../assets/images/rome-rear-wash-v2.webp',
@@ -265,25 +269,23 @@ window.WY_PROJECTS = [
           {
             src: '../assets/images/rome-kitchen-plan-2021.webp',
             alt: 'Kitchen plan from the 2021 drawing set: a freestanding island with a sink and dishwasher in the middle of the room, the range between two refrigeration columns on the side-porch wall, and elevation callouts',
-            label: '2021',
-            caption: 'Kitchen plan, October 2021'
+            caption: 'Kitchen plan, v1'
           },
           {
             src: '../assets/images/rome-kitchen-plan-2022.webp',
             alt: 'Kitchen plan from the 2022 design: a sink peninsula fixed to the rear wall, the range on the hall wall, refrigeration on the side-porch wall, and the new laundry room behind with pocket doors, new walls in green',
-            label: '2022',
-            caption: 'Kitchen plan, 2022'
+            caption: 'Kitchen plan, v2'
           },
           {
             src: '../assets/images/rome-kitchen-view.jpg',
             alt: 'Perspective rendering of the kitchen: four stools at a marble-topped island, the range between two tall refrigeration columns, a tall window at left and a black glazed door with a transom at right',
-            caption: 'Perspective rendering, 2021 study'
+            caption: 'Perspective rendering, early study'
           },
           {
             src: '../assets/images/rome-kitchen-2000.jpg',
             full: '../assets/images/rome-kitchen-full.jpg',
             alt: 'Rendered elevations of the glass-front cabinetry and arched opening, and of the range wall with its tall window and Dutch door',
-            caption: 'Rendered elevations, 2021 study'
+            caption: 'Rendered elevations, early study'
           },
           {
             src: '../assets/images/rome-rear-porch-elevation.webp',
@@ -295,13 +297,13 @@ window.WY_PROJECTS = [
             src: '../assets/images/rome-primary-bath-elevation.webp',
             alt: 'Primary bath elevation: a fireplace surround between two tall windows, with a pedestal sink at left and a toilet at right',
             label: 'A203',
-            caption: 'Primary bath, 2021: fireplace wall'
+            caption: 'Primary bath: fireplace wall'
           },
           {
             src: '../assets/images/rome-guest-bath-elevation.webp',
             alt: 'Guest bath elevation with a pedestal sink and mirrored cabinet, and a section through the storage concealed in the adjacent wall',
             label: 'A204',
-            caption: 'Guest bath, 2021: a flush jib door conceals storage beside the sink'
+            caption: 'Guest bath: a flush jib door conceals storage beside the sink'
           }
         ]
       }
