@@ -314,6 +314,7 @@ window.WY_PROJECTS = [
       { src: '../assets/sheets/rome-renovation-03.jpg', full: '../assets/sheets/rome-renovation-03.svg', label: 'A102', title: 'Second floor demolition and new work' },
       { src: '../assets/sheets/rome-renovation-04.jpg', full: '../assets/sheets/rome-renovation-04.svg', label: 'A104', title: 'First floor plan' },
       { src: '../assets/sheets/rome-renovation-05.jpg', full: '../assets/sheets/rome-renovation-05.svg', label: 'A105', title: 'Second floor plan' },
+      { src: '../assets/sheets/rome-renovation-11.jpg', full: '../assets/sheets/rome-renovation-11.svg', label: '2022', title: 'Second floor plan, 2022 revision' },
       { src: '../assets/sheets/rome-renovation-06.jpg', full: '../assets/sheets/rome-renovation-06.svg', label: 'A201', title: 'Rear porch addition, elevations' },
       { src: '../assets/sheets/rome-renovation-07.jpg', full: '../assets/sheets/rome-renovation-07.svg', label: 'A202', title: 'Kitchen elevations and details' },
       { src: '../assets/sheets/rome-renovation-08.jpg', full: '../assets/sheets/rome-renovation-08.svg', label: 'A203', title: 'Primary bath' },
