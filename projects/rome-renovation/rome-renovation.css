@@ -336,3 +336,9 @@ body[data-project="rome-renovation"] { overflow-x: clip; }
 [data-project="rome-renovation"] .case-feature img[src*="site-section"] {
   background: transparent;
 }
+
+/* Zoom viewer: keep a natural margin around the site-section drawing inside the white frame */
+img.viewer__img[src*="site-section"] {
+  box-sizing: border-box;
+  padding: clamp(16px, 4vmin, 40px);
+}
