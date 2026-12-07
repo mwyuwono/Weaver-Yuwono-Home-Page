@@ -95,6 +95,13 @@ window.WY_PROJECTS = [
       'Upstairs, we reallocated the footprint for our two-person household, keeping three bedrooms in an entirely new arrangement: two former bedrooms became a single primary suite, with two smaller bedrooms and an expanded guest bath across the stair hall.',
       'The floor plans, elevations, and renderings below trace how those changes came together.'
     ],
+    // Drawing shown in the intro directly after summary[after] (0-based), with the same zoom viewer as gallery figures.
+    summaryFigure: {
+      after: 1,
+      src: '../assets/images/rome-courtyard-site-section-v8.webp',
+      alt: 'Site section from the side street to the city clock tower. The ground rises about 60 feet from the street, past the house and its retaining walls, to the clock tower, which stands at 694 feet and rises to 798 feet.',
+      caption: 'Site section to the clock tower. True scale; ground approximate, from contours. Seen from the side street.'
+    },
     facts: [
       { label: 'Role', value: 'Designer' },
       { label: 'Project', value: 'Design, 2021–22' },
@@ -243,11 +250,6 @@ window.WY_PROJECTS = [
             src: '../assets/images/rome-rear-wash-v2.webp',
             alt: 'Ink-and-wash elevation of the rear: the pedimented piazza with two Doric columns and a standing-seam roof, the exposed brick chimney with an outdoor fireplace, a Greek-key parapet over the rear entry, and the hipped garage wing at right',
             caption: 'Rear elevation with the piazza, ink-and-wash rendering'
-          },
-          {
-            src: '../assets/images/rome-courtyard-site-section-v8.webp',
-            alt: 'Site section from the side street to the city clock tower. The ground rises about 60 feet from the street, past the house and its retaining walls, to the clock tower, which stands at 694 feet and rises to 798 feet.',
-            caption: 'Site section to the clock tower. True scale; ground approximate, from contours. Seen from the side street.'
           }
         ]
       },

@@ -127,7 +127,26 @@
   const intro = el('header', 'case-intro');
   intro.append(el('p', 'case-eyebrow', [p.location, p.year, p.type].filter(Boolean).join(' · ')));
   intro.append(el('h1', 'case-title', p.headline));
-  [].concat(p.summary || []).forEach((para) => intro.append(el('p', 'case-summary', para)));
+  // Optional `summaryFigure: { after, src, alt, caption }` places one drawing after summary[after].
+  const sf = p.summaryFigure;
+  [].concat(p.summary || []).forEach((para, n) => {
+    intro.append(el('p', 'case-summary', para));
+    if (!sf || sf.after !== n) return;
+    // Same markup and zoom behaviour as the gallery figures.
+    const fig = el('figure', 'case-feature');
+    const a = el('a');
+    a.href = sf.src;
+    a.setAttribute('aria-label', `Open ${sf.caption || sf.alt} full size`);
+    a.addEventListener('click', (e) => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+      e.preventDefault();
+      openViewer([{ src: sf.src, alt: sf.alt, label: '', title: sf.caption || '' }], 0, a, 'image');
+    });
+    a.append(img(sf.src, sf.alt));
+    fig.append(a);
+    if (sf.caption) fig.append(el('figcaption', null, sf.caption));
+    intro.append(fig);
+  });
   const facts = el('dl', 'case-facts');
   (p.facts || []).forEach((f) => {
     const d = el('div', 'case-fact');
