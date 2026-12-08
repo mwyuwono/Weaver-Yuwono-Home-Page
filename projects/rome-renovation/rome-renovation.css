@@ -406,3 +406,6 @@ img.viewer__img[src*="site-section"] {
   box-sizing: border-box;
   padding: clamp(16px, 4vmin, 40px);
 }
+
+/* Space between the intro paragraph and the clock-tower site section drawing */
+[data-project="rome-renovation"] .case-intro .case-summary + .case-feature { margin-top: 48px; }

@@ -227,8 +227,8 @@ window.WY_PROJECTS = [
           {
             compare: {
               before: {
-                src: '../assets/images/rome-gate-2021-1600.webp',
-                srcset: '../assets/images/rome-gate-2021-900.webp 900w, ../assets/images/rome-gate-2021-1600.webp 1600w',
+                src: '../assets/images/rome-gate-2021-v2-1600.webp',
+                srcset: '../assets/images/rome-gate-2021-v2-900.webp 900w, ../assets/images/rome-gate-2021-v2-1600.webp 1600w',
                 alt: 'The courtyard in 2021 looking west: garage wing with two doors, a painted mural wall and the driveway gate',
                 label: '2021'
               },
