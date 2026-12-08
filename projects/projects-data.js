@@ -94,7 +94,7 @@ window.WY_PROJECTS = [
     // Drawing shown in the intro directly after summary[after] (0-based), with the same zoom viewer as gallery figures.
     summaryFigure: {
       after: 1,
-      src: '../assets/images/rome-courtyard-site-section-v9.webp',
+      src: '../assets/images/rome-courtyard-site-section-v10.webp',
       alt: 'Site section from the side street to the city clock tower. The ground rises about 60 feet from the street, past the house and its retaining walls, to the clock tower, which stands at 694 feet and rises to 798 feet.',
       caption: 'Site section to the clock tower, seen from the side street. True scale.'
     },
