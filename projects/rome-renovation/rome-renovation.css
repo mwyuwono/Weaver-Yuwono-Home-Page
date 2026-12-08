@@ -350,11 +350,14 @@ img.viewer__img[src*="site-section"] {
   padding: clamp(16px, 4vmin, 40px);
 }
 
+/* One panel colour for the kitchen panels and the landscape pair; a lighter tint of --case-bg. */
+[data-project="rome-renovation"] { --rr-panel-bg: #f3f1ea; }
+
 /* Kitchen panels: a heading, the elevations, then the rendering beside the plan (rome-renovation.js). */
 [data-project="rome-renovation"] .rr-panel {
   margin-top: 40px;
   padding: 32px;
-  background: #e9e5e2;
+  background: var(--rr-panel-bg);
   border-radius: 8px;
 }
 [data-project="rome-renovation"] .rr-panel__heading {
@@ -384,7 +387,7 @@ img.viewer__img[src*="site-section"] {
   align-items: center;
   margin-top: 32px;
   padding: 24px;
-  background: #eceae4;
+  background: var(--rr-panel-bg);
   border-radius: 8px;
 }
 [data-project="rome-renovation"] .rr-pair > .case-feature { flex: 1 1 0; min-width: 0; margin: 0; }
