@@ -233,9 +233,9 @@ window.WY_PROJECTS = [
                 label: '2021'
               },
               after: {
-                src: '../assets/images/rome-gate-proposed-1600.webp',
-                srcset: '../assets/images/rome-gate-proposed-900.webp 900w, ../assets/images/rome-gate-proposed-1600.webp 1600w',
-                alt: 'Concept rendering from beside the new piazza: Doric columns and exposed rafters, a single garage door, parged walls with climbing roses, and a gravel path to the gate',
+                src: '../assets/images/rome-gate-proposed-v2-1600.webp',
+                srcset: '../assets/images/rome-gate-proposed-v2-900.webp 900w, ../assets/images/rome-gate-proposed-v2-1600.webp 1600w',
+                alt: 'Concept rendering from the new piazza: columns and exposed rafters over a set dining table, the west wing beyond, and a stone path past planters to the driveway gate, with vines on the courtyard wall',
                 label: 'Designed'
               },
               width: 2048,
