@@ -138,7 +138,7 @@ Editable model of the Rome house rear (existing) with the proposed porch, rear e
   checked against Matt's photo album.
 - **Courtyard section (Rome page, "The courtyard piazza").** `node section-831.mjs` draws the section through the west wing
   (looking east, wall left) with a true-scale site section to the clock tower below; the served file is
-  `projects/assets/images/rome-courtyard-site-section-v8.webp`. No street names or house numbers in the drawing.
+  `projects/assets/images/rome-courtyard-site-section-v9.webp`. No street names or house numbers in the drawing.
 
 ## Rome floor plans (`tools/rome-plans/`)
 

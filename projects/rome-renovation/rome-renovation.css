@@ -133,6 +133,13 @@ body[data-project="rome-renovation"] { overflow-x: clip; }
   background: var(--case-paper);
   border-radius: 8px;
 }
+/* Drawings with transparency show the page background, as in the design canvas. */
+[data-project="rome-renovation"] .case-feature a:has(> img[src*="elevations-20"]),
+[data-project="rome-renovation"] .rr-panel img,
+[data-project="rome-renovation"] .rr-pair img {
+  background: transparent;
+  mix-blend-mode: normal;
+}
 [data-project="rome-renovation"] .case-sheet img,
 [data-project="rome-renovation"] .case-feature img[src*="elevation"],
 [data-project="rome-renovation"] .case-feature img[src*="/sheets/"] {
@@ -339,6 +346,60 @@ body[data-project="rome-renovation"] { overflow-x: clip; }
 
 /* Zoom viewer: keep a natural margin around the site-section drawing inside the white frame */
 img.viewer__img[src*="site-section"] {
+  box-sizing: border-box;
+  padding: clamp(16px, 4vmin, 40px);
+}
+
+/* Kitchen panels: a heading, the elevations, then the rendering beside the plan (rome-renovation.js). */
+[data-project="rome-renovation"] .rr-panel {
+  margin-top: 40px;
+  padding: 32px;
+  background: #e9e5e2;
+  border-radius: 8px;
+}
+[data-project="rome-renovation"] .rr-panel__heading {
+  margin: 0 0 16px;
+  font: 400 1.45rem/1.2 var(--case-display);
+}
+[data-project="rome-renovation"] .rr-panel .case-feature + .case-feature { margin-top: 0; }
+[data-project="rome-renovation"] .rr-panel__row {
+  display: flex;
+  gap: 32px;
+  align-items: flex-start;
+  margin-top: 40px;
+}
+[data-project="rome-renovation"] .rr-panel__row > .rr-rendering { flex: 2 1 0; min-width: 0; }
+[data-project="rome-renovation"] .rr-panel__plan { flex: 1 1 0; min-width: 0; }
+[data-project="rome-renovation"] .rr-panel__plan img { max-height: 300px; width: auto; max-width: 100%; }
+@media (max-width: 600px) {
+  [data-project="rome-renovation"] .rr-panel { padding: 20px 16px; }
+  [data-project="rome-renovation"] .rr-panel__row { flex-direction: column; gap: 24px; margin-top: 24px; }
+  [data-project="rome-renovation"] .rr-panel__plan img { max-height: 360px; }
+}
+
+/* Two drawings side by side with one caption (the street front's landscape concept). */
+[data-project="rome-renovation"] .rr-pair {
+  display: flex;
+  gap: 24px;
+  align-items: center;
+  margin-top: 32px;
+  padding: 24px;
+  background: #eceae4;
+  border-radius: 8px;
+}
+[data-project="rome-renovation"] .rr-pair > .case-feature { flex: 1 1 0; min-width: 0; margin: 0; }
+[data-project="rome-renovation"] .rr-pair > .case-feature + .case-feature { flex-grow: 1.5; }
+[data-project="rome-renovation"] .rr-pair__caption {
+  margin: 12px 0 0;
+  font: 400 0.82rem/1.45 var(--case-label);
+  color: var(--case-soft);
+}
+@media (max-width: 600px) {
+  [data-project="rome-renovation"] .rr-pair { flex-direction: column; padding: 16px; }
+}
+
+/* Zoom viewer: transparent drawings get the white frame with a margin */
+[data-project="rome-renovation"] img.viewer__img:is([src*="elevations-20"], [src*="kitchen-plan"], [src*="landscape"]) {
   box-sizing: border-box;
   padding: clamp(16px, 4vmin, 40px);
 }

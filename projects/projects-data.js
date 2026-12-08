@@ -83,32 +83,28 @@ window.WY_PROJECTS = [
     location: 'Rome, Georgia',
     year: '',
     type: 'Renovation & expansion',
-    headline: 'A historic house adapted to our way of living.',
+    headline: 'Reviving Our 1890 Georgia Cottage',
     summary: [
       'In 2021, Stanton and I were living in New York City, but spending most of our time upstate, waiting for the endless waves of COVID-19 to pass. Feeling restless and cut off, we decided to look for an outpost near my family in Rome, Georgia, a mid-sized town in the foothills of the Appalachian Mountains.',
       'Even without family ties, I could make a strong case for Rome and its uniquely beautiful downtown. Sitting at the confluence of two rivers and surrounded by tall hills, the town pairs late 19th-century architecture with mountain views. Broad Street—Rome’s Main Street—is squeezed between the Oostanaula River and steep hills crowned by a historic neighborhood. The steepest, Neely Hill, serves as the pedestal for a post-Civil War water tower later fitted with massive clocks; over the other side lies the Etowah River. Perched between the two is the appropriately named “Between the Rivers” historic district—the real basis for my argument.',
       'Choosing a neighborhood was easy; snagging a house in the late-pandemic market was another story. We began by writing to the owners of off-market houses—for one, we even sent flowers. No luck. Finally, Zillow alerted us to a newly listed 1890s house on the slope of Neely Hill, just below the clocktower. We arranged a FaceTime tour with our realtor and submitted an offer from New York. By the time we saw it in person and grasped the scale of the work required, it was already ours.',
       'As I had done in Connecticut, I planned a full overhaul—from core systems to layout and architectural design. Working in AutoCAD, I measured and documented as-built conditions to understand the existing structure, then reconfigured the floor plans for our modern lifestyle—which unfortunately does not feature a live-in maid, but does demand proper closets, generous bathrooms, and an EV charger. Once the floor plans were (mostly) locked, I drew the elevations. Almost everything needed attention, from core systems—the wood roof, knob-and-tube electrical, nonexistent HVAC—to the outdated layout and an incredible courtyard encased in cement.',
-      'Because the house sits on a ledge cut into Neely Hill, that level courtyard was achieved with a soaring retaining wall, making it feel like a private outdoor room. Looking past the sad wall-to-wall pavement, it was an appealing space for entertaining, but it lacked a logical connection to the house. Originally, a long central hallway ran from the front entrance straight to the courtyard. Somewhere along the way, the back end was walled off for a makeshift laundry room opening onto a small kitchen—clearly designed for a maid, with its own exterior-access lavatory tucked behind a butler’s pantry and powder room.',
-      'Because the house sits in a protected historic district, altering any exterior within sight of a public road is difficult—which meant almost the entire house. The enclosed courtyard, however, gave us room to expand.',
-      'Downstairs, we relocated the kitchen to a generous room that was likely an original parlor, adding a new mudroom, pantry, and laundry. That let us unblock the central hall, restore courtyard access, and extend the hallway outside into a covered porch opening onto an entertaining space with a new wood-burning fireplace. To replace the concrete, we hired a landscaper to create something organic and a bit wild—what you’d imagine in a shady Deep South courtyard.',
-      'Upstairs, we reallocated the footprint for our two-person household, keeping three bedrooms in an entirely new arrangement: two former bedrooms became a single primary suite, with two smaller bedrooms and an expanded guest bath across the stair hall.',
-      'The floor plans, elevations, and renderings below trace how those changes came together.'
+      'Because the house sits on a ledge cut into Neely Hill, that level courtyard was achieved with a soaring retaining wall, making it feel like a private outdoor room. Looking past the sad wall-to-wall pavement, it was an appealing space for entertaining, but it lacked a logical connection to the house. Originally, a long central hallway ran from the front entrance straight to the courtyard. Somewhere along the way, the back end was walled off for a makeshift laundry room opening onto a small kitchen—clearly designed for a maid, with its own exterior-access lavatory tucked behind a butler’s pantry and powder room.'
     ],
     // Drawing shown in the intro directly after summary[after] (0-based), with the same zoom viewer as gallery figures.
     summaryFigure: {
       after: 1,
-      src: '../assets/images/rome-courtyard-site-section-v8.webp',
+      src: '../assets/images/rome-courtyard-site-section-v9.webp',
       alt: 'Site section from the side street to the city clock tower. The ground rises about 60 feet from the street, past the house and its retaining walls, to the clock tower, which stands at 694 feet and rises to 798 feet.',
-      caption: 'Site section to the clock tower. True scale; ground approximate, from contours. Seen from the side street.'
+      caption: 'Site section to the clock tower, seen from the side street. True scale.'
     },
+    // rome-renovation.js moves the facts up to follow summary[0].
     facts: [
-      { label: 'Role', value: 'Designer' },
-      { label: 'Project', value: 'Design, 2021–22' },
+      { label: 'Matt’s role', value: 'Architecture & Design' },
       { label: 'Existing house', value: '1890s, about 2,500 sq ft' },
       { label: 'Scope', value: 'Kitchen, laundry, bathrooms, closets and piazza' },
       { label: 'Software', value: 'AutoCAD' },
-      { label: 'Drawings', value: 'Plans, elevations, details and renderings' }
+      { label: 'Documentation', value: 'Floor plans and elevations, detail drawings, renderings' }
     ],
     card: {
       src: '../projects/assets/images/rome-thumb-900.jpg',
@@ -118,15 +114,15 @@ window.WY_PROJECTS = [
     hero: {
       src: '../assets/images/rome-thumb-1536.jpg',
       srcset: '../assets/images/rome-thumb-900.jpg 900w, ../assets/images/rome-thumb-1536.jpg 1536w',
-      alt: 'Rendering of the house from the street: gray shingle walls, steep gables and an arched front door, with the city clock tower behind'
+      alt: 'Rendering of the house from the street: gray shingle walls, steep gables and an arched front door, with the city clock tower behind',
+      caption: 'The town’s historic clock tower rises behind our house.'
     },
     features: [
       {
-        heading: 'The kitchen and laundry',
-        body: [
-          'We like to cook and wanted to spend our time in a welcoming kitchen, so the design gives it a sink peninsula, with the range along the hall wall. Behind it, the new laundry room closes off from both the kitchen and the hall with pocket doors. It doubles as a place to clear dishes while entertaining, so the kitchen itself stays tidy. Guests arriving from the side porch come into a small entry that opens directly to the kitchen.',
-          'The plan shows the house as we found it, the removals and the proposed layout, with new construction in green.'
-        ],
+        heading: 'First floor plans, before and after',
+        // rome-renovation.js moves the text below the plan.
+        textAfter: true,
+        body: 'Downstairs, we relocated the kitchen to a generous room that was likely an original parlor, adding a new mudroom, pantry, and laundry. That let us unblock the central hall, restore courtyard access, and extend the hallway outside into a covered porch opening onto an entertaining space with a new wood-burning fireplace. To replace the concrete, we hired a landscaper to create something organic and a bit wild—what you’d imagine in a shady Deep South courtyard.',
         images: [
           {
             // Drawn from the AutoCAD file by tools/rome-plans/export.mjs; rome-renovation.js adds the state tabs.
@@ -154,59 +150,60 @@ window.WY_PROJECTS = [
               ],
               legend: { existing: 'Existing walls', removed: 'Removed', new: 'New construction' }
             }
+          }
+        ]
+      },
+      {
+        heading: 'Kitchen',
+        body: 'These interior elevations show an early kitchen design, prior to relocating the laundry downstairs and adding a mudroom entry.',
+        // rome-renovation.js groups the images into one panel per entry in panels (by each image's panel index):
+        // a heading, the elevations, then the rendering beside the plan.
+        panels: ['Initial Kitchen Design', 'Updated Kitchen Design'],
+        images: [
+          {
+            src: '../assets/images/rome-kitchen-elevations-2021.webp',
+            alt: 'Rendered elevations of the initial kitchen: glass-front cabinetry beside an arched opening, a double window, the range wall with its two refrigeration columns and black Dutch door, and the fireplace wall with open shelving',
+            caption: 'Rendered elevations of the initial kitchen design.',
+            panel: 0,
+            role: 'elevations'
           },
           {
-            src: '../assets/images/rome-kitchen-2022-a.webp',
-            alt: 'Concept rendering of the kitchen from the front windows: a marble-topped peninsula with a sink, fixed to the rear wall, with stools on its left; the range and hood at right; a side-by-side refrigerator at left; a doorless opening to the side entry and a pocket door to the laundry',
-            caption: 'Concept rendering, from the front windows toward the laundry'
+            src: '../assets/images/rome-kitchen-view.jpg',
+            alt: 'Perspective rendering of the kitchen: four stools at a marble-topped island, the range between two tall refrigeration columns, a tall window at left and a black glazed door with a transom at right',
+            panel: 0,
+            role: 'rendering'
+          },
+          {
+            src: '../assets/images/rome-kitchen-plan-2021-v2.webp',
+            alt: 'Kitchen plan from the 2021 drawing set: a freestanding island with a sink and dishwasher in the middle of the room, the range between two refrigeration columns on the side-porch wall, and elevation callouts',
+            caption: 'Plan view. View A4 left; A2 right.',
+            panel: 0,
+            role: 'plan'
+          },
+          {
+            src: '../assets/images/rome-kitchen-elevations-2022.webp',
+            alt: 'Kitchen elevations and details from the 2022 design: the fireplace wall, the range wall with its arched opening, the laundry wall, the refrigeration wall with the Dutch door, four island elevations and a cabinet profile',
+            caption: 'The final kitchen design gives space over to a new mudroom and laundry.',
+            panel: 1,
+            role: 'elevations'
           },
           {
             src: '../assets/images/rome-kitchen-2022-b.webp',
             alt: 'Concept rendering of the kitchen from the entry hall: a side window, the refrigerator and glass-front cabinets on the far wall, the peninsula with its sink, the opening to the side entry and the laundry pocket door',
-            caption: 'Concept rendering, from the entry hall toward the side porch'
-          }
-        ]
-      },
-      {
-        heading: 'Upstairs',
-        body: [
-          'An 1890s house was never planned for the bathrooms we use today. As far as we can tell, this one was built without electricity, and any early plumbing would have been very primitive. The plan shows the second floor as we found it, the changes and the proposed layout.'
-        ],
-        images: [
+            panel: 1,
+            role: 'rendering'
+          },
           {
-            // Drawn from the AutoCAD file by tools/rome-plans/export.mjs; rome-renovation.js adds the state tabs.
-            src: '../assets/plans/rome-second-floor-v3.svg',
-            shape: 'plan',
-            alt: 'Proposed second-floor plan, with new construction in green: a primary bath in the rear room at upper right, with a vanity, a toilet, a shower and two closets before the fireplace; a reworked guest bath with a separate toilet room; and a new closet wall between the two bedrooms at left',
-            plan: {
-              initial: 'proposed',
-              states: [
-                {
-                  id: 'existing',
-                  label: 'Existing',
-                  alt: 'Existing second-floor plan: the stair landing and hallway at center, a bedroom at back left, small rooms and closets at front left, a bathroom with a tub at front center, a large room with a fireplace at back right and the primary bedroom with a fireplace at front right'
-                },
-                {
-                  id: 'changes',
-                  label: 'Changes',
-                  alt: 'Demolition plan, with removals dashed in terracotta: the partitions and small rooms at front left, the walls and fixtures of the bathroom at front center, a small closet in the back right room and two doors'
-                },
-                {
-                  id: 'proposed',
-                  label: 'Proposed',
-                  alt: 'Proposed second-floor plan, with new construction in green: a primary bath in the rear room at upper right, with a vanity, a toilet, a shower and two closets before the fireplace; a reworked guest bath with a separate toilet room; and a new closet wall between the two bedrooms at left'
-                }
-              ],
-              legend: { existing: 'Existing walls', removed: 'Removed', new: 'New construction' }
-            }
+            src: '../assets/images/rome-kitchen-plan-2022-v2.webp',
+            alt: 'Kitchen plan from the 2022 design: a sink peninsula fixed to the rear wall, the range on the side wall, refrigeration opposite, and the new laundry room and mudroom behind with pocket doors, with elevation callouts',
+            caption: 'Updated kitchen plan',
+            panel: 1,
+            role: 'plan'
           }
         ]
       },
       {
-        heading: 'The courtyard piazza',
-        body: [
-          'I drew the piazza with a brick floor level with the rear entry, four Doric wood columns, a standing-seam metal roof, fixed shutters for privacy and an outdoor fireplace, a place between indoors and the courtyard for summer dinners or a wood fire in the colder months.'
-        ],
+        heading: 'The courtyard',
         images: [
           {
             compare: {
@@ -245,68 +242,62 @@ window.WY_PROJECTS = [
               height: 1536
             },
             caption: 'Looking toward the driveway gate from the piazza corner, before and as designed.'
+          }
+        ]
+      },
+      {
+        heading: 'Second floor plans',
+        body: 'Upstairs, we reallocated the footprint for our two-person household, keeping three bedrooms in an entirely new arrangement: two former bedrooms became a single primary suite, with two smaller bedrooms and an expanded guest bath across the stair hall.',
+        images: [
+          {
+            // Drawn from the AutoCAD file by tools/rome-plans/export.mjs; rome-renovation.js adds the state tabs.
+            src: '../assets/plans/rome-second-floor-v3.svg',
+            shape: 'plan',
+            alt: 'Proposed second-floor plan, with new construction in green: a primary bath in the rear room at upper right, with a vanity, a toilet, a shower and two closets before the fireplace; a reworked guest bath with a separate toilet room; and a new closet wall between the two bedrooms at left',
+            plan: {
+              initial: 'proposed',
+              states: [
+                {
+                  id: 'existing',
+                  label: 'Existing',
+                  alt: 'Existing second-floor plan: the stair landing and hallway at center, a bedroom at back left, small rooms and closets at front left, a bathroom with a tub at front center, a large room with a fireplace at back right and the primary bedroom with a fireplace at front right'
+                },
+                {
+                  id: 'changes',
+                  label: 'Changes',
+                  alt: 'Demolition plan, with removals dashed in terracotta: the partitions and small rooms at front left, the walls and fixtures of the bathroom at front center, a small closet in the back right room and two doors'
+                },
+                {
+                  id: 'proposed',
+                  label: 'Proposed',
+                  alt: 'Proposed second-floor plan, with new construction in green: a primary bath in the rear room at upper right, with a vanity, a toilet, a shower and two closets before the fireplace; a reworked guest bath with a separate toilet room; and a new closet wall between the two bedrooms at left'
+                }
+              ],
+              legend: { existing: 'Existing walls', removed: 'Removed', new: 'New construction' }
+            }
           },
           {
-            src: '../assets/images/rome-rear-wash-v2.webp',
-            alt: 'Ink-and-wash elevation of the rear: the pedimented piazza with two Doric columns and a standing-seam roof, the exposed brick chimney with an outdoor fireplace, a Greek-key parapet over the rear entry, and the hipped garage wing at right',
-            caption: 'Rear elevation with the piazza, ink-and-wash rendering'
+            src: '../assets/images/rome-guest-bath-elevations-2022.webp',
+            alt: 'Guest bath elevations: a pedestal sink with a recessed medicine cabinet, in-wall storage behind a jib door, the toilet room, a glass shower door and the window walls'
           }
         ]
       },
       {
         heading: 'The street front',
-        body: 'The house is in Rome’s historic district. For the exterior, we specified materials beyond what the district standards require. Cedar shakes on the main roof, for example, would give the house a more historic look and a greater sense of quality.',
+        body: [
+          'Because the house sits in a protected historic district, altering any exterior within sight of a public road is difficult. The enclosed courtyard provided a shielded view where the footprint could expand.',
+          'For the exterior finishes, we specified materials beyond the district’s standards. Cedar shakes on the roof, for example, create a more historic look and a greater sense of quality.'
+        ],
+        // rome-renovation.js sets the two drawings side by side with one shared caption.
+        pairCaption: 'Landscape design concept; Nick Lawrence, RLA Landscape Architect',
         images: [
           {
-            src: '../assets/images/rome-front-wash-v2.webp',
-            alt: 'Ink-and-wash elevation of the front of the house: shingle walls, a cedar shake roof with a dormer, the front gable with an arched louvered vent, a hooded arched front door above brick steps, and the open side porch at left with square columns and an X-pattern railing',
-            caption: 'Front elevation, ink-and-wash rendering'
-          }
-        ]
-      },
-      {
-        heading: 'Design development',
-        body: 'These studies come from the October 2021 drawing set. It shows an undivided kitchen with a freestanding island, a first elevation of the piazza and the first bath layouts. The 2022 revision brings the laundry downstairs into a new room behind the kitchen and turns the island into a peninsula fixed to the new wall. The bath layouts continued to develop.',
-        grid: true,
-        images: [
-          {
-            src: '../assets/images/rome-kitchen-plan-2021.webp',
-            alt: 'Kitchen plan from the 2021 drawing set: a freestanding island with a sink and dishwasher in the middle of the room, the range between two refrigeration columns on the side-porch wall, and elevation callouts',
-            caption: 'Kitchen plan, v1'
+            src: '../assets/images/rome-landscape-plan-1600.webp',
+            alt: 'Hand-drawn landscape plan of the front yard: a curving walk from the street to the porch steps, a retaining wall with a screen fence, groundcover beds, shade trees, stepping stones and a row of ornamental trees along the side lawn'
           },
           {
-            src: '../assets/images/rome-kitchen-plan-2022.webp',
-            alt: 'Kitchen plan from the 2022 design: a sink peninsula fixed to the rear wall, the range on the hall wall, refrigeration on the side-porch wall, and the new laundry room behind with pocket doors, new walls in green',
-            caption: 'Kitchen plan, v2'
-          },
-          {
-            src: '../assets/images/rome-kitchen-view.jpg',
-            alt: 'Perspective rendering of the kitchen: four stools at a marble-topped island, the range between two tall refrigeration columns, a tall window at left and a black glazed door with a transom at right',
-            caption: 'Perspective rendering, early study'
-          },
-          {
-            src: '../assets/images/rome-kitchen-2000.jpg',
-            full: '../assets/images/rome-kitchen-full.jpg',
-            alt: 'Rendered elevations of the glass-front cabinetry and arched opening, and of the range wall with its tall window and Dutch door',
-            caption: 'Rendered elevations, early study'
-          },
-          {
-            src: '../assets/images/rome-rear-porch-elevation.webp',
-            alt: 'Rear elevation showing the pedimented piazza and its columns in front of the existing house',
-            label: 'A201',
-            caption: 'Initial study of the piazza'
-          },
-          {
-            src: '../assets/images/rome-primary-bath-elevation.webp',
-            alt: 'Primary bath elevation: a fireplace surround between two tall windows, with a pedestal sink at left and a toilet at right',
-            label: 'A203',
-            caption: 'Primary bath: fireplace wall'
-          },
-          {
-            src: '../assets/images/rome-guest-bath-elevation.webp',
-            alt: 'Guest bath elevation with a pedestal sink and mirrored cabinet, and a section through the storage concealed in the adjacent wall',
-            label: 'A204',
-            caption: 'Guest bath: a flush jib door conceals storage beside the sink'
+            src: '../assets/images/rome-landscape-sketch-1600.webp',
+            alt: 'Hand-drawn perspective sketch: a curved retaining wall above the sloped yard and walk, with a screen fence and a hedge on top, groundcover and a shade tree at right'
           }
         ]
       }

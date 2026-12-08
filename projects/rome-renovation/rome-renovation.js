@@ -9,6 +9,61 @@
   if (hero) hero.parentNode.prepend(hero);
 })();
 
+// Layout the shared renderer doesn't offer: facts after the first paragraph, text below a section's images
+// (`textAfter`), kitchen panels (`panels`), and a side-by-side pair with one caption (`pairCaption`).
+(function () {
+  const project = (window.WY_PROJECTS || []).find((p) => p.slug === document.body.dataset.project);
+  if (!project) return;
+  const el = (tag, cls, text) => {
+    const node = document.createElement(tag);
+    if (cls) node.className = cls;
+    if (text != null) node.textContent = text;
+    return node;
+  };
+
+  const facts = document.querySelector('.case-intro > .case-facts');
+  const first = document.querySelector('.case-intro > .case-summary');
+  if (facts && first) first.after(facts);
+
+  const sections = [...document.querySelectorAll('#case-root > .case-section')];
+  (project.features || []).forEach((f) => {
+    const sec = sections.find((s) => s.querySelector(':scope > .case-heading')?.textContent === f.heading);
+    if (!sec) return;
+    const figs = [...sec.querySelectorAll(':scope > figure')];
+
+    if (f.textAfter) {
+      const text = sec.querySelector(':scope > .case-section__text');
+      if (text) sec.append(text);
+    }
+
+    if (f.panels) {
+      const shots = (f.images || []).filter((x) => !x.compare);
+      f.panels.forEach((heading, n) => {
+        const panel = el('div', 'rr-panel');
+        panel.append(el('h3', 'rr-panel__heading', heading));
+        const row = el('div', 'rr-panel__row');
+        const side = el('div', 'rr-panel__plan');
+        shots.forEach((x, i) => {
+          if (x.panel !== n || !figs[i]) return;
+          figs[i].classList.add(`rr-${x.role}`);
+          if (x.role === 'elevations') panel.append(figs[i]);
+          else if (x.role === 'plan') side.append(figs[i]);
+          else row.append(figs[i]);
+        });
+        row.append(side);
+        panel.append(row);
+        sec.append(panel);
+      });
+    }
+
+    if (f.pairCaption && figs.length) {
+      const pair = el('div', 'rr-pair');
+      figs.forEach((fig) => pair.append(fig));
+      sec.append(pair, el('p', 'rr-pair__caption', f.pairCaption));
+    }
+  });
+})();
+
 (function () {
   const project = (window.WY_PROJECTS || []).find((p) => p.slug === document.body.dataset.project);
   if (!project || !window.fetch || !window.DOMParser) return;
