@@ -208,8 +208,8 @@ window.WY_PROJECTS = [
           {
             compare: {
               before: {
-                src: '../assets/images/rome-courtyard-2021-v3-1600.webp',
-                srcset: '../assets/images/rome-courtyard-2021-v3-900.webp 900w, ../assets/images/rome-courtyard-2021-v3-1600.webp 1600w',
+                src: '../assets/images/rome-courtyard-2021-v4-1600.webp',
+                srcset: '../assets/images/rome-courtyard-2021-v4-900.webp 900w, ../assets/images/rome-courtyard-2021-v4-1600.webp 1600w',
                 alt: 'The rear courtyard in 2021: brown shingle house, rear entry under a shed roof, concrete paving and a garage wing at right',
                 label: '2021'
               },
