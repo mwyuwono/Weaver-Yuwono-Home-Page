@@ -45,7 +45,9 @@ export const westEave = { // rear eave of the west block, level with the east re
 export const westBlock = { // 101/203/201 block; E–W ridge, asymmetric west gable to the side street [owner photo album 257/258/090, Nov 2026]
   x0: 10.04, x1: 34.77, y0: 1.91, y1: 29.86,
   // ridge ~38% of the depth from the rear wall (10.56 ft) [album 257/258; was 21.8, i.e. 8.06 ft, from equal pitches]
-  ridgeY: 19.3, ridgeInner: 29.45,
+  // ridge height: rear slope at the east gable's pitch (≈10.6/12) gives 32.83; through the solved cameras this fits the roof band in both
+  // the 2021 photo IMG_0429 (ridge out of frame) and the Dec 2026 before photo (ridge top ≈ z 33.5) [was 29.45, i.e. 6.8/12, unsourced]
+  ridgeY: 19.3, ridgeInner: 32.83,
   eaveN: 23.5,  // roof underside at the rear wall: gutter top 22.9 at the 0.9 ft overhang, level with the east returns [field, Dec 2026; was 22.2]. Rear rake stops at a bracketed return at the second-floor ceiling, like the east block [photo IMG_0429, album 257]
   eaveS: 11.55, // front rake runs past a mid-rake bracket down to just above the garage/porch hip roof [album 257/258]
   eaveOverhang: 0.9, rakeOverhang: 0.6, roofT: 0.7,
@@ -71,7 +73,7 @@ export const garage = { // 111 garage + 110 storage wing [A101; field marks Imag
   overhang: 1.17,     // ~14" [field]
   frieze: 0.54,       // 6.5" [field]
 };
-export const oldChimney = { x0: 18.3, x1: 20.53, y0: 29.86, y1: 31.34, top: 22.47, extTop: 33.0 }; // existing brickwork stops under the eave frieze, which runs on past it [Matt, Dec 2026 photo]; extTop: proposed extension to the code minimum (2 ft above the west ridge) [decision Nov 2026; to confirm]. Existing brickwork [A104 poché]; top out of frame in the photos,
+export const oldChimney = { x0: 18.3, x1: 20.53, y0: 29.86, y1: 31.34, top: 22.47, extTop: 34.0 }; // existing brickwork stops under the eave frieze, which runs on past it [Matt, Dec 2026 photo]; extTop: proposed extension to the code minimum (2 ft above the roof within 10 ft) [decision Nov 2026; to confirm]. Existing brickwork [A104 poché]; top out of frame in the photos,
 // set to the code minimum: 2 ft above the west-block ridge (within 10 ft) [decision Nov 2026]
 
 // existing openings: s = along the wall (x for north faces, y for east/west faces); z = bottom/top of the opening
