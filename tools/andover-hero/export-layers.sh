@@ -24,6 +24,9 @@ for w in 2560 1600; do
   magick "$tmp/bg.png" "$tmp/mid-lit.png" -composite "$tmp/fg.png" -composite "$tmp/flat.png"
   cwebp -quiet -q 88 "$tmp/flat.png" -o "$out/andover-trask-hero-fallback-$w.webp"
 done
+# Soft copy of the background that the shader fades to as the page scrolls.
+magick "$1" -resize 640x -blur 0x1.5 -strip "$tmp/bg-blur.png"
+cwebp -quiet -q 82 "$tmp/bg-blur.png" -o "$out/andover-trask-hero-bg-blur.webp"
 magick "$tmp/flat.png" -resize 900x "$tmp/flat-900.png"
 cwebp -quiet -q 86 "$tmp/flat-900.png" -o "$out/andover-trask-hero-fallback-900.webp"
 ls -l "$out"/andover-trask-hero-*

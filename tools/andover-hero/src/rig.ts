@@ -1,11 +1,11 @@
 import * as THREE from 'three';
 import { entranceStart } from './entrance';
-import { layerFragmentShader, midgroundFragmentShader, vertexShader } from './shaders';
+import { backgroundFragmentShader, cutoutFragmentShader, midgroundFragmentShader, vertexShader } from './shaders';
 
 export interface HeroParallaxOptions {
   container: HTMLElement;
   canvas: HTMLCanvasElement;
-  assets: { bg: string; mid: string; fg: string };
+  assets: { bg: string; bgBlur: string; mid: string; fg: string };
   onReady?: () => void;
   onLost?: () => void;
 }
@@ -20,17 +20,23 @@ const CAM_Z = 5;
 const OVERSCAN = 1.075; // must match the fallback img's CSS scale
 const ENTRANCE_SECONDS = 1.35;
 const GRAIN = 0.016;
+// The photo is 2560 px wide, so a larger canvas costs GPU time (jerky scroll on 5K screens) and adds no detail.
+const MAX_CANVAS_WIDTH = 3200;
 
 // Scroll zoom: the camera moves toward the hands (UV of the photo, y from the bottom) while the
 // background sinks back, blurs and dims. No rotation and no pointer input, so nothing skews.
 const FOCUS = { u: 0.47, v: 0.25 };
-const ZOOM_TRAVEL = 1.1; // how far the camera moves in: about 1.28x on the subject
+const ZOOM_TRAVEL = 0.62; // how far the camera moves in: about 1.14x on the subject
 const BG_Z = -2.1;
-const BG_RETREAT = 0.7;
-const BG_BLUR_PX = 8;
-const BG_DIM = 0.25;
-// The lamp is bolted to the table, so its plane sits almost flush; more depth makes it slide across the machine.
-const FG_Z = 0.12;
+const BG_RETREAT = 0.4;
+const BG_DIM = 0.15;
+// The lamp swings up on its gooseneck and leans toward the viewer as the page scrolls. The pivot is where the
+// arm leaves the left side of the photo, so the cut end of the arm never comes into view.
+const LAMP_PIVOT = { u: 0, v: 0.35 };
+const LAMP_SWING = THREE.MathUtils.degToRad(6);
+const LAMP_GROW = 0.07;
+// The grey peg shares the lamp's image but stands on the table: below this height (UV) it stays with the table.
+const PEG_TOP = 0.28;
 
 const easeOut = (t: number) => 1 - Math.pow(1 - THREE.MathUtils.clamp(t, 0, 1), 3);
 
@@ -40,7 +46,8 @@ export class HeroParallaxRig {
   private camera = new THREE.PerspectiveCamera(FOV, 2, 0.1, 30);
   private bg?: Layer;
   private mid?: Layer;
-  private fg?: Layer;
+  private peg?: Layer;
+  private lamp?: Layer;
   private textures: THREE.Texture[] = [];
   private imageAspect = 2;
 
@@ -65,7 +72,7 @@ export class HeroParallaxRig {
     const { container, canvas } = options;
     this.camera.position.z = CAM_Z;
 
-    this.renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+    this.renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: false });
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.NoToneMapping;
 
@@ -99,23 +106,31 @@ export class HeroParallaxRig {
 
     try {
       const { assets } = this.options;
-      const [bg, mid, fg] = await Promise.all([texture(assets.bg), texture(assets.mid), texture(assets.fg)]);
+      const [bg, bgBlur, mid, fg] = await Promise.all(
+        [assets.bg, assets.bgBlur, assets.mid, assets.fg].map(texture),
+      );
       if (this.destroyed) return;
 
       const image = bg.image as HTMLImageElement;
       this.imageAspect = image.width / image.height;
 
-      const shared = (map: THREE.Texture, blur: number) => ({
+      const shared = (map: THREE.Texture) => ({
         uMap: { value: map },
         uResolution: { value: new THREE.Vector2(1, 1) },
-        uBlur: { value: blur },
+        uBlur: { value: 0 },
         uTime: { value: 0 },
         uGrainAmount: { value: GRAIN },
       });
 
-      this.bg = this.addLayer(BG_Z, 0, layerFragmentShader, { ...shared(bg, 0), uDim: { value: 0 } });
-      this.mid = this.addLayer(0, 1, midgroundFragmentShader, shared(mid, 0));
-      this.fg = this.addLayer(FG_Z, 2, layerFragmentShader, { ...shared(fg, 0), uDim: { value: 0 } });
+      const band = (min: number, max: number) => ({ ...shared(fg), uBand: { value: new THREE.Vector2(min, max) } });
+      this.bg = this.addLayer(BG_Z, 0, backgroundFragmentShader, {
+        ...shared(bg),
+        uBlurMap: { value: bgBlur },
+        uDim: { value: 0 },
+      });
+      this.mid = this.addLayer(0, 1, midgroundFragmentShader, shared(mid));
+      this.peg = this.addLayer(0, 2, cutoutFragmentShader, band(0, PEG_TOP));
+      this.lamp = this.addLayer(0, 3, cutoutFragmentShader, band(PEG_TOP, 1));
 
       this.onScroll();
       this.scroll = this.scrollTarget;
@@ -155,14 +170,14 @@ export class HeroParallaxRig {
   }
 
   private get layers(): Layer[] {
-    return [this.bg, this.mid, this.fg].filter((l): l is Layer => Boolean(l));
+    return [this.bg, this.mid, this.peg, this.lamp].filter((l): l is Layer => Boolean(l));
   }
 
   private resize(): void {
     const { clientWidth: width, clientHeight: height } = this.options.container;
     if (!width || !height) return;
 
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2, Math.max(1, MAX_CANVAS_WIDTH / width)));
     this.renderer.setSize(width, height, false);
     const aspect = width / height;
     this.camera.aspect = aspect;
@@ -248,14 +263,32 @@ export class HeroParallaxRig {
     for (const { mesh } of this.layers) mesh.material.uniforms.uTime.value = this.time;
     if (this.bg) {
       this.bg.mesh.position.z = BG_Z - zoom * BG_RETREAT;
-      this.bg.mesh.material.uniforms.uBlur.value = zoom * BG_BLUR_PX;
+      this.bg.mesh.material.uniforms.uBlur.value = zoom;
       this.bg.mesh.material.uniforms.uDim.value = zoom * BG_DIM;
     }
     if (this.mid) this.mid.mesh.material.uniforms.uBlur.value = remaining * 2.6;
-    if (this.fg) this.fg.mesh.material.uniforms.uBlur.value = entrance * 0.55;
+    this.swingLamp(zoom);
 
     this.renderer.render(this.scene, this.camera);
     this.frames++;
+  }
+
+  /** Rotates and enlarges the lamp's plane about the pivot; at zoom 0 it lines up with the photo. */
+  private swingLamp(zoom: number): void {
+    if (!this.lamp) return;
+    const { mesh } = this.lamp;
+    const px = (LAMP_PIVOT.u - 0.5) * mesh.scale.x;
+    const py = (LAMP_PIVOT.v - 0.5) * mesh.scale.y;
+    const angle = zoom * LAMP_SWING;
+    const grow = 1 + zoom * LAMP_GROW;
+    const cos = Math.cos(angle) * grow;
+    const sin = Math.sin(angle) * grow;
+    // The mesh's own scale is non-uniform (2:1), so rotate in world units with a matrix instead of mesh.rotation.
+    mesh.matrixAutoUpdate = false;
+    mesh.matrix
+      .set(cos, -sin, 0, px - cos * px + sin * py, sin, cos, 0, py - sin * px - cos * py, 0, 0, 1, 0, 0, 0, 0, 1)
+      .multiply(new THREE.Matrix4().makeScale(mesh.scale.x, mesh.scale.y, 1));
+    mesh.matrixWorldNeedsUpdate = true;
   }
 
   destroy(): void {

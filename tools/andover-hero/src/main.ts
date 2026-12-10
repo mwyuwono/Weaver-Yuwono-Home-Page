@@ -45,7 +45,12 @@ if (figure && photo) {
       const rig = new HeroParallaxRig({
         container: stage,
         canvas,
-        assets: { bg: layer('bg'), mid: layer('mid'), fg: layer('fg') },
+        assets: {
+          bg: layer('bg'),
+          bgBlur: '../assets/images/andover-trask-hero-bg-blur.webp',
+          mid: layer('mid'),
+          fg: layer('fg'),
+        },
         onReady: () => canvas.classList.add('is-ready'),
         onLost: () => canvas.classList.remove('is-ready'),
       });

@@ -49,9 +49,11 @@ const output = /* glsl */ `
   gl_FragColor.rgb = applyFilmGrain(gl_FragColor.rgb, gl_FragCoord.xy, uTime, uGrainAmount);
 `;
 
-export const layerFragmentShader = /* glsl */ `
+// The blur is a small pre-blurred copy of the background (export-layers.sh) crossfaded in by uBlur (0 to 1):
+// two texture reads per pixel, where a live blur needed ten.
+export const backgroundFragmentShader = /* glsl */ `
   uniform sampler2D uMap;
-  uniform vec2 uResolution;
+  uniform sampler2D uBlurMap;
   uniform float uBlur;
   uniform float uTime;
   uniform float uGrainAmount;
@@ -61,9 +63,25 @@ export const layerFragmentShader = /* glsl */ `
   ${helpers}
 
   void main() {
-    vec4 color = samplePremultBokeh(uMap, vUv, uBlur, uResolution);
-    if (color.a < 0.004) discard;
+    vec4 color = mix(texture2D(uMap, vUv), texture2D(uBlurMap, vUv), uBlur);
     color.rgb *= 1.0 - uDim;
+    ${output}
+  }
+`;
+
+// Draws the part of a cutout image between two heights (uBand, in UV).
+export const cutoutFragmentShader = /* glsl */ `
+  uniform sampler2D uMap;
+  uniform vec2 uBand;
+  uniform float uTime;
+  uniform float uGrainAmount;
+  varying vec2 vUv;
+
+  ${helpers}
+
+  void main() {
+    vec4 color = texture2D(uMap, vUv);
+    if (color.a < 0.004 || vUv.y < uBand.x || vUv.y >= uBand.y) discard;
     ${output}
   }
 `;
