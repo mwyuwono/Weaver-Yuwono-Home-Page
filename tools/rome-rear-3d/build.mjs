@@ -190,12 +190,15 @@ function faceBox(g, face, at, s0, s1, z0, z1, d0, d1) {
   else box(g, at - d1, at - d0, s0, s1, z0, z1);
 }
 function addWindow(phase, w) {
-  const id = w.id, f = w.face, at = w.at, c = 0.42;
+  const id = w.id, f = w.face, at = w.at, c = w.casing || 0.42;
   const trim = obj(phase, `Window ${id} trim`, 'trim', { source: w.src || '' });
   const glass = obj(phase, `Window ${id} glass`, 'glass');
   const hd = w.head || 0.6;                                                        // head trim height above the frame
-  faceBox(trim, f, at, w.s0 - c, w.s1 + c, w.z1, w.z1 + hd - 0.1, 0, 0.1);         // head casing
-  faceBox(trim, f, at, w.s0 - c - 0.08, w.s1 + c + 0.08, w.z1 + hd - 0.1, w.z1 + hd, 0, 0.16); // cap
+  if (w.flat) faceBox(trim, f, at, w.s0 - c, w.s1 + c, w.z1, w.z1 + hd, 0, 0.1);   // flat head casing, same as the sides
+  else {
+    faceBox(trim, f, at, w.s0 - c, w.s1 + c, w.z1, w.z1 + hd - 0.1, 0, 0.1);         // head casing
+    faceBox(trim, f, at, w.s0 - c - 0.08, w.s1 + c + 0.08, w.z1 + hd - 0.1, w.z1 + hd, 0, 0.16); // cap
+  }
   faceBox(trim, f, at, w.s0 - c, w.s0, w.z0, w.z1, 0, 0.1);
   faceBox(trim, f, at, w.s1, w.s1 + c, w.z0, w.z1, 0, 0.1);
   faceBox(trim, f, at, w.s0 - c - 0.12, w.s1 + c + 0.12, w.z0 - 0.17, w.z0, 0, 0.24); // sill
@@ -261,28 +264,34 @@ const E = D.eastBlock, W = D.westBlock;
   const p = (E.ridgeInner - E.wallTop) / (rc - E.x0), dz = E.ridgeOuter - E.ridgeInner;
   const xe0 = E.x0 - E.eaveOverhang, xe1 = E.x1 + E.eaveOverhang;
   const zb = (x) => E.ridgeInner - p * Math.abs(x - rc);
-  const r = obj(EX('Roofs'), 'East block roof (wood shake)', 'roof_shake', { source: 'A201 rake; pitch ≈ 9.8/12' });
+  const r = obj(EX('Roofs'), 'East block roof (wood shake)', 'roof_shake', { source: 'field peak 30.72 + DXF A2 rake; pitch ≈ 10.6/12' });
   extrude(r, [[xe0, zb(xe0)], [rc, E.ridgeInner], [xe1, zb(xe1)], [xe1, zb(xe1) + dz], [rc, E.ridgeOuter], [xe0, zb(xe0) + dz]],
     E.y0 - E.rakeOverhang, E.y1 + E.rakeOverhang, alongY);
-  // trim [photo Dec 2026 (Matt's rear photo), A201 A2]: open pediment. Shingles run unbroken from the gable down past the
-  // second-floor windows (no horizontal cornice across the gable base, no corner boards). Deep raking cornice over a wide flat
-  // rake board; boxed eaves on both sides that turn the corner as short returns, each over a small frieze block.
-  const C = D.gableTrim, t = obj(EX('Envelope'), 'East block cornice, rakes and returns', 'trim', { source: 'rear photo (Dec 2026); A201 A2 profile' });
-  const band = (o0, o1, xa, xb, y0, y1) => extrude(t, [[xa, zb(xa) + o0], [rc, E.ridgeInner + o0], [xb, zb(xb) + o0], [xb, zb(xb) + o1], [rc, E.ridgeInner + o1], [xa, zb(xa) + o1]], y0, y1, alongY);
-  const y1 = E.y1, xo = (E.wallTop - C.rakeDrop - C.eaveZ[2]) / p;           // rake bottom meets the return top this far outside the wall
-  const xa = E.x0 - xo, xb = E.x1 + xo;                                          // the rake ends sit on the returns
-  const zr = C.eaveZ[2], rake = [[xe0, zb(xe0) + dz], [rc, E.ridgeInner + dz], [xe1, zb(xe1) + dz], [xe1, zr], [xb, zr], [rc, E.ridgeInner - C.rakeDrop], [xa, zr], [xe0, zr]];
-  extrude(t, rake, y1, y1 + C.rakeProj, alongY);                                // rake soffit and fascia, cut level on the returns (covers the roof edge)
-  band(dz - 0.24, dz, xe0, xe1, y1 + C.rakeProj, y1 + C.rakeProj + 0.1);       // crown
-  band(-C.rakeDrop, -C.rakeDrop + 0.12, E.x0, E.x1, y1, y1 + 0.2);              // bed moulding at the wall
-  const [z0, z1, z2] = C.eaveZ; // bed / soffit bottom, corona bottom, corona top
+  // trim [porch-addition DXF A2 + Matt's photo and tape, Dec 2026]: open pediment, no horizontal cornice or corner boards.
+  // Rake: flat board on the face, projecting soffit/fascia, crown; all cut level where they land on the returns. Boxed side eaves
+  // turn each corner as a short return over a cove and a frieze block with a cap band.
+  const C = D.gableTrim, t = obj(EX('Envelope'), 'East block cornice, rakes and returns', 'trim', { source: 'porch-addition DXF A2; rear photo and tape (Dec 2026)' });
+  const pR = (C.R[1] - C.R[0]) / (rc - E.x0), Rz = (sIn) => C.R[0] + pR * sIn, zc = C.ret.z[1], y1 = E.y1;
+  const rakeBand = (o0, o1, ya, yb) => { // chevron band between R+o0 and R+o1, cut at the return top, from C.outside beyond the corners
+    const sT = Math.max(-C.outside, (zc - C.R[0] - o1) / pR + 0.01), sB = (zc - C.R[0] - o0) / pR, L = (sIn) => E.x0 + sIn, Rx = (sIn) => E.x1 - sIn;
+    const pts = [[L(sT), Math.max(zc, Rz(sT) + o1)], [rc, C.R[1] + o1], [Rx(sT), Math.max(zc, Rz(sT) + o1)]];
+    if (sB > sT) pts.push([Rx(sT), zc], [Rx(sB), zc], [rc, C.R[1] + o0], [L(sB), zc], [L(sT), zc]);
+    else pts.push([Rx(sT), Rz(sT) + o0], [rc, C.R[1] + o0], [L(sT), Rz(sT) + o0]);
+    const clean = pts.filter((p, i) => { const q = pts[(i + pts.length - 1) % pts.length]; return Math.hypot(p[0] - q[0], p[1] - q[1]) > 1e-3; });
+    extrude(t, clean, ya, yb, alongY);
+  };
+  rakeBand(C.board[0], C.board[1], y1, y1 + 0.1);                  // flat rake board against the gable face
+  rakeBand(C.soffit[0], C.soffit[1], y1, y1 + C.rakeProj);         // rake soffit and fascia (covers the roof end)
+  rakeBand(C.crown[0], C.crown[1], y1, y1 + C.crownProj);          // crown
+  const [r0, r1] = C.ret.z, [c0, c1] = C.cove, B = C.block;
   for (const side of [-1, 1]) {
     const xw = side < 0 ? E.x0 : E.x1, out = (d) => xw + side * d, ys = side < 0 ? W.y1 : E.y0 - E.rakeOverhang;
-    box(t, out(-0.01), out(C.eaveProj), ys, y1 + C.returnProj, z1, z2);         // boxed eave along the side (corona)
-    box(t, out(0), out(C.eaveProj - 0.08), ys, y1 + C.returnProj - 0.08, z0, z1); // bed moulding / soffit
-    box(t, out(-C.returnIn), out(C.eaveProj), y1, y1 + C.returnProj, z1, z2);   // return across the gable corner
-    box(t, out(-C.returnIn), out(C.eaveProj - 0.08), y1, y1 + C.returnProj - 0.08, z0, z1);
-    box(t, out(-C.block[0]), out(0.15), y1 - 0.3, y1 + 0.15, C.block[1], z0);    // frieze block under the return
+    box(t, out(-0.01), out(C.ret.out), ys, y1 + C.ret.proj, r0, r1);                 // boxed eave along the side
+    box(t, out(-0.01), out(C.ret.out - 0.12), ys, y1 + C.ret.proj - 0.12, c0, c1);     // its bed moulding
+    box(t, out(-C.ret.in), out(C.ret.out), y1, y1 + C.ret.proj, r0, r1);             // return across the gable corner
+    box(t, out(-C.ret.in + 0.12), out(C.ret.out - 0.12), y1, y1 + C.ret.proj - 0.12, c0, c1); // cove under the return
+    box(t, out(-B.w), out(0.12), y1 - 0.3, y1 + 0.12, B.z[0], B.z[1]);               // frieze block
+    box(t, out(-B.w - 0.04), out(0.16), y1 - 0.3, y1 + 0.16, B.band[0], B.band[1]);  // its cap band
   }
   const fb = obj(EX('Envelope'), 'Foundation brick (north faces)', 'brick');
   box(fb, E.x0, E.x1, E.y1, E.y1 + 0.06, 0, D.FF);
@@ -300,12 +309,13 @@ const E = D.eastBlock, W = D.westBlock;
   // rear eave [photo Dec 2026]: deep flat frieze under a raked soffit, fascia with a half-round gutter; no corner board at the
   // inner corner. The frieze wraps onto the east block's west face, under its boxed eave.
   const F = D.westEave, t = obj(EX('Envelope'), 'West block rear eave: frieze, fascia, gutter', 'trim', { source: 'rear photo (Dec 2026)' });
-  box(t, D.shedRoof.x0, W.x1, W.y1, W.y1 + 0.09, F.frieze[0], F.frieze[1]);
-  box(t, D.shedRoof.x0, W.x1, W.y1, W.y1 + 0.2, F.frieze[1] - 0.2, F.frieze[1]);       // bed moulding
-  box(t, D.shedRoof.x0, W.x1, W.y1, W.y1 + 0.13, F.frieze[0] - 0.05, F.frieze[0] + 0.07); // bottom bead
+  const xw0 = W.x0 - W.rakeOverhang; // the eave runs the full width, over the top of the old chimney [Matt, Dec 2026]
+  box(t, W.x0, W.x1, W.y1, W.y1 + 0.09, F.frieze[0], F.frieze[1]);
+  box(t, W.x0, W.x1, W.y1, W.y1 + 0.2, F.frieze[1] - 0.2, F.frieze[1]);       // bed moulding
+  box(t, W.x0, W.x1, W.y1, D.oldChimney.y1 + 0.02, F.frieze[0] - 0.05, F.frieze[0] + 0.07); // bottom bead (caps the chimney)
   box(t, W.x1 - 0.09, W.x1, W.y1, D.eastBlock.y1, F.frieze[0], F.frieze[1]);           // wrap onto the east block's west face
-  box(t, D.shedRoof.x0, W.x1, ye1 - 0.1, ye1 + 0.02, F.fascia[0], F.fascia[1]);
-  box(t, D.shedRoof.x0, W.x1 - 0.2, ye1 + 0.02, ye1 + 0.36, F.gutter[0], F.gutter[1]);
+  box(t, xw0, W.x1, ye1 - 0.1, ye1 + 0.02, F.fascia[0], F.fascia[1]);
+  box(t, xw0, W.x1 - 0.2, ye1 + 0.02, ye1 + 0.36, F.gutter[0], F.gutter[1]);
 }
 {
   const s = D.shedRoof, en = D.entry109;
@@ -338,15 +348,17 @@ const E = D.eastBlock, W = D.westBlock;
 }
 {
   const C = D.oldChimney;
-  const g = obj(EX('Envelope'), 'Existing chimney near the garage (kept)', 'brick', { source: 'A104 poché; IMG_0429, Image 38' });
-  box(g, C.x0, C.x1, C.y0, C.y1, 0, C.top - 0.35);
-  box(g, C.x0 - 0.15, C.x1 + 0.15, C.y0, C.y1 + 0.15, C.top - 0.35, C.top);
+  const g = obj(EX('Envelope'), 'Existing chimney near the garage (kept): stops under the eave frieze', 'brick', { source: 'A104 poché; IMG_0429, Image 38; rear photo Dec 2026' });
+  box(g, C.x0, C.x1, C.y0, C.y1, 0, C.top);
+  const x = obj(PR('Chimney'), 'Old chimney extension above the roof (code minimum; to confirm)', 'brick', { source: 'decision Nov 2026' });
+  box(x, C.x0, C.x1, C.y0, C.y1, C.top, C.extTop - 0.35);
+  box(x, C.x0 - 0.15, C.x1 + 0.15, C.y0, C.y1 + 0.15, C.extTop - 0.35, C.extTop);
 }
 for (const w of D.winExisting) addWindow(w.removed ? RM('Openings') : EX('Openings'), w);
 for (const v of D.ventsExisting) {
-  const g = obj(EX('Openings'), `Vent ${v.id}`, 'trim');
-  faceBox(g, 'N', v.at, v.s0 - 0.3, v.s1 + 0.3, v.z1, v.z1 + 0.3, 0, 0.1); faceBox(g, 'N', v.at, v.s0 - 0.3, v.s1 + 0.3, v.z0 - 0.3, v.z0, 0, 0.1);
-  faceBox(g, 'N', v.at, v.s0 - 0.3, v.s0, v.z0, v.z1, 0, 0.1); faceBox(g, 'N', v.at, v.s1, v.s1 + 0.3, v.z0, v.z1, 0, 0.1);
+  const g = obj(EX('Openings'), `Vent ${v.id}`, 'trim'), vt = v.t;
+  faceBox(g, 'N', v.at, v.s0 - vt, v.s1 + vt, v.z1, v.z1 + vt, 0, 0.1); faceBox(g, 'N', v.at, v.s0 - vt, v.s1 + vt, v.z0 - vt, v.z0, 0, 0.1);
+  faceBox(g, 'N', v.at, v.s0 - vt, v.s0, v.z0, v.z1, 0, 0.1); faceBox(g, 'N', v.at, v.s1, v.s1 + vt, v.z0, v.z1, 0, 0.1);
   for (let z = v.z0 + 0.12; z < v.z1 - 0.05; z += 0.24) faceBox(g, 'N', v.at, v.s0, v.s1, z, z + 0.09, 0.05, 0.12);
   faceBox(obj(EX('Openings'), `Vent ${v.id} shadow`, 'firebox'), 'N', v.at, v.s0, v.s1, v.z0, v.z1, 0, 0.04);
 }
@@ -727,8 +739,8 @@ const ck = (name, value, ok, note) => checks.push({ name, value, ok, note });
   ck('201 landing window above the rear-entry parapet', `sill ${(w201.z0 - 0.17).toFixed(2)} vs parapet cap ${RE.parapet.capTop.toFixed(2)} → ${(w201.z0 - 0.17 - RE.parapet.capTop).toFixed(2)} ft`,
     w201.z0 - 0.17 > RE.parapet.capTop, 'Tight but clear (A201 sill 12.6).');
   const vents = D.ventsExisting;
-  ck('Chimney stack between the 208 attic vents', `stack ${(FP.cl - FP.stackW / 2).toFixed(2)}–${(FP.cl + FP.stackW / 2).toFixed(2)}; vents end ${vents[0].s1} / start ${vents[1].s0}; gaps ${(FP.cl - FP.stackW / 2 - vents[0].s1 - 0.3).toFixed(2)} / ${(vents[1].s0 - 0.3 - FP.cl - FP.stackW / 2).toFixed(2)} ft (outside vent trim)`,
-    FP.cl - FP.stackW / 2 > vents[0].s1 + 0.3 && vents[1].s0 - 0.3 > FP.cl + FP.stackW / 2, '');
+  ck('Chimney stack between the 208 attic vents', `stack ${(FP.cl - FP.stackW / 2).toFixed(2)}–${(FP.cl + FP.stackW / 2).toFixed(2)}; vents end ${vents[0].s1} / start ${vents[1].s0}; gaps ${(FP.cl - FP.stackW / 2 - vents[0].s1 - vents[0].t).toFixed(2)} / ${(vents[1].s0 - vents[1].t - FP.cl - FP.stackW / 2).toFixed(2)} ft (outside vent trim)`,
+    FP.cl - FP.stackW / 2 > vents[0].s1 + vents[0].t && vents[1].s0 - vents[1].t > FP.cl + FP.stackW / 2, '');
   ck('Breast vs 208 second-floor windows', `breast ${(FP.cl - FP.breastW / 2).toFixed(2)}–${(FP.cl + FP.breastW / 2).toFixed(2)}; windows end 39.70+0.42 / start 47.57-0.42`, true, 'Over 1.5 ft of wall each side.');
   const ne = RE.parapet.peds[1];
   ck('Rear-entry NE pedestal vs porch eave', `pedestal x ${ne[0]}–${ne[1]}, z ${RE.roof.z1}–${RE.parapet.capTop}; porch eave from x ${R.x0} (roof top ${R.eaveZ}–${topAt(ne[1]).toFixed(2)} under the pedestal)`, false,
