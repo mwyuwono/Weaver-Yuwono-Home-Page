@@ -107,8 +107,8 @@ window.WY_PROJECTS = [
       { label: 'Documentation', value: 'Floor plans and elevations, detail drawings, renderings' }
     ],
     card: {
-      src: '../projects/assets/images/rome-thumb-900.jpg',
-      srcset: '../projects/assets/images/rome-thumb-900.jpg 900w, ../projects/assets/images/rome-thumb-1536.jpg 1536w',
+      src: '../projects/assets/images/rome-house-card-900.webp',
+      srcset: '../projects/assets/images/rome-house-card-900.webp 900w, ../projects/assets/images/rome-house-card-1536.webp 1536w',
       alt: 'The Rome house: gray shingle with steep gables, below the city clock tower'
     },
     hero: {
