@@ -1,0 +1,24 @@
+Attach only: rear-after-clay-2720.png (clay 3D model of the renovated house).
+
+---
+
+Turn this matte clay 3D model render into a photorealistic architectural photograph of the same house: a two-storey 19th-century shingle house in a small Southern town, seen from its rear courtyard after renovation. Output a 16:9 image with exactly the same framing.
+
+GEOMETRY IS LOCKED. Keep the camera position, lens, perspective, horizon and framing exactly as they are. Keep every wall, roof, eave, window, door, column, chimney and railing at the same pixel position, size and outline. Do not move, add, remove, resize or restyle any architectural element. Do not crop, zoom, extend or straighten the frame. The result will be compared pixel for pixel against a photo taken from this camera.
+
+Fill the empty white areas naturally: a soft overcast sky with light grey clouds; at the far left, behind the porch roof, a glimpse of a neighbouring pale sage-green clapboard house with cream trim and dark-red window sashes behind a black iron fence; at the right, beyond the iron fence and gate, mature deciduous trees, a wooden utility pole with a few overhead wires, and a lower street level. Keep these quiet and secondary.
+
+Materials and colours:
+- Walls of the house and the hipped one-storey wing at the right: painted cedar shingles in a muted grey-brown taupe (#6f675d), even courses, matte paint.
+- All trim (raking cornices, eave returns, friezes, window and door casings, the porch entablature and pediment, the columns, the Greek-key parapet, the Roman-lattice railing): one warm greige paint (#aca597). Not white, not cream.
+- Main house roofs, including the tall gable block, the middle block and the hipped wing at the right: natural weathered cedar shakes, silver-brown.
+- The open porch at the left: charcoal standing-seam metal roof with slim seams, a greige pediment, round greige Doric wood columns, a shingle-clad corner pier, a raised soft-red brick floor and long brick steps. Inside the porch, an all-brick fireplace with a dark firebox.
+- The brick chimney centred on the tall gable: a wide breast with tapered shoulders and a slim stack rising above the roof peak to a corbelled cap. Soft red brick, light mortar.
+- The brick chimney on the middle block stops under the eave, exactly as modelled. Do not extend it above the roof.
+- The small open bay between the porch and the hipped wing: a greige Roman-lattice (X-pattern) railing, a flat roof with a greige cornice, and a parapet of square pedestals with a Greek-key band. Inside it, a wrought-iron near-black Dutch door with a 3 × 3 glazed upper leaf, two panels below and a three-light transom.
+- Windows: double-hung wood sashes with greige frames and true divided lights as modelled, dark glass with soft reflections, some with white interior shutters.
+- The iron fence and gate at the right: black wrought iron.
+
+Courtyard: a walled "secret garden", a garden room rather than a paved yard. Layered, slightly wild planting in loose drifts: ferns, hostas, hellebores, oakleaf and lacecap hydrangeas, foxgloves, Japanese anemones and soft grasses, spilling over the path edges. Narrow informal paths of irregular old stone flags and pea gravel, partly overgrown. A few weathered zinc troughs or aged terra cotta pots. Little or no lawn. Keep planting low in front of the house, so no plant covers a window, door, column or railing.
+
+Light and finish: soft overcast daylight, gentle shadows consistent with the model, true-to-life materials, a professional architectural photograph. No people, no text, no watermark, no added buildings.
