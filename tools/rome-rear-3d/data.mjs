@@ -17,34 +17,37 @@
 export const FF = 1.0; // first floor / porch floor above courtyard [A201 note "approx 12 in above ground"]
 
 // ---------------------------------------------------------------- existing envelope
-export const eastBlock = { // 108/208 two-storey block with the rear gable [A104, A105, A201]
+export const eastBlock = { // 108/208 two-storey block with the rear gable [A104, A105; heights: Matt's tape, Dec 2026]
   x0: 34.77, x1: 52.47, y0: -1.69, y1: 33.01,
-  wallTop: 22.2,      // underside of eave at the wall [A201 cornice 21.7–22.6]
-  ridgeInner: 29.45,  // underside at the ridge [A201 inner rake]
-  ridgeOuter: 30.3,   // top of roof at the peak [A201]
-  eaveOverhang: 0.9, rakeOverhang: 0.6, roofT: 0.7,
+  // Field (Matt, 2026-12-09, marked on a photo of the rear gable): roof top at the peak 30'-8 19/32" (30.72); underside of the rake
+  // trim at the peak 29'-8 17/32" (29.71); return 22.5–22.9. The roof edge sits on the side cornices (underside 22.9 at the
+  // 1.2 ft overhang), which with the ridge fixes the pitch (≈ 8.5/12) and the roof underside at the wall line below.
+  ridgeInner: 30.07, // roof underside at the ridge (rake trim runs 0.36 below it to 29.71) [field]
+  ridgeOuter: 30.72, // top of roof at the peak [field]
+  eaveOverhang: 1.2, rakeOverhang: 0.9, roofT: 0.5,
 };
+// roof underside at the wall line: the plane through the ridge that is at 22.9 (cornice top) at the overhang [field]
+eastBlock.wallTop = (22.9 * (eastBlock.x1 - eastBlock.x0) / 2 + eastBlock.ridgeInner * eastBlock.eaveOverhang) / ((eastBlock.x1 - eastBlock.x0) / 2 + eastBlock.eaveOverhang);
 // Existing cornice and trim at the rear gable and eave, kept in the renovation [Matt's rear photo, Dec 2026; profile per A201 A2].
 // Proportions are read from the photo against known widths (east block 17.7 ft, attic vents); heights tie to the windows below.
 export const gableTrim = {
-  rakeBoard: 1.55,   // flat rake board under the raking cornice, vertical depth below the roof underside (≈1.2 ft square to the rake) [photo; A201]
-  rakeProj: 0.75,    // raking cornice projection from the gable face (roof rake overhang 0.6 + moulding) [photo]
-  rakeStart: 0.25,   // the rake starts just outside the wall line, sitting on the return [photo]
-  eaveZ: [21.3, 21.65, 22.25], // boxed side eave and returns: soffit/bed bottom, corona bottom, corona top (top meets the roof edge) [photo; A201 cornice 21.7–22.6]
-  eaveProj: 1.0,     // side eave / return projection beyond the wall [photo]
-  returnProj: 0.85,  // return projection in front of the gable face [photo]
-  returnIn: 1.55,    // return length across the gable face, inboard of the corner (stops short of the 208 window caps) [photo]
-  block: [1.3, 20.55], // frieze block under each return: width inboard of the corner, bottom z [photo]
+  rakeDrop: 0.36,    // rake fascia runs this far below the roof underside: bottom 29.71 at the peak [field]
+  rakeProj: 1.0,     // raking cornice projection from the gable face; its soffit reads as the inner band from below [photo]
+  eaveZ: [22.5, 22.6, 22.9], // boxed side eaves and returns: bed bottom, corona bottom, corona top [field: below / above the return]
+  eaveProj: 1.2,     // side eave / return projection beyond the side walls [photo]
+  returnProj: 1.2,   // return projection in front of the gable face [photo]
+  returnIn: 3.0,     // return length across the gable face from the corner; it sits on the 208 window head trim [photo]
+  block: [1.6, 21.5], // frieze block under each return: width from the corner (to the window trim), bottom z = window frame head [photo, field]
 };
-export const westEave = { // rear eave of the west block [photo]
-  frieze: [21.4, 22.15], // flat frieze board; its bottom bead meets the 203 window head [photo]
-  fascia: [21.15, 21.65], gutter: [21.75, 22.2],
+export const westEave = { // rear eave of the west block, level with the east returns [photo; field Dec 2026]
+  frieze: [22.52, 23.4], // flat frieze board; its bottom bead meets the second-floor window head trim [field 22'-6 1/4"]
+  fascia: [22.4, 22.85], gutter: [22.5, 22.95],
 };
 export const westBlock = { // 101/203/201 block; E–W ridge, asymmetric west gable to the side street [owner photo album 257/258/090, Nov 2026]
   x0: 10.04, x1: 34.77, y0: 1.91, y1: 29.86,
   // ridge ~38% of the depth from the rear wall (10.56 ft) [album 257/258; was 21.8, i.e. 8.06 ft, from equal pitches]
-  ridgeY: 19.3, ridgeInner: 29.45,
-  eaveN: 22.2,  // rear rake stops at a bracketed return at the second-floor ceiling, like the east block [photo IMG_0429, album 257]
+  ridgeY: 19.3, ridgeInner: 30.07, // ridge level with the east block's [field, Dec 2026; was 29.45 from A201]
+  eaveN: 23.5,  // roof underside at the rear wall: gutter top 22.9 at the 0.9 ft overhang, level with the east returns [field, Dec 2026; was 22.2]. Rear rake stops at a bracketed return at the second-floor ceiling, like the east block [photo IMG_0429, album 257]
   eaveS: 11.55, // front rake runs past a mid-rake bracket down to just above the garage/porch hip roof [album 257/258]
   eaveOverhang: 0.9, rakeOverhang: 0.6, roofT: 0.7,
 };
@@ -69,7 +72,7 @@ export const garage = { // 111 garage + 110 storage wing [A101; field marks Imag
   overhang: 1.17,     // ~14" [field]
   frieze: 0.54,       // 6.5" [field]
 };
-export const oldChimney = { x0: 18.3, x1: 20.53, y0: 29.86, y1: 31.34, top: 32.3 }; // existing brickwork [A104 poché]; top out of frame in the photos,
+export const oldChimney = { x0: 18.3, x1: 20.53, y0: 29.86, y1: 31.34, top: 33.0 }; // (was 32.3 before the Dec 2026 ridge raise) existing brickwork [A104 poché]; top out of frame in the photos,
 // set to the code minimum: 2 ft above the west-block ridge (within 10 ft) [decision Nov 2026]
 
 // existing openings: s = along the wall (x for north faces, y for east/west faces); z = bottom/top of the opening
@@ -87,10 +90,10 @@ export const winExisting = [
   { id: '108-N-west', face: 'N', at: 33.01, s0: 37.01, s1: 39.77, z0: 4.4, z1: 9.0, cols: 2, rows: 2 },
   { id: '108-N-east', face: 'N', at: 33.01, s0: 47.51, s1: 50.25, z0: 4.4, z1: 9.0, cols: 2, rows: 2 },
   // second floor [A105 x; A201 z]
-  { id: '208-N-west', face: 'N', at: 33.01, s0: 36.86, s1: 39.7, z0: 15.5, z1: 20.8, cols: 2, rows: 2 },
-  { id: '208-N-east', face: 'N', at: 33.01, s0: 47.57, s1: 50.41, z0: 15.5, z1: 20.8, cols: 2, rows: 2 },
+  { id: '208-N-west', face: 'N', at: 33.01, s0: 36.86, s1: 39.7, z0: 16.2, z1: 21.5, head: 1.02, cols: 2, rows: 2 }, // head 21.5, head trim top 22.52 [field Dec 2026]; height 5.3 kept from A201 (was 15.5–20.8)
+  { id: '208-N-east', face: 'N', at: 33.01, s0: 47.57, s1: 50.41, z0: 16.2, z1: 21.5, head: 1.02, cols: 2, rows: 2 },
   { id: '201-N-landing', face: 'N', at: 29.86, s0: 29.55, s1: 32.39, z0: 12.8, z1: 19.8, cols: 2, rows: 2 }, // A201 sill 12.6; top [photo]
-  { id: '203-N', face: 'N', at: 29.86, s0: 22.37, s1: 25.12, z0: 15.5, z1: 20.8, cols: 2, rows: 2 },     // z [photo]
+  { id: '203-N', face: 'N', at: 29.86, s0: 22.37, s1: 25.12, z0: 16.2, z1: 21.5, head: 1.02, cols: 2, rows: 2 }, // same head as 208: its trim meets the frieze in the photo [photo; field 208, Dec 2026]
 ];
 export const ventsExisting = [ // 208 attic vents [A201 x 40.5–42.2, 45.0–46.7; z 23.1–25.4]
   { id: '208-vent-west', at: 33.01, s0: 40.55, s1: 42.2, z0: 23.1, z1: 25.4 },

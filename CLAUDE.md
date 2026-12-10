@@ -135,8 +135,9 @@ Editable model of the Rome house rear (existing) with the proposed porch, rear e
   unbroken under the gable; no horizontal cornice, no corner boards), deep raking cornice over a flat rake board, boxed side
   eaves turning the corners as short returns over frieze blocks; the west block's rear eave has a deep frieze and cream gutter
   (`gableTrim`, `westEave` in data.mjs). Proposed: the 109 window / door / window wall is infilled and gets the Dutch door with a
-  transom drawn in A201 A2 (`dutchDoor`; west jamb assumed from a symmetric 3 × 3 upper leaf). Open conflict: the photo puts
-  the cornice ~0.5–0.8 ft higher above the second-floor window heads than the sheet heights do.
+  transom drawn in A201 A2 (`dutchDoor`; west jamb assumed from a symmetric 3 × 3 upper leaf). Gable heights are Matt's tape
+  (Dec 2026): roof peak 30.72, rake trim underside 29.71, returns 22.5–22.9, 208 frame head 21.5 / head trim 22.52. These
+  replace A201's (ridge 30.3, eave 22.2, heads 20.8); both ridges and the west eave were raised to suit.
 - **Retaining walls and grade (Nov 2026).** Wall heights are Matt's tape measurements (north wall 9 ft at the gate end to
   14 ft at the east corner, 5 ft board fence above; east wall steps 14 / ~10.5 / 4'7"→2'7" to four steps). A104's 7'-6"
   was wrong. Ground beyond the wall is approximate, from Google Earth 2 m contours (evidence and the album findings are in

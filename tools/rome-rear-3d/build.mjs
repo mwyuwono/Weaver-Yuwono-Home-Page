@@ -193,8 +193,9 @@ function addWindow(phase, w) {
   const id = w.id, f = w.face, at = w.at, c = 0.42;
   const trim = obj(phase, `Window ${id} trim`, 'trim', { source: w.src || '' });
   const glass = obj(phase, `Window ${id} glass`, 'glass');
-  faceBox(trim, f, at, w.s0 - c, w.s1 + c, w.z1, w.z1 + 0.5, 0, 0.1);           // head casing
-  faceBox(trim, f, at, w.s0 - c - 0.08, w.s1 + c + 0.08, w.z1 + 0.5, w.z1 + 0.6, 0, 0.16); // cap
+  const hd = w.head || 0.6;                                                        // head trim height above the frame
+  faceBox(trim, f, at, w.s0 - c, w.s1 + c, w.z1, w.z1 + hd - 0.1, 0, 0.1);         // head casing
+  faceBox(trim, f, at, w.s0 - c - 0.08, w.s1 + c + 0.08, w.z1 + hd - 0.1, w.z1 + hd, 0, 0.16); // cap
   faceBox(trim, f, at, w.s0 - c, w.s0, w.z0, w.z1, 0, 0.1);
   faceBox(trim, f, at, w.s1, w.s1 + c, w.z0, w.z1, 0, 0.1);
   faceBox(trim, f, at, w.s0 - c - 0.12, w.s1 + c + 0.12, w.z0 - 0.17, w.z0, 0, 0.24); // sill
@@ -268,11 +269,12 @@ const E = D.eastBlock, W = D.westBlock;
   // rake board; boxed eaves on both sides that turn the corner as short returns, each over a small frieze block.
   const C = D.gableTrim, t = obj(EX('Envelope'), 'East block cornice, rakes and returns', 'trim', { source: 'rear photo (Dec 2026); A201 A2 profile' });
   const band = (o0, o1, xa, xb, y0, y1) => extrude(t, [[xa, zb(xa) + o0], [rc, E.ridgeInner + o0], [xb, zb(xb) + o0], [xb, zb(xb) + o1], [rc, E.ridgeInner + o1], [xa, zb(xa) + o1]], y0, y1, alongY);
-  const y1 = E.y1, xa = E.x0 - C.rakeStart, xb = E.x1 + C.rakeStart;
-  band(-C.rakeBoard, -0.3, E.x0, E.x1, y1, y1 + 0.1);                 // flat rake board on the wall
-  band(-0.62, -0.3, xa, xb, y1, y1 + 0.32);                            // bed moulding
-  band(-0.4, dz - 0.05, xa, xb, y1, y1 + C.rakeProj);                  // rake soffit and fascia (covers the roof edge)
-  band(dz - 0.28, dz + 0.08, xa, xb, y1 + C.rakeProj - 0.05, y1 + C.rakeProj + 0.1); // crown
+  const y1 = E.y1, xo = (E.wallTop - C.rakeDrop - C.eaveZ[2]) / p;           // rake bottom meets the return top this far outside the wall
+  const xa = E.x0 - xo, xb = E.x1 + xo;                                          // the rake ends sit on the returns
+  const zr = C.eaveZ[2], rake = [[xe0, zb(xe0) + dz], [rc, E.ridgeInner + dz], [xe1, zb(xe1) + dz], [xe1, zr], [xb, zr], [rc, E.ridgeInner - C.rakeDrop], [xa, zr], [xe0, zr]];
+  extrude(t, rake, y1, y1 + C.rakeProj, alongY);                                // rake soffit and fascia, cut level on the returns (covers the roof edge)
+  band(dz - 0.24, dz, xe0, xe1, y1 + C.rakeProj, y1 + C.rakeProj + 0.1);       // crown
+  band(-C.rakeDrop, -C.rakeDrop + 0.12, E.x0, E.x1, y1, y1 + 0.2);              // bed moulding at the wall
   const [z0, z1, z2] = C.eaveZ; // bed / soffit bottom, corona bottom, corona top
   for (const side of [-1, 1]) {
     const xw = side < 0 ? E.x0 : E.x1, out = (d) => xw + side * d, ys = side < 0 ? W.y1 : E.y0 - E.rakeOverhang;
