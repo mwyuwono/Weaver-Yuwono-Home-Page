@@ -350,9 +350,6 @@ const E = D.eastBlock, W = D.westBlock;
   const C = D.oldChimney;
   const g = obj(EX('Envelope'), 'Existing chimney near the garage (kept): stops under the eave frieze', 'brick', { source: 'A104 poché; IMG_0429, Image 38; rear photo Dec 2026' });
   box(g, C.x0, C.x1, C.y0, C.y1, 0, C.top);
-  const x = obj(PR('Chimney'), 'Old chimney extension above the roof (code minimum; to confirm)', 'brick', { source: 'decision Nov 2026' });
-  box(x, C.x0, C.x1, C.y0, C.y1, C.top, C.extTop - 0.35);
-  box(x, C.x0 - 0.15, C.x1 + 0.15, C.y0, C.y1 + 0.15, C.extTop - 0.35, C.extTop);
 }
 for (const w of D.winExisting) addWindow(w.removed ? RM('Openings') : EX('Openings'), w);
 for (const v of D.ventsExisting) {

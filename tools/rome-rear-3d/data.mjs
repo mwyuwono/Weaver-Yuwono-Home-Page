@@ -73,7 +73,7 @@ export const garage = { // 111 garage + 110 storage wing [A101; field marks Imag
   overhang: 1.17,     // ~14" [field]
   frieze: 0.54,       // 6.5" [field]
 };
-export const oldChimney = { x0: 18.3, x1: 20.53, y0: 29.86, y1: 31.34, top: 22.47, extTop: 34.0 }; // existing brickwork stops under the eave frieze, which runs on past it [Matt, Dec 2026 photo]; extTop: proposed extension to the code minimum (2 ft above the roof within 10 ft) [decision Nov 2026; to confirm]. Existing brickwork [A104 poché]; top out of frame in the photos,
+export const oldChimney = { x0: 18.3, x1: 20.53, y0: 29.86, y1: 31.34, top: 22.47 }; // existing brickwork stops under the eave frieze, which runs on past it [Matt, Dec 2026 photo]; not extended in the renovation [Matt, Dec 10 2026]. Existing brickwork [A104 poché]; top out of frame in the photos,
 // set to the code minimum: 2 ft above the west-block ridge (within 10 ft) [decision Nov 2026]
 
 // existing openings: s = along the wall (x for north faces, y for east/west faces); z = bottom/top of the opening
