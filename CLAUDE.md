@@ -131,6 +131,12 @@ Editable model of the Rome house rear (existing) with the proposed porch, rear e
   loose planting, zinc or terra cotta planters, murals removed and walls parged; both chimneys clear the roof (code).
   The model now has the approved walled garden and the 109 openings lowered ~0.5 ft to the photos. Open conflict: the
   photos show the 110 doors ~3.4 ft wide against 2.4/2.7 ft on the sheets.
+- **Rear gable trim and 109 door (Dec 2026).** Existing trim follows Matt's rear photo (Dec 2026): open pediment (shingles run
+  unbroken under the gable; no horizontal cornice, no corner boards), deep raking cornice over a flat rake board, boxed side
+  eaves turning the corners as short returns over frieze blocks; the west block's rear eave has a deep frieze and cream gutter
+  (`gableTrim`, `westEave` in data.mjs). Proposed: the 109 window / door / window wall is infilled and gets the Dutch door with a
+  transom drawn in A201 A2 (`dutchDoor`; west jamb assumed from a symmetric 3 × 3 upper leaf). Open conflict: the photo puts
+  the cornice ~0.5–0.8 ft higher above the second-floor window heads than the sheet heights do.
 - **Retaining walls and grade (Nov 2026).** Wall heights are Matt's tape measurements (north wall 9 ft at the gate end to
   14 ft at the east corner, 5 ft board fence above; east wall steps 14 / ~10.5 / 4'7"→2'7" to four steps). A104's 7'-6"
   was wrong. Ground beyond the wall is approximate, from Google Earth 2 m contours (evidence and the album findings are in
