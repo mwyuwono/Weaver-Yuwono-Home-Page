@@ -356,8 +356,9 @@ window.WY_PROJECTS = [
       alt: 'Andover Trask canvas totes with leather handles and contrasting bases'
     },
     hero: {
-      src: '../assets/images/andover-trask-maker-1536.jpg',
-      srcset: '../assets/images/andover-trask-maker-900.jpg 900w, ../assets/images/andover-trask-maker-1536.jpg 1536w',
+      src: '../assets/images/andover-trask-hero-fallback-1600.webp',
+      srcset: '../assets/images/andover-trask-hero-fallback-900.webp 900w, ../assets/images/andover-trask-hero-fallback-1600.webp 1600w, ../assets/images/andover-trask-hero-fallback-2560.webp 2560w',
+      sizes: '100vw',
       alt: 'Matt Weaver stitching a canvas tote handle at an industrial sewing machine, with a finished tote behind him',
     },
     features: [

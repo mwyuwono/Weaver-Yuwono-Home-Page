@@ -1,0 +1,19 @@
+{
+  "name": "andover-hero",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "2.5D parallax hero for the Andover Trask case page; builds into projects/andover-trask/hero/",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "tsc --noEmit && rm -rf ../../projects/andover-trask/hero && esbuild src/main.ts --bundle --splitting --format=esm --minify --target=es2020 --outdir=../../projects/andover-trask/hero --entry-names=hero --chunk-names=[name]-[hash]"
+  },
+  "dependencies": {
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "@types/three": "0.187.0",
+    "esbuild": "0.25.0",
+    "typescript": "5.6.3"
+  }
+}

@@ -45,6 +45,26 @@
 }
 [data-project="andover-trask"] .case-hero figcaption { padding: 0 var(--at-gutter); }
 
+/* Parallax hero (hero/hero.js): a WebGL canvas fades in over the photo. The photo takes the same 7.5% overscan
+   as the 3D planes so nothing jumps. The media query matches the one in tools/andover-hero/src/main.ts. */
+[data-project="andover-trask"] .at-hero-stage { position: relative; overflow: hidden; }
+[data-project="andover-trask"] .at-hero-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 300ms ease;
+}
+[data-project="andover-trask"] .at-hero-canvas.is-ready { opacity: 1; }
+@media (min-width: 768px) and (min-aspect-ratio: 17/20) and (prefers-reduced-motion: no-preference) {
+  [data-project="andover-trask"] .at-hero-stage img { transform: scale(1.075); }
+}
+@media (max-width: 767px), (max-aspect-ratio: 17/20) {
+  [data-project="andover-trask"] .case-hero img { object-position: 58% 35%; }
+}
+
 /* Section headings: sentence-case display type under a line of stitching. */
 [data-project="andover-trask"] .case-section { padding-top: 88px; }
 [data-project="andover-trask"] .case-heading {

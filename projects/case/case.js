@@ -159,7 +159,7 @@
   // Hero
   if (p.hero) {
     const fig = el('figure', 'case-hero');
-    const i = img(p.hero.src, p.hero.alt, p.hero.srcset, '(max-width: 1100px) 100vw, 1040px');
+    const i = img(p.hero.src, p.hero.alt, p.hero.srcset, p.hero.sizes || '(max-width: 1100px) 100vw, 1040px');
     i.loading = 'eager';
     fig.append(i);
     if (p.hero.caption) fig.append(el('figcaption', null, p.hero.caption));

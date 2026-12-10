@@ -5,6 +5,7 @@ landing-assets/backup/
 tools/cottage-3d/node_modules
 __pycache__/
 tools/cottage-3d/qa/out
+tools/andover-hero/node_modules
 .DS_Store
 
 # Rome rear 3D: dependencies and generated model/renders
