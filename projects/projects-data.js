@@ -112,9 +112,9 @@ window.WY_PROJECTS = [
       alt: 'The Rome house: gray shingle with steep gables, below the city clock tower'
     },
     hero: {
-      src: '../assets/images/rome-thumb-1536.jpg',
-      srcset: '../assets/images/rome-thumb-900.jpg 900w, ../assets/images/rome-thumb-1536.jpg 1536w',
-      alt: 'Rendering of the house from the street: gray shingle walls, steep gables and an arched front door, with the city clock tower behind',
+      src: '../assets/images/rome-house-street-1536.webp',
+      srcset: '../assets/images/rome-house-street-900.webp 900w, ../assets/images/rome-house-street-1536.webp 1536w',
+      alt: 'Photo of the house from the street: gray shingle walls, a dormered cedar-shake roof and an arched front door, with the brick and white clock tower behind',
       caption: 'The town’s historic clock tower rises behind our house.'
     },
     features: [
