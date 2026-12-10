@@ -120,6 +120,10 @@ Editable model of the Rome house rear (existing) with the proposed porch, rear e
 - **Workflow.** Edit dimensions in `data.mjs` (each tagged with its source) → `node build.mjs` (writes `out/rome-rear.glb`,
   root scaled to metres, groups Existing / Proposed / Removed, plus `out/checks.json`) → `./render.sh` (needs the static
   server on 8765) → `node review.mjs` (review PDF in `.claude/preview/rome-rear/`). `node_modules/` (three 0.187) and `out/` are gitignored.
+- **Cloud renders.** `render.sh` needs macOS Chrome. In the cloud, open `viewer.html` with Playwright at the photo's pixel size
+  (`view=photo&cam=<name>&mode=existing|proposed&clay=1`; add `&near=<ft>` when the camera stands behind the north wall).
+  No ImageMagick there: use Pillow. Restart the static server if the connection is refused. Backlog: move the ad hoc
+  Playwright screenshot script into this folder.
 - **Decisions (Nov 2026).** A104 governs the porch column spacing (A201 A2 is superseded). The circular courtyard planter is
   removed in the renovation. Exposed chimney with tapered shoulders per A201; all-brick surround and hearth on the
   fireplace centreline. The west-block roof is reconstructed from photos; the garden is conceptual.
@@ -131,6 +135,9 @@ Editable model of the Rome house rear (existing) with the proposed porch, rear e
   loose planting, zinc or terra cotta planters, murals removed and walls parged; both chimneys clear the roof (code).
   The model now has the approved walled garden and the 109 openings lowered ~0.5 ft to the photos. Open conflict: the
   photos show the 110 doors ~3.4 ft wide against 2.4/2.7 ft on the sheets.
+  Solve a cropped or perspective-corrected photo (e.g. AI-cleaned) with `camera-solve.mjs --shift`; the viewer applies `shiftPx`
+  as a lens shift. Before changing the model to fit an AI-cleaned photo, check the same element against a real photo through its
+  solved camera (the west roof was confirmed this way against IMG_0429). The clay slider "after" uses `cameras/rear-before`.
 - **Rear gable trim and 109 door (Dec 2026).** Existing trim follows Matt's rear photo (Dec 2026): open pediment (shingles run
   unbroken under the gable; no horizontal cornice, no corner boards), deep raking cornice over a flat rake board, boxed side
   eaves turning the corners as short returns over frieze blocks; the west block's rear eave has a deep frieze and cream gutter
