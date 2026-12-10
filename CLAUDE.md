@@ -150,7 +150,7 @@ Editable model of the Rome house rear (existing) with the proposed porch, rear e
 - **Exterior finishes for renderings (Matt, Dec 2026; don't re-ask).** Palette as in Nov 2026 (front photo): taupe shingles
   #6f675d, greige trim, columns, railings and parapet #aca597, soft red brick (new chimney, porch floor and steps). Roofs: cedar
   shakes everywhere except the porch addition, which is charcoal standing-seam metal. 109 Dutch door: wrought-iron near black.
-  Courtyard: the approved walled-garden language. Reference image: `rome-courtyard-proposed-v2`. Gemini prompt for the
+  Courtyard: the walled-garden language, mature, layered and moody (wording in `slider-after-clay-only.txt`); no utility poles or wires. Reference image: `rome-courtyard-proposed-v2`. Gemini prompt for the
   slider "after": `ai/prompts/slider-after.txt`.
 - **Retaining walls and grade (Nov 2026).** Wall heights are Matt's tape measurements (north wall 9 ft at the gate end to
   14 ft at the east corner, 5 ft board fence above; east wall steps 14 / ~10.5 / 4'7"→2'7" to four steps). A104's 7'-6"
