@@ -26,6 +26,21 @@ const SEAM_RUN = 60;
 /** Length (inches) of the ramp that replaces a retaining-wall step beyond the end of the wall. */
 const BANK_RAMP = 110;
 
+/** Baked contact occlusion of the ground beside the house: strongest at the foundation, easing out over ~5 ft (plan inches in). */
+function contactAo(footprint: Vec2[][], x: number, z: number): number {
+  let d = Infinity;
+  for (const poly of footprint) {
+    for (let i = 0; i < poly.length; i++) {
+      const [ax, az] = poly[i], [bx, bz] = poly[(i + 1) % poly.length];
+      const vx = bx - ax, vz = bz - az, l2 = vx * vx + vz * vz;
+      const t = l2 > 0 ? Math.max(0, Math.min(1, ((x - ax) * vx + (z - az) * vz) / l2)) : 0;
+      d = Math.min(d, Math.hypot(x - (ax + t * vx), z - (az + t * vz)));
+    }
+  }
+  const u = Math.min(1, d / 60); // 60" falloff
+  return 0.62 * (1 - u) * (1 - u);
+}
+
 /** Linear interpolation in a [z, Y] profile sorted from high z to low z; clamps beyond its ends. */
 function profileY(p: Vec2[], z: number): number {
   if (z >= p[0][0]) return p[0][1];
@@ -121,13 +136,15 @@ export function buildTerrain(data: HouseData, m: Materials, centre: THREE.Vector
   const all = footprint.flat();
   const xsAll = all.map((p) => p[0]), zsAll = all.map((p) => p[1]);
   const mg = data.site.margin, t = data.site.terrain;
-  const xs = refine([Math.min(...xsAll) - mg, Math.max(...xsAll) + mg, ...xsAll, t.stepX, t.stepX - SEAM_EASE, t.stepX + SEAM_EASE, ...data.site.retainingWalls.flatMap((w) => w.outline.map((q) => q[0]))], 100);
+  const xs = refine([Math.min(...xsAll) - mg, Math.max(...xsAll) + mg, ...xsAll, t.stepX, t.stepX - SEAM_EASE, t.stepX + SEAM_EASE, ...data.site.retainingWalls.flatMap((w) => w.outline.map((q) => q[0]))], 48);
   const zs = refine([Math.min(...zsAll) - mg, Math.max(...zsAll) + mg, ...zsAll, ...t.left.map((p) => p[0]), ...t.right.map((p) => p[0]), ...data.site.retainingWalls.flatMap((w) => w.outline.map((q) => q[1])), grade.seamRearZ + SEAM_RUN].filter((z) => Math.abs(z) < 2000), 100);
 
   const pos: number[] = [];
+  const ao: number[] = [];
   const vertex = (x: number, z: number, xr: number) => {
     const y = grade.y(x, z, xr);
     pos.push(x * IN, y * IN, z * IN);
+    ao.push(contactAo(footprint, x, z));
   };
   const edge: [number, number, number][] = []; // border vertices for the skirt (x, z, y inches)
   for (let i = 0; i < xs.length - 1; i++) {
@@ -149,10 +166,11 @@ export function buildTerrain(data: HouseData, m: Materials, centre: THREE.Vector
     const [a, c] = [edge[k], edge[k + 1]];
     const lo = (p: [number, number, number]): number[] => [p[0] * IN, (p[2] - SKIRT_DEPTH) * IN, p[1] * IN];
     const hi = (p: [number, number, number]): number[] => [p[0] * IN, p[2] * IN, p[1] * IN];
-    for (const v of [hi(a), lo(a), hi(c), hi(c), lo(a), lo(c)]) pos.push(...v);
+    for (const v of [hi(a), lo(a), hi(c), hi(c), lo(a), lo(c)]) { pos.push(...v); ao.push(0); }
   }
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  geo.setAttribute('aoBake', new THREE.Float32BufferAttribute(ao, 1));
   geo.computeVertexNormals(); // non-indexed: one flat normal per triangle (per-vertex finite differences smeared across the grade steps)
   const mat = terrainMaterial(m, centre);
   mat.side = THREE.DoubleSide; // skirt winding differs by border side

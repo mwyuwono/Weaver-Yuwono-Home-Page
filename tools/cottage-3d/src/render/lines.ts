@@ -24,6 +24,9 @@ import { LineSegments2 } from 'three/examples/jsm/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/examples/jsm/lines/LineSegmentsGeometry.js';
 import { IN } from '../units';
 
+/** Crease outlines are off: forms read by tonal planes, directional light and shade. Set true to restore the graphite linework. */
+export const LINES_ENABLED = false;
+
 export type LineTierName = 'primary' | 'secondary' | 'hairline';
 
 export interface LineTierStyle {

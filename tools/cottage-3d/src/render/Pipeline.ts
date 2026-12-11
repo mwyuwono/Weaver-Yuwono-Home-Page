@@ -79,7 +79,7 @@ export class Pipeline {
 
     r.info.reset();
     r.setRenderTarget(this.target);
-    r.setClearColor(0xffffff, 1); // bare paper: the wash is a multiplier on this
+    r.setClearColor(0x000000, 0); // empty = sweep shows through (premultiplied)
     r.clear();
     r.render(scene, camera);
     this.uniforms.tWash.value = this.target.texture;

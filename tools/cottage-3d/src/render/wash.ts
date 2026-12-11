@@ -94,9 +94,9 @@ export class WashMaterial extends THREE.MeshLambertMaterial {
       uSunDir: sunDirection,
     });
     const defines = `#define DETAIL_${(s.detail ?? 'none').toUpperCase()}\n${this.fade ? '#define FADE\n' : ''}`;
-    shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 vWPos;')
-      .replace('#include <project_vertex>', '#include <project_vertex>\nvWPos = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+    shader.vertexShader = defines + shader.vertexShader
+      .replace('#include <common>', `#include <common>\nvarying vec3 vWPos;\n#ifdef FADE\nattribute float aoBake;\nvarying float vAo;\n#endif`)
+      .replace('#include <project_vertex>', '#include <project_vertex>\nvWPos = (modelMatrix * vec4(transformed, 1.0)).xyz;\n#ifdef FADE\nvAo = aoBake;\n#endif');
     shader.fragmentShader = defines + shader.fragmentShader
       .replace('#include <common>', `#include <common>\n${FRAGMENT_PARS}`)
       .replace('#include <opaque_fragment>', FRAGMENT_MAIN)
@@ -111,11 +111,15 @@ export class WashMaterial extends THREE.MeshLambertMaterial {
 
 const FRAGMENT_PARS = /* glsl */ `
 varying vec3 vWPos;
+#ifdef FADE
+varying float vAo;
+#endif
 uniform vec3 uLit, uShade, uSunDir;
 uniform float uInk, uPoche;
 uniform vec4 uParams; // x shade range, y shadow weight, z mottle, w seam period (ft)
 uniform vec4 uFade;   // ground fade: centre xz, start, end
 ${NOISE}
+const vec3 TAUPE_REL = vec3(0.769, 0.745, 0.718); // #beb8b0 / model base #f7f7f5
 const vec3 INK_MUL = vec3(0.52, 0.53, 0.55); // a hairline darkens the wash towards graphite
 const vec3 SHADOW_VEIL = vec3(0.855, 0.868, 0.888); // full cast shadow, as a multiplier (scaled by the material's shadow weight)
 
@@ -178,8 +182,16 @@ const FRAGMENT_MAIN = /* glsl */ `
 
   float a = diffuseColor.a;
   #ifdef FADE
-  float away = smoothstep(uFade.z, uFade.w, distance(p.xz, uFade.xy));
-  col = mix(col, vec3(1.0), away); // fade in pigment, not alpha: the ground stays opaque
+  {
+    // Ground: the studio sweep itself is the ground. This opaque, depth-writing surface only lays a neutral-taupe cast
+    // shadow (soft shadow map) plus a baked contact occlusion around the footprint, as premultiplied coverage.
+    float castSh = (1.0 - smoothstep(0.15, 0.85, shadow)) * 0.78;
+    float bank = 0.4 * (1.0 - smoothstep(0.55, 0.9, wn.y)); // steep banks / skirt read a touch darker
+    float cover = 1.0 - (1.0 - castSh) * (1.0 - vAo) * (1.0 - bank);
+    cover *= 1.0 - smoothstep(uFade.z, uFade.w, distance(p.xz, uFade.xy));
+    col = TAUPE_REL * cover; // #bfb8b0 over the model base, premultiplied
+    a = cover;
+  }
   #endif
   gl_FragColor = vec4(col, a);
 }
