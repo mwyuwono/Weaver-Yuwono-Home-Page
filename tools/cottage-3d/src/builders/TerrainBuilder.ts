@@ -38,8 +38,8 @@ function contactAo(footprint: Vec2[][], x: number, z: number): number {
       d = Math.min(d, Math.hypot(x - (ax + t * vx), z - (az + t * vz)));
     }
   }
-  const u = Math.min(1, d / 60); // 60" falloff
-  return 0.62 * (1 - u) * (1 - u);
+  const u = Math.min(1, d / 36); // tight: a hairline of contact, so the cast shadow carries the direction
+  return 0.2 * (1 - u) * (1 - u);
 }
 
 /**

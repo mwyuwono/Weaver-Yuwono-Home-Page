@@ -6,7 +6,7 @@
  * Material distinctions come from value and the ink hierarchy, not from realistic surfaces or hatch textures.
  */
 import { DoubleSide } from 'three';
-import { WashMaterial, lookUniform, type WashSpec } from './render/wash';
+import { WashMaterial, type WashSpec } from './render/wash';
 
 export interface Materials {
   siding: WashMaterial;
@@ -67,20 +67,10 @@ const SPECS: Record<keyof Materials, WashSpec> = {
   ground: { lit: '#f4f2eb', shade: '#e2e0d9', ink: 0.3, shadeRange: 0, shadowWeight: 0.7, mottle: 0.06 },
 };
 
-/** Review presets for the white paint (?look=a|b|c): lower white point, a real value step between siding and trim, stronger shading. */
-const PAINT_LOOKS: Record<string, { siding: [string, string]; trim: [string, string]; sash: [string, string]; range: number; look: [number, number] }> = {
-  a: { siding: ['#e9e9e6', '#cfcfcc'], trim: ['#f4f4f1', '#dcdcd9'], sash: ['#f4f4f1', '#dcdcd9'], range: 0.7, look: [1.6, 1.2] },
-  b: { siding: ['#e2e2df', '#c4c4c1'], trim: ['#f6f6f3', '#d4d4d0'], sash: ['#f6f6f3', '#d4d4d0'], range: 0.85, look: [2.4, 1.35] },
-  c: { siding: ['#dcdcd8', '#b9b9b6'], trim: ['#f8f8f5', '#cacac6'], sash: ['#f8f8f5', '#cacac6'], range: 1.0, look: [3.2, 1.5] },
-};
-const paintKey = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('look') : null;
-const paint = paintKey ? PAINT_LOOKS[paintKey] : undefined;
-if (paint) {
-  Object.assign(SPECS.siding, { lit: abs(paint.siding[0]), shade: abs(paint.siding[1]), shadeRange: paint.range });
-  Object.assign(SPECS.trim, { lit: abs(paint.trim[0]), shade: abs(paint.trim[1]), shadeRange: paint.range });
-  Object.assign(SPECS.sash, { lit: abs(paint.sash[0]), shade: abs(paint.sash[1]), shadeRange: paint.range });
-  lookUniform.value.set(...paint.look);
-}
+// White paint (approved look B): a lower white point, a clear value step from siding up to trim, and stronger shading.
+Object.assign(SPECS.siding, { lit: abs('#e2e2df'), shade: abs('#c4c4c1'), shadeRange: 0.85 });
+Object.assign(SPECS.trim, { lit: abs('#f6f6f3'), shade: abs('#d4d4d0'), shadeRange: 0.85 });
+Object.assign(SPECS.sash, { lit: abs('#f6f6f3'), shade: abs('#d4d4d0'), shadeRange: 0.85 });
 
 function createMaterials(): Materials {
   const out = {} as Materials;

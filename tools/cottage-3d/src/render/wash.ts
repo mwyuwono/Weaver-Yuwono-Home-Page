@@ -37,11 +37,8 @@ export interface WashSpec {
   castShadow?: boolean;
 }
 
-/** Shadow-strength presets for review (?shadow=1|2|3): x = cast-shadow veil multiplier, y = shading-range multiplier. */
-const LOOKS: Record<string, [number, number]> = { '1': [1, 1], '2': [2.1, 1.3], '3': [3.4, 1.6] };
-export const lookUniform = {
-  value: new THREE.Vector2(...(LOOKS[(typeof location !== 'undefined' && new URLSearchParams(location.search).get('shadow')) || '1'] ?? [1, 1])),
-};
+/** Shadow strength (approved look B): x = cast-shadow veil multiplier on the model, y = shading-range multiplier. */
+export const lookUniform = { value: new THREE.Vector2(2.4, 1.35) };
 
 /** Direction towards the sun, shared by every wash (set by addLights). */
 export const sunDirection = { value: new THREE.Vector3(0, 1, 0) };
