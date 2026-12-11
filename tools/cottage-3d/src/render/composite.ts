@@ -1,13 +1,10 @@
 /**
- * Paper pass: the wash (a pigment multiplier over bare paper) is laid on the
- * paper, with fine grain, faint mottling, wash granulation that settles into
- * the grain like real pigment, and a soft vignette.
+ * Sweep pass: the model's flat colour is laid over a matte, untextured warm-greige studio sweep (a subtle vertical/radial gradient). No grain, mottling or vignette.
  *
  * Ink is NOT drawn here: geometry-derived vector linework (render/lines.ts)
  * already draws the outlines in the main pass, so this shader never does
  * edge detection, pigment pooling, sliver rejection or supersampled tent
- * filtering. Paper grain is fixed in SCREEN space (the sheet does not move
- * when the model orbits).
+ * filtering.
  */
 import { NOISE } from './glsl';
 
@@ -19,27 +16,20 @@ void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }
 export const PAPER_FRAGMENT = /* glsl */ `
 precision highp float;
 uniform sampler2D tWash;
-uniform float uDpr;
 varying vec2 vUv;
 ${NOISE}
 
-const vec3 PAPER = vec3(0.941, 0.933, 0.906); // #f0eee7, between the case page's paper and background
+// Model base: a wash of 1.0 is this off-white (trim #f7f7f5); the model sits on the sweep, not multiplied by it.
+const vec3 MODEL = vec3(0.969, 0.969, 0.961);
+// Studio sweep: matte, untextured; #cfc5ab near the upper centre easing to #ddd5bf toward the lower edges (mid ~#d6cdb6): the siding paint (#eae5d6), deepened.
+const vec3 SWEEP_TOP = vec3(0.812, 0.773, 0.671);
+const vec3 SWEEP_LOW = vec3(0.867, 0.835, 0.749);
 
 void main() {
-  vec2 uv = vUv;
-  vec3 wash = texture2D(tWash, uv).rgb; // pigment multiplier over bare paper
-  vec2 css = gl_FragCoord.xy / uDpr;
-
-  // paper: grain (screen space, fixed), mottling and granulation
-  float grain = 0.55 * vnoise2(css * 1.1) + 0.3 * vnoise2(css * 2.7 + 11.0) + 0.15 * hash12(floor(gl_FragCoord.xy));
-  float mottle = vnoise2(css * 0.006 + 3.0) * 0.6 + vnoise2(css * 0.02) * 0.4;
-  vec3 paper = PAPER * (1.0 + (grain - 0.5) * 0.016 + (mottle - 0.5) * 0.04);
-  wash = 1.0 - (1.0 - wash) * (0.93 + 0.14 * grain);
-
-  vec3 col = paper * wash;
-
-  vec2 q = (uv - 0.5) * vec2(1.0, 0.92);
-  col *= 1.0 - 0.07 * smoothstep(0.3, 0.85, length(q));
-  gl_FragColor = vec4(col, 1.0);
+  vec4 w = texture2D(tWash, vUv); // premultiplied: rgb = pigment x coverage, a = coverage
+  vec2 q = (vUv - vec2(0.5, 0.82)) * vec2(0.85, 1.0);
+  vec3 sweep = mix(SWEEP_TOP, SWEEP_LOW, smoothstep(0.0, 1.0, length(q)));
+  sweep += (hash12(gl_FragCoord.xy) - 0.5) / 255.0; // sub-LSB dither only, to keep the gradient from banding
+  gl_FragColor = vec4(w.rgb * MODEL + sweep * (1.0 - w.a), 1.0);
 }
 `;

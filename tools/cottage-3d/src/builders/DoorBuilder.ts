@@ -13,7 +13,7 @@ import { openingFrame } from './openingFrame';
 import { addCasing, addSash } from './WindowBuilder';
 
 /** Six raised panels (2 across x 3 high) on a slab, both faces. */
-function addPanelLeaf(b: GeometryBatch, mat: THREE.Material, w: number, h: number, thick: number): void {
+function addPanelLeaf(b: GeometryBatch, mat: THREE.Material, w: number, h: number, thick: number, panelMat: THREE.Material = mat): void {
   const y0 = 0.75, lh = h - 2.75;
   b.box(mat, [w, lh, thick], [0, y0 + lh / 2, 0]);
   const stile = 4.5, rail = 5;
@@ -22,7 +22,7 @@ function addPanelLeaf(b: GeometryBatch, mat: THREE.Material, w: number, h: numbe
     for (let r = 0; r < 3; r++) {
       const x = -w / 2 + stile + pw / 2 + c * (pw + stile);
       const y = y0 + rail + ph / 2 + r * (ph + rail);
-      for (const face of [-1, 1]) b.box(mat, [pw, ph, 0.5], [x, y, face * (thick / 2 + 0.2)]);
+      for (const face of [-1, 1]) b.box(panelMat, [pw, ph, 0.5], [x, y, face * (thick / 2 + 0.2)]);
     }
   }
 }
@@ -54,7 +54,7 @@ function buildTemplate(op: Opening, m: Materials, c: Trim['casing'], s: Trim['do
   b.box(m.trim, [w, 1, 6], [0, 0.5, 0]); // threshold
 
   if (front) {
-    addPanelLeaf(b, m.door, w - 4, head, 1.75);
+    addPanelLeaf(b, m.door, w - 4, head, 1.75, m.doorRecess);
     addCasing(b, m, c, w, 0, head, half, 1, false);
     addSurround(b, m, s, half);
     addCasing(b, m, c, w, 0, head, -half, -1, false); // interior side

@@ -8,7 +8,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { HouseData, Level, LevelId } from '../data/schema';
 import { materials as m } from '../materials';
-import { buildTierLines, dedupeTierSegments, type LineTierName, type TierSegments } from '../render/lines';
+import { LINES_ENABLED, buildTierLines, dedupeTierSegments, type LineTierName, type TierSegments } from '../render/lines';
 import { classifyEdge, lineExtraction, PlaneIndex, type LineData } from '../render/edgeClassify';
 import type { BakedTier, LineSets } from '../render/bakedLines';
 import { IN } from '../units';
@@ -107,6 +107,7 @@ function classifyLinework(groups: THREE.Group[]): LineSets {
 /** Add a fat-line object per tier to each group; returns the segment total. */
 function attachLinework(groups: THREE.Group[], sets: LineSets): number {
   let total = 0;
+  if (!LINES_ENABLED) return total;
   for (const group of groups) {
     for (const [tier, seg] of Object.entries(sets[group.name] ?? {}) as [LineTierName, BakedTier][]) {
       const lines = buildTierLines(seg, tier);

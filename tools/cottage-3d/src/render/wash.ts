@@ -37,6 +37,9 @@ export interface WashSpec {
   castShadow?: boolean;
 }
 
+/** Shadow strength (approved look B): x = cast-shadow veil multiplier on the model, y = shading-range multiplier. */
+export const lookUniform = { value: new THREE.Vector2(2.4, 1.35) };
+
 /** Direction towards the sun, shared by every wash (set by addLights). */
 export const sunDirection = { value: new THREE.Vector3(0, 1, 0) };
 
@@ -92,11 +95,12 @@ export class WashMaterial extends THREE.MeshLambertMaterial {
       uPoche: { value: s.poche ?? 0 },
       uFade: { value: new THREE.Vector4(...(this.fade ?? [0, 0, 1e5, 1e5])) },
       uSunDir: sunDirection,
+      uLook: lookUniform,
     });
     const defines = `#define DETAIL_${(s.detail ?? 'none').toUpperCase()}\n${this.fade ? '#define FADE\n' : ''}`;
-    shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 vWPos;')
-      .replace('#include <project_vertex>', '#include <project_vertex>\nvWPos = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+    shader.vertexShader = defines + shader.vertexShader
+      .replace('#include <common>', `#include <common>\nvarying vec3 vWPos;\n#ifdef FADE\nattribute float aoBake;\nattribute float shadeBake;\nvarying float vAo;\nvarying float vSh;\n#endif`)
+      .replace('#include <project_vertex>', '#include <project_vertex>\nvWPos = (modelMatrix * vec4(transformed, 1.0)).xyz;\n#ifdef FADE\nvAo = aoBake;\nvSh = shadeBake;\n#endif');
     shader.fragmentShader = defines + shader.fragmentShader
       .replace('#include <common>', `#include <common>\n${FRAGMENT_PARS}`)
       .replace('#include <opaque_fragment>', FRAGMENT_MAIN)
@@ -111,13 +115,19 @@ export class WashMaterial extends THREE.MeshLambertMaterial {
 
 const FRAGMENT_PARS = /* glsl */ `
 varying vec3 vWPos;
+#ifdef FADE
+varying float vAo;
+varying float vSh;
+#endif
 uniform vec3 uLit, uShade, uSunDir;
+uniform vec2 uLook;
 uniform float uInk, uPoche;
 uniform vec4 uParams; // x shade range, y shadow weight, z mottle, w seam period (ft)
 uniform vec4 uFade;   // ground fade: centre xz, start, end
 ${NOISE}
+const vec3 TAUPE_REL = vec3(0.558, 0.506, 0.442); // warm shadow #8a7d6c / model base #f7f7f5
 const vec3 INK_MUL = vec3(0.52, 0.53, 0.55); // a hairline darkens the wash towards graphite
-const vec3 SHADOW_VEIL = vec3(0.855, 0.868, 0.888); // full cast shadow, as a multiplier (scaled by the material's shadow weight)
+const vec3 SHADOW_VEIL = vec3(0.87, 0.835, 0.78); // warm taupe full cast shadow, as a multiplier (scaled by the material's shadow weight)
 
 /** Anti-aliased line through every integer of x, w = width as a fraction of the period. */
 float stripe(float x, float w) {
@@ -146,9 +156,9 @@ const FRAGMENT_MAIN = /* glsl */ `
   float facing = clamp(ndl, 0.0, 1.0);
   float t3 = facing * 3.0;
   float banded = min((floor(t3) + smoothstep(0.3, 0.7, fract(t3))) / 3.0, 1.0); // three soft bands
-  float tone = (1.0 - mix(facing, banded, 0.6)) * uParams.x;
+  float tone = min((1.0 - mix(facing, banded, 0.6)) * uParams.x * uLook.y, 1.0);
   // Cast shadow: a soft cool-grey veil laid over the wash (never a hard CG shadow), strongest where the surface is lit.
-  float veil = (1.0 - smoothstep(0.15, 0.85, shadow)) * uParams.y;
+  float veil = (1.0 - smoothstep(0.15, 0.85, shadow)) * uParams.y * uLook.x;
 
   vec3 col = mix(uLit, uShade, tone) * mix(vec3(1.0), SHADOW_VEIL, veil);
   col = 1.0 - (1.0 - col) * (1.0 + (fbm(p * 0.3) - 0.5) * uParams.z * 2.0); // pigment density
@@ -178,8 +188,17 @@ const FRAGMENT_MAIN = /* glsl */ `
 
   float a = diffuseColor.a;
   #ifdef FADE
-  float away = smoothstep(uFade.z, uFade.w, distance(p.xz, uFade.xy));
-  col = mix(col, vec3(1.0), away); // fade in pigment, not alpha: the ground stays opaque
+  {
+    // Ground: the studio sweep itself is the ground. This opaque, depth-writing surface only lays a neutral-taupe cast
+    // shadow (soft shadow map) plus a baked contact occlusion around the footprint, as premultiplied coverage.
+    float mapSh = (1.0 - smoothstep(0.15, 0.85, shadow));
+    float castSh = 1.0 - (1.0 - vSh * 0.62) * (1.0 - mapSh * 0.0);
+    float bank = 0.4 * (1.0 - smoothstep(0.55, 0.9, wn.y)); // steep banks / skirt read a touch darker
+    float cover = 1.0 - (1.0 - castSh) * (1.0 - vAo) * (1.0 - bank);
+    cover *= 1.0 - smoothstep(uFade.z, uFade.w, distance(p.xz, uFade.xy));
+    col = TAUPE_REL * cover; // #bfb8b0 over the model base, premultiplied
+    a = cover;
+  }
   #endif
   gl_FragColor = vec4(col, a);
 }
