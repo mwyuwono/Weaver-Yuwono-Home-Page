@@ -37,6 +37,12 @@ export interface WashSpec {
   castShadow?: boolean;
 }
 
+/** Shadow-strength presets for review (?shadow=1|2|3): x = cast-shadow veil multiplier, y = shading-range multiplier. */
+const LOOKS: Record<string, [number, number]> = { '1': [1, 1], '2': [2.1, 1.3], '3': [3.4, 1.6] };
+export const lookUniform = {
+  value: new THREE.Vector2(...(LOOKS[(typeof location !== 'undefined' && new URLSearchParams(location.search).get('shadow')) || '1'] ?? [1, 1])),
+};
+
 /** Direction towards the sun, shared by every wash (set by addLights). */
 export const sunDirection = { value: new THREE.Vector3(0, 1, 0) };
 
@@ -92,6 +98,7 @@ export class WashMaterial extends THREE.MeshLambertMaterial {
       uPoche: { value: s.poche ?? 0 },
       uFade: { value: new THREE.Vector4(...(this.fade ?? [0, 0, 1e5, 1e5])) },
       uSunDir: sunDirection,
+      uLook: lookUniform,
     });
     const defines = `#define DETAIL_${(s.detail ?? 'none').toUpperCase()}\n${this.fade ? '#define FADE\n' : ''}`;
     shader.vertexShader = defines + shader.vertexShader
@@ -116,6 +123,7 @@ varying float vAo;
 varying float vSh;
 #endif
 uniform vec3 uLit, uShade, uSunDir;
+uniform vec2 uLook;
 uniform float uInk, uPoche;
 uniform vec4 uParams; // x shade range, y shadow weight, z mottle, w seam period (ft)
 uniform vec4 uFade;   // ground fade: centre xz, start, end
@@ -151,9 +159,9 @@ const FRAGMENT_MAIN = /* glsl */ `
   float facing = clamp(ndl, 0.0, 1.0);
   float t3 = facing * 3.0;
   float banded = min((floor(t3) + smoothstep(0.3, 0.7, fract(t3))) / 3.0, 1.0); // three soft bands
-  float tone = (1.0 - mix(facing, banded, 0.6)) * uParams.x;
+  float tone = min((1.0 - mix(facing, banded, 0.6)) * uParams.x * uLook.y, 1.0);
   // Cast shadow: a soft cool-grey veil laid over the wash (never a hard CG shadow), strongest where the surface is lit.
-  float veil = (1.0 - smoothstep(0.15, 0.85, shadow)) * uParams.y;
+  float veil = (1.0 - smoothstep(0.15, 0.85, shadow)) * uParams.y * uLook.x;
 
   vec3 col = mix(uLit, uShade, tone) * mix(vec3(1.0), SHADOW_VEIL, veil);
   col = 1.0 - (1.0 - col) * (1.0 + (fbm(p * 0.3) - 0.5) * uParams.z * 2.0); // pigment density

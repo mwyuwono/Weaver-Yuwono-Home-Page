@@ -27,7 +27,7 @@ const ctx = await browser.newContext(mobile ? { viewport: { width: W, height: H 
 const page = await ctx.newPage();
 page.on('pageerror', (e) => console.log('ERR ' + e.message));
 page.on('console', (m) => { if (m.type() === 'error' || m.text().includes('cottage')) console.log(m.text()); });
-await page.goto(`http://localhost:${port}/index.html${mode === 'cam' ? '?cam=' + process.argv[5] : ''}`);
+await page.goto(`http://localhost:${port}/index.html${mode === 'cam' ? '?cam=' + process.argv[5] : (process.env.QS ? '?' + process.env.QS : '')}`);
 await page.waitForFunction(() => document.getElementById('cottage-loading')?.classList.contains('done'), null, { timeout: 240000 });
 await page.waitForTimeout(3500);
 const shot = (n) => page.screenshot({ path: out + prefix + '-' + n + '.png', timeout: 240000 });
