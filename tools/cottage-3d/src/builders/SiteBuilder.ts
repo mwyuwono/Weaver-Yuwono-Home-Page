@@ -80,10 +80,10 @@ function panelFace(
 
 /**
  * Front stoop (sheet A-501): landing and two steps between paneled plinths that stand at the front ends of two cheek
- * walls, treads in grey concrete, risers and plinths painted house-white (trim). Every dimension comes from data.site.stoop (see its note in meta.notes for the sources).
+ * walls, all painted trim. Every dimension comes from data.site.stoop (see its note in meta.notes for the sources).
  */
 function addStoop(b: GeometryBatch, st: Stoop, m: Materials): void {
-  const mat = m.trim, tread = m.concrete, cx = st.centerX, t = st.treadThick, pl = st.plinth, cp = st.coping, ch = st.cheek;
+  const mat = m.trim, tread = m.trim, cx = st.centerX, t = st.treadThick, pl = st.plinth, cp = st.coping, ch = st.cheek;
 
   // Landing and steps: each tread runs back to the riser of the one above; a body fills under it down to the buried base.
   let backZ = 0;

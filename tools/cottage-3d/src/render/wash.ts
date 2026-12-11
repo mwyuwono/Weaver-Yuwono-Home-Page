@@ -127,7 +127,7 @@ uniform vec4 uFade;   // ground fade: centre xz, start, end
 ${NOISE}
 const vec3 TAUPE_REL = vec3(0.558, 0.506, 0.442); // warm shadow #8a7d6c / model base #f7f7f5
 const vec3 INK_MUL = vec3(0.52, 0.53, 0.55); // a hairline darkens the wash towards graphite
-const vec3 SHADOW_VEIL = vec3(0.855, 0.868, 0.888); // full cast shadow, as a multiplier (scaled by the material's shadow weight)
+const vec3 SHADOW_VEIL = vec3(0.87, 0.835, 0.78); // warm taupe full cast shadow, as a multiplier (scaled by the material's shadow weight)
 
 /** Anti-aliased line through every integer of x, w = width as a fraction of the period. */
 float stripe(float x, float w) {
