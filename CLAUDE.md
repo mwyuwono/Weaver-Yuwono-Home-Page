@@ -120,6 +120,10 @@ Editable model of the Rome house rear (existing) with the proposed porch, rear e
 - **Workflow.** Edit dimensions in `data.mjs` (each tagged with its source) → `node build.mjs` (writes `out/rome-rear.glb`,
   root scaled to metres, groups Existing / Proposed / Removed, plus `out/checks.json`) → `./render.sh` (needs the static
   server on 8765) → `node review.mjs` (review PDF in `.claude/preview/rome-rear/`). `node_modules/` (three 0.187) and `out/` are gitignored.
+- **Cloud renders.** `render.sh` needs macOS Chrome. In the cloud, open `viewer.html` with Playwright at the photo's pixel size
+  (`view=photo&cam=<name>&mode=existing|proposed&clay=1`; add `&near=<ft>` when the camera stands behind the north wall).
+  No ImageMagick there: use Pillow. Restart the static server if the connection is refused. Backlog: move the ad hoc
+  Playwright screenshot script into this folder.
 - **Decisions (Nov 2026).** A104 governs the porch column spacing (A201 A2 is superseded). The circular courtyard planter is
   removed in the renovation. Exposed chimney with tapered shoulders per A201; all-brick surround and hearth on the
   fireplace centreline. The west-block roof is reconstructed from photos; the garden is conceptual.
@@ -128,9 +132,26 @@ Editable model of the Rome house rear (existing) with the proposed porch, rear e
   model from it. `render-ai.mjs` edits the photo with the OpenAI Images API, using the model render (plus the front photo for
   palette) as references; prompts are in `ai/prompts/`. Key: `OPENAI_API_KEY` in `~/.zshenv` (never print or commit it).
   Models: `gpt-image-2.6-flare` to iterate, `gpt-image-2.6-sunburst` for finals. Approved look: walled "secret garden",
-  loose planting, zinc or terra cotta planters, murals removed and walls parged; both chimneys clear the roof (code).
+  loose planting, zinc or terra cotta planters, murals removed and walls parged; the new porch chimney clears the roof (code).
   The model now has the approved walled garden and the 109 openings lowered ~0.5 ft to the photos. Open conflict: the
   photos show the 110 doors ~3.4 ft wide against 2.4/2.7 ft on the sheets.
+  Solve a cropped or perspective-corrected photo (e.g. AI-cleaned) with `camera-solve.mjs --shift`; the viewer applies `shiftPx`
+  as a lens shift. Before changing the model to fit an AI-cleaned photo, check the same element against a real photo through its
+  solved camera (the west roof was confirmed this way against IMG_0429). The clay slider "after" uses `cameras/rear-before`.
+- **Rear gable trim and 109 door (Dec 2026).** Existing trim follows Matt's rear photo (Dec 2026): open pediment (shingles run
+  unbroken under the gable; no horizontal cornice, no corner boards), deep raking cornice over a flat rake board, boxed side
+  eaves turning the corners as short returns over frieze blocks; the west block's rear eave has a deep frieze and cream gutter
+  (`gableTrim`, `westEave` in data.mjs). Proposed: the 109 window / door / window wall is infilled and gets the Dutch door with a
+  transom drawn in A201 A2 (`dutchDoor`; west jamb assumed from a symmetric 3 × 3 upper leaf). Gable geometry follows the
+  porch-addition DXF Matt sent (Dec 2026; on Drive, never committed) anchored to his tape: rake top 22.9 at the corners to
+  30.72 at the peak (≈10.6/12), flat rake board + projecting rake cornice, returns 22.5–22.9 over a cove and frieze block,
+  vents 1.66 × 2.33, flat 0.55 window casings. The old chimney stops under the west eave frieze, which runs on past it,
+  and is not extended in the renovation (Matt, Dec 2026).
+- **Exterior finishes for renderings (Matt, Dec 2026; don't re-ask).** Palette as in Nov 2026 (front photo): taupe shingles
+  #6f675d, greige trim, columns, railings and parapet #aca597, soft red brick (new chimney, porch floor and steps). Roofs: cedar
+  shakes everywhere except the porch addition, which is charcoal standing-seam metal. 109 Dutch door: wrought-iron near black.
+  Courtyard: the walled-garden language, mature, layered and moody (wording in `slider-after-clay-only.txt`); no utility poles or wires. Reference image: `rome-courtyard-proposed-v2`. Gemini prompt for the
+  slider "after": `ai/prompts/slider-after.txt`.
 - **Retaining walls and grade (Nov 2026).** Wall heights are Matt's tape measurements (north wall 9 ft at the gate end to
   14 ft at the east corner, 5 ft board fence above; east wall steps 14 / ~10.5 / 4'7"→2'7" to four steps). A104's 7'-6"
   was wrong. Ground beyond the wall is approximate, from Google Earth 2 m contours (evidence and the album findings are in

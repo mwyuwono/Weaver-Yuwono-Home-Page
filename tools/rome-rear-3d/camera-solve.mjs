@@ -1,4 +1,5 @@
-// Pinhole camera solver (dependency-free). Usage: node camera-solve.mjs <photo> [--k1] [--fix-f=<px>]
+// Pinhole camera solver (dependency-free). Usage: node camera-solve.mjs <photo> [--k1] [--shift] [--fix-f=<px>]
+// --shift also solves a principal-point offset (lens shift), for perspective-corrected photos whose verticals are plumb.
 // Reads cameras/<photo>.points.json: { width, height, points:[{label, xyz:[x,y,z] feet, px:[u,v]}] }
 // Writes cameras/<photo>.camera.json. Plan axes: x east, y north, z up (feet).
 import fs from 'node:fs';
@@ -6,14 +7,14 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 const dir = path.join(path.dirname(fileURLToPath(import.meta.url)), 'cameras');
 const name = process.argv[2];
-const useK1 = process.argv.includes('--k1');
+const useK1 = process.argv.includes('--k1'), useShift = process.argv.includes('--shift');
 const dropArg = (process.argv.find((a) => a.startsWith('--drop=')) || '').slice(7).split(';').filter(Boolean);
 const P = JSON.parse(fs.readFileSync(path.join(dir, `${name}.points.json`), 'utf8'));
 const pts = P.points.filter((p) => !p.exclude && !dropArg.includes(p.label)); // exclude:true = point kept for the overlay only
 const { width: Wd, height: Ht } = P;
 const cx = Wd / 2, cy = Ht / 2;
 
-// params: [x,y,z, yaw(rad, CCW from east), pitch, roll, f, k1]
+// params: [x,y,z, yaw(rad, CCW from east), pitch, roll, f, k1, shiftX, shiftY (px)]
 function basis(yaw, pitch, roll) {
   const f = [Math.cos(pitch) * Math.cos(yaw), Math.cos(pitch) * Math.sin(yaw), Math.sin(pitch)];
   const r0 = [Math.sin(yaw), -Math.cos(yaw), 0];
@@ -28,7 +29,7 @@ function project(p, xyz) {
   const d = [xyz[0] - p[0], xyz[1] - p[1], xyz[2] - p[2]];
   const zc = dot(d, f); if (zc < 0.05) return [1e6, 1e6];
   const xn = dot(d, r) / zc, yn = dot(d, u) / zc, r2 = xn * xn + yn * yn, k = 1 + p[7] * r2;
-  return [cx + p[6] * xn * k, cy - p[6] * yn * k];
+  return [cx + (p[8] || 0) + p[6] * xn * k, cy + (p[9] || 0) - p[6] * yn * k];
 }
 // A point has xyz (feet). A vertical line has vline:[x,y] (a plumb edge at that plan position) and px = any point on its image;
 // its residual is the perpendicular pixel distance from px to the projected line.
@@ -78,12 +79,12 @@ function gauss(M, b) {
 const hint = P.hint || { pos: [25, 50, 5], yawDeg: -90 };
 let rnd = 12345; const R = () => ((rnd = (rnd * 1664525 + 1013904223) >>> 0) / 4294967296);
 let best = null;
-const free = useK1 ? [0, 1, 2, 3, 4, 5, 6, 7] : [0, 1, 2, 3, 4, 5, 6];
+const free = [0, 1, 2, 3, 4, 5, 6, ...(useK1 ? [7] : []), ...(useShift ? [8, 9] : [])];
 for (let s = 0; s < 3000; s++) {
   const wide = s % 3 === 0 ? 3 : 1;
   const p0 = [hint.pos[0] + (R() - .5) * 30 * wide, hint.pos[1] + (R() - .5) * 30 * wide, 3 + R() * 8,
-    (hint.yawDeg + (R() - .5) * 80 * wide) * Math.PI / 180, (R() - .5) * 0.3, (R() - .5) * 0.1, Wd * (0.6 + R() * 1.0), 0];
-  const res = solve(p0, useK1 ? free.slice(0, 7) : free); // k1 added after
+    (hint.yawDeg + (R() - .5) * 80 * wide) * Math.PI / 180, (R() - .5) * 0.3, (R() - .5) * 0.1, Wd * (0.6 + R() * 1.0), 0, 0, 0];
+  const res = solve(p0, useK1 ? free.filter((i) => i !== 7) : free); // k1 added after
   if (!best || res.c < best.c) best = res;
 }
 if (useK1) best = solve(best.p, free);
@@ -98,7 +99,7 @@ const tgt = [p[0] + f[0] * 20, p[1] + f[1] * 20, p[2] + f[2] * 20];
 const out = {
   photo: name, width: Wd, height: Ht, position: p.slice(0, 3).map((v) => +v.toFixed(3)), target: tgt.map((v) => +v.toFixed(3)), up: u.map((v) => +v.toFixed(5)),
   yawDeg: +(p[3] * 180 / Math.PI).toFixed(3), pitchDeg: +(p[4] * 180 / Math.PI).toFixed(3), rollDeg: +(p[5] * 180 / Math.PI).toFixed(3),
-  focalPx: +p[6].toFixed(2), vfovDeg: +(2 * Math.atan(Ht / 2 / p[6]) * 180 / Math.PI).toFixed(3), k1: +p[7].toFixed(5),
+  focalPx: +p[6].toFixed(2), vfovDeg: +(2 * Math.atan(Ht / 2 / p[6]) * 180 / Math.PI).toFixed(3), k1: +p[7].toFixed(5), shiftPx: [+(p[8] || 0).toFixed(1), +(p[9] || 0).toFixed(1)],
   rmsPx: +rms.toFixed(2), lineRmsPx: +lineRms.toFixed(2), rmsPctWidth: +(rms / Wd * 100).toFixed(3), nPoints: nPt, nVerticalLines: nLn, dropped: dropArg,
 };
 fs.writeFileSync(path.join(dir, `${name}.camera.json`), JSON.stringify(out, null, 2) + '\n');

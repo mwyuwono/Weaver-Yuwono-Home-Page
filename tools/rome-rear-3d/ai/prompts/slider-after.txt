@@ -1,0 +1,26 @@
+Attach three images in this order:
+  Image 1: rear-after-clay-2720.png (clay 3D model of the renovated house, rendered from the before photo's exact camera)
+  Image 2: the "before" rear photo (same camera, same framing)
+  Image 3: rome-courtyard-proposed-v2-1600.webp (approved rendering: the palette and materials to match)
+
+---
+
+Turn Image 1, a matte clay 3D model render of a two-storey 19th-century shingle house seen from its rear courtyard, into a photorealistic architectural photograph of the same house after renovation. Output a 16:9 image with exactly the same framing as Image 1.
+
+GEOMETRY IS LOCKED. Image 1 is the authority for every building edge: keep the camera position, lens, perspective, horizon and framing exactly as they are, and keep every wall, roof, eave, window, door, column, chimney and railing at the same pixel position, size and outline. Do not move, add, remove, resize or restyle any architectural element. Do not crop, zoom, extend or straighten the frame. This image will sit under Image 2 in a before/after slider, so unchanged parts must line up with Image 2 exactly.
+
+Use Image 2 for everything the model leaves blank (white): the overcast sky and clouds, the neighbouring pale green clapboard house with its dark-red sashes at the far left, the trees, utility pole and wires at the right, and the soft overcast daylight. Keep those exactly where Image 2 shows them, except where the new porch in Image 1 now hides them.
+
+Use Image 3 as the reference for colours and materials. Apply them as follows:
+- Walls of the house and the hipped garage wing: painted cedar shingles in a muted grey-brown taupe (#6f675d), even courses, matte paint.
+- All trim (raking cornices, eave returns, friezes, window and door casings, corner boards, the porch entablature and pediment, columns, the Greek-key parapet, the Roman-lattice railing): one greige paint (#aca597). Not white, not cream.
+- Main house roofs, including the gable block, the middle block and the garage wing's hipped roof: natural weathered cedar shakes, silver-brown.
+- The new open porch at the left (the porch addition): charcoal standing-seam metal roof with slim seams, greige pediment facing left, round greige Doric wood columns, a shingle-clad corner pier, a raised soft-red brick floor and long brick steps. Inside the porch, an all-brick fireplace with a dark firebox.
+- The new brick chimney centred on the tall rear gable: a wide brick breast with tapered shoulders and a slim stack rising above the roof peak to a corbelled cap. Soft red brick, light mortar.
+- The other brick chimney, on the middle block beside the downspout, stays as Image 1 shows it, stopping under the eave. Do not extend it above the roof.
+- The rear-entry bay, between the porch and the garage wing: a greige Roman-lattice (X-pattern) railing, a flat roof with a greige cornice, and a parapet with square pedestals and a Greek-key band. Inside the bay, a wrought-iron near-black Dutch door with a 3 × 3 glazed upper leaf, two panels below and a three-light transom.
+- Windows: existing double-hung wood sashes with greige frames, true divided lights as in Image 1, dark glass with soft reflections. Interior shutters are allowed.
+
+Courtyard: a walled "secret garden", a garden room rather than a paved yard. Layered, slightly wild planting in loose drifts: ferns, hostas, hellebores, oakleaf and lacecap hydrangeas, foxgloves, Japanese anemones and soft grasses, spilling over the path edges. Narrow informal paths of irregular old stone flags and pea gravel, partly overgrown. A few weathered zinc troughs or aged terra cotta pots. Little or no lawn. Keep the black iron fence and gate at the right exactly as in Image 1. Keep planting low in front of the house, so no plant covers a window, door, column or railing that Image 1 shows. No chiminea, no circular brick planter, no trash bins.
+
+Light and finish: soft overcast daylight matching Image 2, gentle shadows consistent with Image 1, true-to-life materials, a professional architectural photograph. No people, no text, no watermark, no added buildings.

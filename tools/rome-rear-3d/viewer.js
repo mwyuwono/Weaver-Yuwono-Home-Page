@@ -156,7 +156,7 @@ root.traverse((o) => {
   }
   if (clay) {
     if (name === 'contour') { o.visible = false; return; } // grade contour lines read as stripes in clay
-    const tone = /^foliage|^bloom|^trunk/.test(name) ? '#d9d8d2' : name === 'glass' ? '#6f7275' : name === 'firebox' ? '#3e3e3e' : name === 'iron' ? '#4a4a4a' : /ground|paving|gravel|lawn|soil/.test(name) ? '#e4e2dd' : '#f1efea';
+    const tone = /^foliage|^bloom|^trunk/.test(name) ? '#d9d8d2' : name === 'glass' ? '#6f7275' : name === 'firebox' ? '#3e3e3e' : name === 'iron' ? '#b4b3ae' : /ground|paving|gravel|lawn|soil/.test(name) ? '#e4e2dd' : '#f1efea';
     o.material = new THREE.MeshStandardMaterial({ color: tone, roughness: 0.95, metalness: 0, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
     o.castShadow = !/ground|paving|gravel/i.test(name); o.receiveShadow = true;
     if (name !== 'iron' && name !== 'ground') o.add(new THREE.LineSegments(new THREE.EdgesGeometry(o.geometry, 28), EDGE));
@@ -178,10 +178,11 @@ function ortho(cx, cz, widthFt, from, to, up) {
   camera.position.copy(from); camera.up.copy(up); camera.lookAt(to);
 }
 if (view === 'photo') {
-  camera = new THREE.PerspectiveCamera(photoCam.vfovDeg, aspect, 0.1, 500);
+  camera = new THREE.PerspectiveCamera(photoCam.vfovDeg, aspect, q.has('near') ? +q.get('near') * FT : 0.1, 500); // &near=<ft>: clip what stands between the camera and the house (e.g. a wall the photographer stood at)
   camera.position.copy(W3(...photoCam.position));
   camera.up.set(photoCam.up[0], photoCam.up[2], -photoCam.up[1]);
   camera.lookAt(W3(...photoCam.target));
+  if (photoCam.shiftPx && (photoCam.shiftPx[0] || photoCam.shiftPx[1])) camera.setViewOffset(VW, VH, -photoCam.shiftPx[0], -photoCam.shiftPx[1], VW, VH); // lens shift (principal point off centre)
 } else if (view === 'rear') {
   // north elevation looking south; cut away everything north of y = 57 (retaining wall, north bed)
   ortho(0, 0, 63, W3(27.5, 140, 15.5), W3(27.5, 0, 15.5), new THREE.Vector3(0, 1, 0));
