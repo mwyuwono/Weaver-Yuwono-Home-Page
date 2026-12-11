@@ -42,19 +42,19 @@ const SPECS: Record<keyof Materials, WashSpec> = {
   // Warm near-white neutrals (to sit on the case page's warm paper) separated by value only; one sage-grey tint for
   // glass and door; contrast comes from the graphite line.
   // Primary architecture (ink >= 0.85): heavier outlines.
-  siding: { lit: '#f3f1ea', shade: '#dedbd3', ink: 1.0, detail: 'clapboard', shadowWeight: 0.7, poche: 0.9 },
-  roof: { lit: '#dddad4', shade: '#c5c2bc', ink: 0.98, shadowWeight: 0.55, mottle: 0.04, detail: 'seams', period: 31.25 / 12 },
-  concrete: { lit: '#e7e5de', shade: '#ceccc5', ink: 0.93, poche: 0.5 },
-  brick: { lit: '#d2d0c9', shade: '#b9b6b0', ink: 0.91, shadowWeight: 0.55, mottle: 0.03 },
+  siding: { lit: abs('#fdfdfb'), shade: abs('#d4d4d2'), ink: 1.0, detail: 'clapboard', shadowWeight: 0.7, poche: 0.5 },
+  roof: { lit: abs('#58595d'), shade: abs('#404145'), ink: 0.98, shadowWeight: 0.45, mottle: 0, detail: 'seams', period: 31.25 / 12 },
+  concrete: { lit: abs('#d2d3d5'), shade: abs('#b4b5b8'), ink: 0.93, poche: 0.2 },
+  brick: { lit: abs('#c3c6c9'), shade: abs('#a6a9ad'), ink: 0.91, shadowWeight: 0.55, mottle: 0 },
   // Secondary detail: finer, lighter lines.
-  trim: { lit: '#ffffff', shade: '#eeebe5', ink: 0.56, shadowWeight: 0.7 },
+  trim: { lit: abs('#ffffff'), shade: abs('#e6e6e4'), ink: 0.56, shadowWeight: 0.7 },
   railing: { lit: '#ffffff', shade: '#ebe8e2', ink: 0.54, shadowWeight: 0.5 },
-  sash: { lit: '#e6e4de', shade: '#d3d0c8', ink: 0.52 },
+  sash: { lit: abs('#ffffff'), shade: abs('#e4e4e2'), ink: 0.52 },
   // Front door: unpainted basswood, flat and matte (no grain, no gloss): #d8b894 on lit faces, #c2a07b in the recessed panel fields and shade.
   door: { lit: abs('#d8b894'), shade: abs('#c2a07b'), ink: 0.6, shadeRange: 0.7, shadowWeight: 0.25, mottle: 0 },
   doorRecess: { lit: abs('#c2a07b'), shade: abs('#b39470'), ink: 0.6, shadeRange: 0.7, shadowWeight: 0.25, mottle: 0 },
   // Glass: a single soft sage-grey tint (the case page's green accent, much diluted), no strokes.
-  glass: { lit: '#aab3ab', shade: '#9ba59d', ink: 0.42, shadeRange: 0.25, shadowWeight: 0, mottle: 0, castShadow: false },
+  glass: { lit: abs('#b9bcbe'), shade: abs('#a3a7a9'), ink: 0.42, shadeRange: 0.25, shadowWeight: 0, mottle: 0, castShadow: false },
   // Interiors (seen when the model is exploded or isolated).
   interior: { lit: '#fefbf5', shade: '#e8e6df', ink: 0.46, shadowWeight: 0.2, poche: 0.9 },
   floor: { lit: '#eceae3', shade: '#d8d6cf', ink: 0.47, shadowWeight: 0.2, mottle: 0.03 },
