@@ -42,7 +42,7 @@ const SPECS: Record<keyof Materials, WashSpec> = {
   // Warm near-white neutrals (to sit on the case page's warm paper) separated by value only; one sage-grey tint for
   // glass and door; contrast comes from the graphite line.
   // Primary architecture (ink >= 0.85): heavier outlines.
-  siding: { lit: abs('#fdfdfb'), shade: abs('#d4d4d2'), ink: 1.0, detail: 'clapboard', shadowWeight: 0.7, poche: 0.5 },
+  siding: { lit: abs('#fdfdfb'), shade: abs('#d6d4d0'), ink: 1.0, shadeRange: 0.55, detail: 'clapboard', shadowWeight: 0.7, poche: 0.5 },
   roof: { lit: abs('#58595d'), shade: abs('#404145'), ink: 0.98, shadowWeight: 0.45, mottle: 0, detail: 'seams', period: 31.25 / 12 },
   concrete: { lit: abs('#d2d3d5'), shade: abs('#b4b5b8'), ink: 0.93, poche: 0.2 },
   brick: { lit: abs('#c3c6c9'), shade: abs('#a6a9ad'), ink: 0.91, shadowWeight: 0.55, mottle: 0 },
@@ -54,7 +54,7 @@ const SPECS: Record<keyof Materials, WashSpec> = {
   door: { lit: abs('#d8b894'), shade: abs('#c2a07b'), ink: 0.6, shadeRange: 0.7, shadowWeight: 0.25, mottle: 0 },
   doorRecess: { lit: abs('#c2a07b'), shade: abs('#b39470'), ink: 0.6, shadeRange: 0.7, shadowWeight: 0.25, mottle: 0 },
   // Glass: a single soft sage-grey tint (the case page's green accent, much diluted), no strokes.
-  glass: { lit: abs('#b9bcbe'), shade: abs('#a3a7a9'), ink: 0.42, shadeRange: 0.25, shadowWeight: 0, mottle: 0, castShadow: false },
+  glass: { lit: abs('#6f7375'), shade: abs('#5d6163'), ink: 0.42, shadeRange: 0.25, shadowWeight: 0, mottle: 0, castShadow: false },
   // Interiors (seen when the model is exploded or isolated).
   interior: { lit: '#fefbf5', shade: '#e8e6df', ink: 0.46, shadowWeight: 0.2, poche: 0.9 },
   floor: { lit: '#eceae3', shade: '#d8d6cf', ink: 0.47, shadowWeight: 0.2, mottle: 0.03 },

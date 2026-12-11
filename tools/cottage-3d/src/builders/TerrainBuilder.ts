@@ -12,6 +12,7 @@ import type { HouseData, Vec2 } from '../data/schema';
 import type { Materials } from '../materials';
 import type { WashMaterial } from '../render/wash';
 import { IN } from '../units';
+import { SUN_OFFSET } from '../scene/lights';
 import { pointInPolygon } from './geometry';
 
 /** Fade the ground out between these radii (scene feet) from the house centre. */
@@ -39,6 +40,32 @@ function contactAo(footprint: Vec2[][], x: number, z: number): number {
   }
   const u = Math.min(1, d / 60); // 60" falloff
   return 0.62 * (1 - u) * (1 - u);
+}
+
+/**
+ * Baked soft cast shadow of the house on the ground, 0..1: for each ground point, march toward the sun and see how much of a
+ * blurred wedge of the footprint (at an assumed 22 ft eave-to-ridge height) rises above the sun ray. The wedge widens with
+ * distance, so the shadow softens the farther it falls from the house, like the reference model photograph.
+ */
+const SHADOW_HEIGHT = 17 * 12;
+function bakedShadow(footprint: Vec2[][], x: number, z: number): number {
+  const hl = Math.hypot(SUN_OFFSET.x, SUN_OFFSET.z);
+  const dx = SUN_OFFSET.x / hl, dz = SUN_OFFSET.z / hl, tanEl = SUN_OFFSET.y / hl;
+  const nx = -dz, nz = dx;
+  let total = 0, wsum = 0;
+  for (let k = -6; k <= 6; k++) {
+    const wk = 1 - Math.abs(k) / 7;
+    let best = 0;
+    for (let s = 6; s <= 600; s += 12) {
+      const lat = (k / 6) * (0.34 * s + 14);
+      const px = x + dx * s + nx * lat, pz = z + dz * s + nz * lat;
+      const reach = Math.min(1, Math.max(0, (SHADOW_HEIGHT - s * tanEl) / (0.55 * SHADOW_HEIGHT)));
+      if (reach <= best) continue;
+      if (footprint.some((poly) => pointInPolygon([px, pz], poly))) best = reach;
+    }
+    total += best * wk; wsum += wk;
+  }
+  return total / wsum;
 }
 
 /** Linear interpolation in a [z, Y] profile sorted from high z to low z; clamps beyond its ends. */
@@ -141,10 +168,16 @@ export function buildTerrain(data: HouseData, m: Materials, centre: THREE.Vector
 
   const pos: number[] = [];
   const ao: number[] = [];
+  const sh: number[] = [];
+  const shCache = new Map<string, number>();
   const vertex = (x: number, z: number, xr: number) => {
     const y = grade.y(x, z, xr);
     pos.push(x * IN, y * IN, z * IN);
     ao.push(contactAo(footprint, x, z));
+    const key = `${x}|${z}`;
+    let v = shCache.get(key);
+    if (v === undefined) { v = bakedShadow(footprint, x, z); shCache.set(key, v); }
+    sh.push(v);
   };
   const edge: [number, number, number][] = []; // border vertices for the skirt (x, z, y inches)
   for (let i = 0; i < xs.length - 1; i++) {
@@ -166,10 +199,11 @@ export function buildTerrain(data: HouseData, m: Materials, centre: THREE.Vector
     const [a, c] = [edge[k], edge[k + 1]];
     const lo = (p: [number, number, number]): number[] => [p[0] * IN, (p[2] - SKIRT_DEPTH) * IN, p[1] * IN];
     const hi = (p: [number, number, number]): number[] => [p[0] * IN, p[2] * IN, p[1] * IN];
-    for (const v of [hi(a), lo(a), hi(c), hi(c), lo(a), lo(c)]) { pos.push(...v); ao.push(0); }
+    for (const v of [hi(a), lo(a), hi(c), hi(c), lo(a), lo(c)]) { pos.push(...v); ao.push(0); sh.push(0); }
   }
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  geo.setAttribute('shadeBake', new THREE.Float32BufferAttribute(sh, 1));
   geo.setAttribute('aoBake', new THREE.Float32BufferAttribute(ao, 1));
   geo.computeVertexNormals(); // non-indexed: one flat normal per triangle (per-vertex finite differences smeared across the grade steps)
   const mat = terrainMaterial(m, centre);

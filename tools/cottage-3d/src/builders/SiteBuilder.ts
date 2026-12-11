@@ -80,10 +80,10 @@ function panelFace(
 
 /**
  * Front stoop (sheet A-501): landing and two steps between paneled plinths that stand at the front ends of two cheek
- * walls, all painted trim. Every dimension comes from data.site.stoop (see its note in meta.notes for the sources).
+ * walls, treads in grey concrete, risers and plinths painted house-white (trim). Every dimension comes from data.site.stoop (see its note in meta.notes for the sources).
  */
 function addStoop(b: GeometryBatch, st: Stoop, m: Materials): void {
-  const mat = m.concrete, cx = st.centerX, t = st.treadThick, pl = st.plinth, cp = st.coping, ch = st.cheek;
+  const mat = m.trim, tread = m.concrete, cx = st.centerX, t = st.treadThick, pl = st.plinth, cp = st.coping, ch = st.cheek;
 
   // Landing and steps: each tread runs back to the riser of the one above; a body fills under it down to the buried base.
   let backZ = 0;
@@ -93,10 +93,10 @@ function addStoop(b: GeometryBatch, st: Stoop, m: Materials): void {
     const clear = pl.innerX;
     const splitZ = tr.riserWidth / 2 > clear + 1e-3 ? Math.max(backZ, pl.frontZ) : backZ;
     if (splitZ > backZ) {
-      boxAB(b, mat, [cx - clear, tr.topY - t, backZ], [cx + clear, tr.topY, splitZ]);
+      boxAB(b, tread, [cx - clear, tr.topY - t, backZ], [cx + clear, tr.topY, splitZ]);
       boxAB(b, mat, [cx - clear, st.baseY, backZ], [cx + clear, tr.topY - t, splitZ]);
     }
-    boxAB(b, mat, [cx - tr.width / 2, tr.topY - t, splitZ], [cx + tr.width / 2, tr.topY, tr.frontZ]);
+    boxAB(b, tread, [cx - tr.width / 2, tr.topY - t, splitZ], [cx + tr.width / 2, tr.topY, tr.frontZ]);
     boxAB(b, mat, [cx - tr.riserWidth / 2, st.baseY, splitZ], [cx + tr.riserWidth / 2, tr.topY - t, riserZ]);
     backZ = riserZ;
   }

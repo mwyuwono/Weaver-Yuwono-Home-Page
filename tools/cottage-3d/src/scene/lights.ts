@@ -5,9 +5,12 @@
 import * as THREE from 'three';
 import { sunDirection } from '../render/wash';
 
+/** Sun offset from the house centre (scene feet): high on the front-right, so the front reads white and a long soft shadow falls to the left. */
+export const SUN_OFFSET = new THREE.Vector3(50, 48, 50);
+
 export function addLights(scene: THREE.Scene, target: THREE.Vector3): void {
   const sun = new THREE.DirectionalLight(0xffffff, Math.PI); // PI: WashMaterial reads N.L * shadow straight from the Lambert term
-  sun.position.copy(target).add(new THREE.Vector3(-45, 70, 60)); // front-left, high: lights the hero view
+  sun.position.copy(target).add(SUN_OFFSET);
   sun.target.position.copy(target);
   sun.castShadow = true;
   sun.shadow.mapSize.set(4096, 4096);
