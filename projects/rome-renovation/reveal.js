@@ -6,8 +6,13 @@ if (heading) {
   tour.className = 'rr-tour';
   tour.innerHTML = `
     <article aria-label="From the street to the courtyard">
-      <header>Proposed exterior<span class="hint">Scroll to explore ↓</span></header>
-      <section aria-label="Three-dimensional drawing of the proposed renovation">
+      <header>
+        <div class="tour-phase" role="group" aria-label="Compare the house">
+          <button aria-pressed="true" disabled>As built</button>
+          <button aria-pressed="false" disabled>Proposed</button>
+        </div>
+        <span class="hint">Scroll to explore ↓</span></header>
+      <section aria-label="Three-dimensional drawing of the house">
         <span class="loading">Loading the house…</span>
       </section>
       <footer>

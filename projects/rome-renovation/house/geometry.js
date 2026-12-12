@@ -1,4 +1,4 @@
-// Proposed exterior in plan coordinates. The renderer converts feet to metres and maps z to the vertical axis.
+// Exterior phases in plan coordinates. The renderer converts feet to metres and maps z to the vertical axis.
 import * as D from './data.js';
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
@@ -94,16 +94,6 @@ function cylinder(g, cx, cy, r0, r1, z0, z1, n = 20) {
     const mid = (t0 + t1) / 2;
     g.quad(a, b, c, d, [Math.cos(mid), Math.sin(mid), 0]);
     g.tri([cx, cy, z1], d, c, [0, 0, 1]); g.tri([cx, cy, z0], a, b, [0, 0, -1]);
-  }
-}
-function ring(g, cx, cy, r0, r1, z0, z1, n = 40) {
-  for (let i = 0; i < n; i++) {
-    const t0 = (i / n) * 2 * Math.PI, t1 = ((i + 1) / n) * 2 * Math.PI;
-    const P = (r, t, z) => [cx + r * Math.cos(t), cy + r * Math.sin(t), z];
-    const mid = (t0 + t1) / 2, out = [Math.cos(mid), Math.sin(mid), 0];
-    g.quad(P(r1, t0, z0), P(r1, t1, z0), P(r1, t1, z1), P(r1, t0, z1), out);
-    g.quad(P(r0, t0, z0), P(r0, t1, z0), P(r0, t1, z1), P(r0, t0, z1), mul(out, -1));
-    g.quad(P(r0, t0, z1), P(r1, t0, z1), P(r1, t1, z1), P(r0, t1, z1), [0, 0, 1]);
   }
 }
 function blob(g, cx, cy, cz, rx, rz, seed = 1, nu = 10, nv = 7) {
@@ -342,7 +332,7 @@ exterior(D,{blob,obj,EX,PR,RM,box,extrude,alongX,alongY,beam,cylinder,addWindow,
       flush();
     }
   }
-  extrude(obj(RM('Site'), 'Courtyard aggregate paving (replaced by garden)', 'paving_aggregate'), D.site.courtyard, -0.05, 0.0, alongZ);
+  extrude(obj(EX('Site'), 'Neutral courtyard surface', 'paving_aggregate'), D.site.courtyard, -0.05, 0.0, alongZ);
   const S = D.site;
   const nw = S.northWall, dir = nrm(sub([...nw.b, 0], [...nw.a, 0])), pn = [-dir[1], dir[0]];
   const off = (p, k) => [p[0] + pn[0] * k, p[1] + pn[1] * k];
@@ -407,9 +397,7 @@ exterior(D,{blob,obj,EX,PR,RM,box,extrude,alongX,alongY,beam,cylinder,addWindow,
       beam(gate, [gt.x, y + 0.84, 1.48], [gt.x, y, 2.4], 0.04, 0.04);
     }
   }
-  const P = S.planter;
-  ring(obj(RM('Site'), 'Circular brick planter (removed in the renovation)', 'brick'), P.cx, P.cy, P.r - P.wall, P.r, 0, P.h);
-  cylinder(obj(RM('Site'), 'Planter soil', 'soil'), P.cx, P.cy, P.r - P.wall, P.r - P.wall, 0, P.h - 0.12, 40);
+
 }
 
 const PO = D.porch, FP = D.fireplace, RE = D.rearEntry;
@@ -604,120 +592,4 @@ const PO = D.porch, FP = D.fireplace, RE = D.rearEntry;
 {
   const d = D.doorsExisting.find((x) => x.removed);
   faceBox(obj(PR('Envelope'), '110 door infill (shakes)', 'shake_wall'), 'E', d.at, d.s0 - 0.45, d.s1 + 0.45, 0, 7.5, 0, 0.02);
-}
-
-const P = D.site.planter;
-const keepOut = [];
-const GD = D.garden;
-const inPoly = (pt, poly) => { let c = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const a = poly[i], b = poly[j]; if ((a[1] > pt[1]) !== (b[1] > pt[1]) && pt[0] < (b[0] - a[0]) * (pt[1] - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; };
-const bedPoly = (bed) => bed.poly.map(([x, y]) => [x, y === 'wall' ? D.wallY(x) - 0.05 : y]);
-const segDist = (p, a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], t = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (dx * dx + dy * dy))); return Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy); };
-const edgeDist = (p, poly) => Math.min(...poly.map((a, i) => segDist(p, a, poly[(i + 1) % poly.length])));
-{
-
-  extrude(obj(PR('Garden'), 'Courtyard ground (groundcover)', 'groundcover'), D.site.courtyard, -0.05, 0.0, alongZ);
-
-  extrude(obj(PR('Garden'), 'Brick walk and 110 court (tumbled red brick)', 'brick'), GD.walk.poly, -0.04, 0.03, alongZ);
-
-  const st = obj(PR('Garden'), 'Flagstone paths', 'stone');
-  let sk = 3;
-  const rnd = () => ((sk = (sk * 9301 + 49297) % 233280) / 233280);
-  for (const path of GD.paths) {
-    for (let i = 0; i + 1 < path.pts.length; i++) {
-      const a = path.pts[i], b = path.pts[i + 1], L = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / L, uy = (b[1] - a[1]) / L;
-      for (let t = 0.9; t < L; t += 1.9) {
-        const c = [a[0] + ux * t, a[1] + uy * t], half = path.w / 2, off = (rnd() - 0.5) * 0.5, wl = 1.3 + rnd() * 0.4;
-        const ang = Math.atan2(uy, ux) + (rnd() - 0.5) * 0.25, ca = Math.cos(ang), sa = Math.sin(ang);
-        const q = [[-wl / 2, -half + 0.15 + off], [wl / 2, -half + 0.1 + off], [wl / 2 - 0.1, half - 0.1 + off], [-wl / 2 + 0.1, half - 0.2 + off]]
-          .map(([u, v]) => [c[0] + u * ca - v * sa, c[1] + u * sa + v * ca]);
-        extrude(st, q, -0.02, 0.07, alongZ);
-      }
-    }
-  }
-
-  const ld = GD.landing, bn = GD.bench;
-  const landings = [...GD.landings.map((l) => l.poly), [[ld.x0, ld.y0], [ld.x1, ld.y0], [ld.x1, D.wallY(ld.x1)], [ld.x0, D.wallY(ld.x0)]]];
-  const lg = obj(PR('Garden'), 'Flagstone landings', 'stone');
-  for (const poly of landings) extrude(lg, poly, -0.02, 0.05, alongZ);
-  const bench = obj(PR('Garden'), 'Stone bench against the wall', 'stone');
-  const yb = D.wallY((bn.x0 + bn.x1) / 2) - 0.02;
-  box(bench, bn.x0, bn.x1, yb - bn.d, yb - 0.1, bn.seat - 0.25, bn.seat);
-  for (const x of [bn.x0 + 0.15, bn.x1 - 0.65]) box(bench, x, x + 0.5, yb - bn.d + 0.15, yb - 0.2, 0, bn.seat - 0.25);
-
-  const soil = obj(PR('Garden'), 'Planting beds', 'groundcover');
-  const beds = GD.beds.map(bedPoly);
-  for (const poly of beds) extrude(soil, poly, -0.02, 0.1, alongZ);
-  extrude(obj(PR('Garden'), 'Lawn panel', 'lawn'), GD.lawn.poly, 0.0, 0.13, alongZ);
-
-  const fol = ['foliage_a', 'foliage_b', 'foliage_c'];
-  const shrubs = fol.map((m) => obj(PR('Garden'), `Shrubs (${m})`, m));
-  const tall = fol.map((m) => obj(PR('Garden'), `Gate screen shrubs (${m})`, m));
-  const low = obj(PR('Garden'), 'Ferns and hostas (planting)', 'foliage_b'), grass = obj(PR('Garden'), 'Grasses (planting)', 'foliage_c');
-  const bl = obj(PR('Garden'), 'Flowering perennials (white and cream)', 'bloom_white');
-  let gs = GD.plantSeed;
-  const gr = () => ((gs = (gs * 9301 + 49297) % 233280) / 233280);
-  const GZ = D.garden.gateScreen, inGateZone = (p) => p[0] < GZ.x1 + 0.1 && p[1] > D.site.gate.y0 - 0.1 && p[1] < D.site.gate.y1 + 0.3;
-  const polyDist = (p, poly) => (inPoly(p, poly) ? 0 : edgeDist(p, poly));
-
-  const blocked = (p, r) => GD.paths.some((pa) => pa.pts.some((q, i) => i + 1 < pa.pts.length && segDist(p, q, pa.pts[i + 1]) < pa.w / 2 + r * 1.2 + 0.3))
-    || landings.some((l) => polyDist(p, l) < r * 1.2 + 0.3) || polyDist(p, GD.walk.poly) < r * 1.2 + 0.4 || polyDist(p, GD.lawn.poly) < r * 0.5
-    || GD.planters.some((pt) => Math.hypot(p[0] - pt.x, p[1] - pt.y) < pt.r1 + r * 0.9);
-  const lawnEdge = (p) => polyDist(p, GD.lawn.poly) < 1.4;
-  let k = 0;
-  for (const [bi, poly] of beds.entries()) {
-    const low0 = GD.beds[bi].low;
-    const xs = poly.map((p) => p[0]), ys = poly.map((p) => p[1]), sp = GD.gateSpacing;
-    for (let x = Math.min(...xs) + sp / 2; x < Math.max(...xs); x += sp) for (let y = Math.min(...ys) + sp / 2; y < Math.max(...ys); y += sp) {
-      const p = [x + (gr() - 0.5) * sp * 0.8, y + (gr() - 0.5) * sp * 0.8];
-      const gz = inGateZone(p), roll = gr(), thin = gr();
-      if (!inPoly(p, poly)) continue;
-      if (!gz && thin > (sp / GD.plantSpacing) ** 2) continue;
-      const e = edgeDist(p, poly), back = D.wallY(p[0]) - p[1] < 4.5 || p[0] > 52.6 || lawnEdge(p);
-      if (e < (low0 ? 0.28 : 0.55)) continue;
-      if (low0) { const r = 0.3 + gr() * 0.15; if (!blocked(p, r)) blob(low, p[0], p[1], r * 0.5, Math.min(r, e), r * 0.5, 13 + k, 8, 5); k++; continue; }
-      if (gz && roll < 0.75 && e > 0.75) {
-        const r = 1.0 + gr() * 0.4, rr = Math.min(r, e), h = r * 1.9; if (blocked(p, rr)) continue;
-        blob(tall[k % 3], p[0], p[1], h, rr, h, 7 + k); k++; continue;
-      }
-      if (back && roll < 0.45 && e > 1.0) { const r = 1.0 + gr() * 0.5; if (blocked(p, Math.min(r, e))) continue; blob(shrubs[k % 3], p[0], p[1], r * 0.85, Math.min(r, e), r * 0.85, 7 + k); }
-      else if (roll < 0.62) { const r = 0.55 + gr() * 0.3; if (blocked(p, Math.min(r, e))) continue; blob(low, p[0], p[1], r * 0.45, Math.min(r, e), r * 0.45, 13 + k, 8, 5); }
-      else if (roll < 0.77) { const r = 0.45 + gr() * 0.2; if (blocked(p, r)) continue; blob(grass, p[0], p[1], r * 1.1, r, r * 1.1, 17 + k, 7, 5); }
-      else if (roll < 0.9) { if (blocked(p, 0.5)) continue; blob(bl, p[0], p[1], 0.6, 0.45, 0.5, 11 + k, 8, 5); }
-      else { if (blocked(p, 0.5)) continue; blob(bl, p[0], p[1], 1.6, 0.18, 1.5, 19 + k, 6, 5); blob(low, p[0], p[1], 0.3, 0.45, 0.3, 23 + k, 7, 4); }
-      k++;
-    }
-  }
-
-  const cl = obj(PR('Garden'), 'Climbing roses on the wall (planting)', 'foliage_a'), clb = obj(PR('Garden'), 'Climbing roses, blooms (white)', 'bloom_white');
-  for (const c of GD.climbers) for (let x = c.x0; x < c.x1; x += 0.9) {
-    const z = 1.2 + gr() * (c.h - 1.8), y = D.wallY(x) - 0.25;
-    blob(cl, x, y, z, 0.8, 0.9, 29 + x * 3, 7, 5);
-    if (gr() < 0.5) blob(clb, x + 0.3, y - 0.25, z + 0.3, 0.22, 0.2, 31 + x, 6, 4);
-  }
-
-  for (const pt of GD.planters) {
-    const g = obj(PR('Garden'), `Planter ${pt.id} (${pt.mat})`, pt.mat), z0 = pt.z || 0;
-    if (pt.square) { box(g, pt.x - pt.r1, pt.x + pt.r1, pt.y - pt.r1, pt.y + pt.r1, z0, z0 + pt.h); box(g, pt.x - pt.r1 - 0.06, pt.x + pt.r1 + 0.06, pt.y - pt.r1 - 0.06, pt.y + pt.r1 + 0.06, z0 + pt.h - 0.15, z0 + pt.h); }
-    else { cylinder(g, pt.x, pt.y, pt.r0, pt.r1, z0, z0 + pt.h, 18); ring(g, pt.x, pt.y, pt.r1 - 0.05, pt.r1 + 0.08, z0 + pt.h - 0.18, z0 + pt.h, 18); }
-    if (pt.shrubH) {
-      const sg = obj(PR('Garden'), `Planter ${pt.id} shrub (potted)`, 'foliage_b'), rim = z0 + pt.h;
-      blob(sg, pt.x, pt.y, rim + pt.shrubH * 0.5, pt.plant, pt.shrubH * 0.5, 37 + pt.x);
-      blob(sg, pt.x + 0.5, pt.y + 0.3, rim + pt.shrubH * 0.62, pt.plant * 0.7, pt.shrubH * 0.4, 41 + pt.x);
-      const sb = obj(PR('Garden'), `Planter ${pt.id} blooms (white)`, 'bloom_white');
-      for (const [dx, dy, dz] of [[0.7, 0.4, 0.8], [-0.6, 0.6, 0.55], [0.1, -0.8, 0.7], [-0.4, -0.5, 0.35]]) blob(sb, pt.x + dx * pt.plant * 0.7, pt.y + dy * pt.plant * 0.7, rim + pt.shrubH * dz, 0.35, 0.3, 43 + pt.x + dx, 7, 5);
-    } else blob(obj(PR('Garden'), `Planter ${pt.id} plant (potted)`, 'foliage_b'), pt.x, pt.y, z0 + pt.h + pt.plant * 0.5, pt.plant, pt.plant * 0.75, 37 + pt.x);
-  }
-  const trunk = obj(PR('Garden'), 'Tree trunks', 'trunk'), can = obj(PR('Garden'), 'Tree canopies', 'foliage_a');
-  for (const t of GD.trees) {
-    for (const [dx, dy] of [[0, 0], [0.5, 0.3], [-0.4, 0.35]]) cylinder(trunk, t.x + dx * 0.4, t.y + dy * 0.4, 0.16, 0.1, 0, t.h - t.r, 8);
-
-    for(let j=0;j<8;j++){
-      const a=j*2.4+t.x,dx=Math.cos(a)*t.r*.56,dy=Math.sin(a)*t.r*.56;
-      const z=t.h-t.r*(.52+(j%3)*.24);
-      beam(trunk,[t.x,t.y,t.h*.43],[t.x+dx,t.y+dy,z],.105,.115);
-      blob(can,t.x+dx,t.y+dy,z,t.r*(.45+.055*(j%3)),t.r*.42,t.x+j,8,5);
-    }
-    blob(can,t.x,t.y,t.h-t.r*.3,t.r*.61,t.r*.38,t.y);
-    blob(can, t.x + 0.8, t.y - 0.5, t.h - t.r * 0.9, t.r * 0.7, t.r * 0.5, t.x + 3);
-  }
 }

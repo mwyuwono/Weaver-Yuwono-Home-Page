@@ -471,3 +471,13 @@ img.viewer__img[src*="site-section"] {
 @media (max-width: 360px) {
   .rr-tour button { font-size: 11px; padding-inline: 2px; }
 }
+
+.rr-tour .tour-phase { display: flex; gap: 4px; }
+.rr-tour .tour-phase button { flex: none; padding: 11px 16px; }
+@media (max-width: 520px) {
+  .rr-tour .tour-phase button { padding: 12px 11px; }
+  .rr-tour .hint { font-size: 10px; }
+}
+@media (max-width: 355px) {
+  .rr-tour .hint { display: none; }
+}

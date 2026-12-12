@@ -102,7 +102,6 @@ export const site = {
   westWall: { x0: 0.13, x1: 0.96, y0: 56.71, y1: 67.08,
     prof: [[67.08, 9.0], [56.71, 7.0]] },
   gate: { x: 0.55, y0: 40.75, y1: 56.6, h: 6.0 },
-  planter: { cx: 31.0, cy: 47.3, r: 2.65, wall: 0.36, h: 0.6 },
 };
 
 export const porch = {
@@ -158,55 +157,6 @@ export const profTop = (prof, s) => { for (let i = 0; i < prof.length - 1; i++) 
 
 export const upperGradeZ = (d, x) => northWallTop(x) + upperGrade.slope * Math.max(0, d);
 export const upperGrade = { slope: 11 / 130, depth: 40, x0: 0.13, x1: 56.74 };
-
-export const garden = {
-
-  walk: {
-    c: [[0.5, 44.5], [24.4, 44.5], [24.4, 37.5]], w: 4.0,
-    poly: [[0.5, 42.5], [20.53, 42.5], [20.53, 33.0], [26.41, 33.0], [26.41, 46.5], [0.5, 46.5]],
-  },
-  gateScreen: { x0: 0.5, x1: 4.5, opening: [42.5, 46.5] },
-  lawn: { poly: [[8.3, 49.0], [11.5, 48.5], [15.2, 48.8], [17.9, 50.2], [18.3, 53.0], [17.0, 55.2], [13.2, 55.7], [9.6, 55.1], [8.1, 52.3]] },
-  beds: [
-    { id: 'courtyard-west', poly: [[0.8, 47.0], [3.0, 46.8], [4.6, 46.9], [8, 47.3], [12, 47.0], [16, 47.35], [19.4, 47.1], [19.6, 50.3], [21.5, 52.0], [24.2, 52.0], [27.0, 51.8], [29.8, 51.0],
-      [32.3, 51.0], [32.4, 54.2], [35.5, 53.9], [38.6, 53.7], [41.7, 54.0], [41.8, 58.9], [40.5, 59.3], [40.5, 'wall'], [0.8, 'wall']] },
-    { id: 'gate-south', poly: [[0.8, 40.95], [2.6, 41.0], [4.5, 41.05], [4.6, 42.1], [3.0, 42.4], [0.8, 42.3]] },
-    { id: 'garage-edge', poly: [[5.4, 41.0], [10, 41.05], [15, 41.0], [19.8, 41.1], [19.7, 42.05], [15, 42.2], [10, 42.0], [5.4, 42.15]], low: true },
-    { id: 'north-east', poly: [[45.4, 54.2], [47.6, 53.8], [50.4, 54.1], [52.6, 53.9], [52.65, 33.15], [55.85, 33.15], [55.85, 'wall'],
-      [46.8, 'wall'], [46.8, 59.3], [45.5, 58.8]] },
-    { id: 'rear-entry', poly: [[26.9, 39.85], [32.45, 39.85], [32.45, 45.0], [30.2, 45.5], [27.9, 45.3], [26.9, 44.6]] },
-  ],
-  paths: [
-    { id: 'porch-steps-to-court', w: 2.6, pts: [[32.6, 47.6], [29.6, 48.1], [26.9, 49.0], [24.1, 49.4], [22.4, 47.2]] },
-    { id: 'porch-to-wall-bench', w: 2.4, pts: [[43.6, 53.7], [43.1, 56.4], [43.6, 59.0]] },
-  ],
-  landings: [
-    { id: 'piazza-steps', poly: [[30.1, 46.7], [32.6, 46.4], [32.7, 49.6], [30.5, 50.0], [29.7, 48.2]] },
-  ],
-  landing: { x0: 40.6, x1: 46.6, y0: 59.0 },
-  bench: { x0: 42.1, x1: 45.1, d: 1.6, seat: 1.5, back: 3.0 },
-  planters: [
-    { id: 'pot-110-door', mat: 'terracotta', x: 21.6, y: 34.9, r0: 0.75, r1: 0.95, h: 1.9, plant: 1.2 },
-    { id: 'pot-110-door-2', mat: 'terracotta', x: 21.3, y: 33.55, r0: 0.5, r1: 0.65, h: 1.3, plant: 0.8 },
-    { id: 'pot-porch-hearth', mat: 'terracotta', x: 39.4, y: 34.6, r0: 0.75, r1: 1.0, h: 2.0, z: 1.0, plant: 1.3 },
-    { id: 'pot-porch-steps', mat: 'terracotta', x: 31.0, y: 50.2, r0: 0.6, r1: 0.8, h: 1.6, plant: 1.0 },
-    { id: 'zinc-bench-west', mat: 'zinc', x: 41.25, y: 60.9, r0: 0.6, r1: 0.7, h: 1.8, plant: 1.0, square: true },
-    { id: 'zinc-bench-east', mat: 'zinc', x: 45.95, y: 60.6, r0: 0.6, r1: 0.7, h: 1.8, plant: 1.0, square: true },
-
-    { id: 'gate-pot-1', mat: 'zinc', x: 2.6, y: 41.5, r0: 0.65, r1: 0.8, h: 2.5, plant: 0.8, shrubH: 3.5, gate: true },
-    { id: 'gate-pot-2', mat: 'terracotta', x: 2.7, y: 49.3, r0: 0.95, r1: 1.2, h: 2.7, plant: 1.6, shrubH: 3.6, gate: true },
-    { id: 'gate-pot-3', mat: 'zinc', x: 2.6, y: 52.4, r0: 0.95, r1: 1.2, h: 2.7, plant: 1.6, shrubH: 3.7, gate: true },
-    { id: 'gate-pot-4', mat: 'terracotta', x: 2.7, y: 55.2, r0: 0.95, r1: 1.2, h: 2.7, plant: 1.6, shrubH: 3.5, gate: true },
-  ],
-  climbers: [
-    { x0: 4.0, x1: 9.0, h: 6.8 }, { x0: 15.0, x1: 19.5, h: 6.2 }, { x0: 27.0, x1: 33.0, h: 7.0 }, { x0: 48.5, x1: 54.0, h: 6.5 },
-  ],
-  trees: [
-    { x: 8.6, y: 61.6, h: 10.5, r: 3.0 }, { x: 51.6, y: 57.6, h: 11.0, r: 3.2 },
-  ],
-  plantSeed: 831, plantSpacing: 1.25, gateSpacing: 1.15,
-};
-export const cameras = { garageSide: null };
 
 export const street={
  entry:{cx:30.7585,r:2.5575,spring:6.43,left:26.41,right:34.77},
