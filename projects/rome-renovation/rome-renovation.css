@@ -409,3 +409,65 @@ img.viewer__img[src*="site-section"] {
 
 /* Space between the intro paragraph and the clock-tower site section drawing */
 [data-project="rome-renovation"] .case-intro .case-summary + .case-feature { margin-top: 48px; }
+
+/* Street to courtyard. Native scroll carries on into the photo comparisons. */
+.rr-tour { height: 328svh; margin-bottom: 32px; }
+.rr-tour article {
+  position: sticky;
+  top: 4svh;
+  height: 92svh;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  padding: 20px 24px;
+  background: var(--case-paper);
+  border: 1px solid var(--case-rule);
+  border-radius: 8px;
+}
+.rr-tour header, .rr-tour footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.rr-tour header {
+  border-bottom: 1px solid var(--case-rule);
+  padding-bottom: 14px;
+  color: var(--case-soft);
+  font: 12px/1.4 var(--case-label);
+  text-transform: uppercase;
+  letter-spacing: .1em;
+}
+.rr-tour .hint { text-transform: none; letter-spacing: .02em; }
+.rr-tour section { position: relative; min-height: 0; display: grid; place-items: center; }
+.rr-tour canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.rr-tour footer { position: relative; border-top: 1px solid var(--case-rule); padding-top: 16px; }
+.rr-tour i {
+  position: absolute; top: -1px; left: 0; width: 100%; height: 2px;
+  background: var(--case-accent); transform-origin: left; transform: scaleX(0);
+}
+.rr-tour .tour-title { font: 400 clamp(28px,3vw,38px)/1.15 var(--case-display); margin: 0 0 6px; }
+.rr-tour .tour-desc { margin: 0; max-width: 54ch; min-height: 4.5em; font: 15px/1.5 var(--case-text); }
+.rr-tour nav { display: flex; gap: 5px; }
+.rr-tour button {
+  font: 13px/1 var(--case-label); color: var(--case-soft); padding: 12px 15px;
+  cursor: pointer; background: transparent; border: 1px solid var(--case-rule); border-radius: 999px;
+}
+.rr-tour button:hover { border-color: var(--case-ink); }
+.rr-tour button[aria-pressed="true"] { background: var(--case-ink); color: var(--case-paper); }
+.rr-tour button:focus-visible { outline: 2px solid var(--case-accent); outline-offset: 2px; }
+@media (max-width: 860px) {
+  .rr-tour article { padding: 16px 12px; }
+  .rr-tour footer { flex-direction: column; align-items: stretch; gap: 12px; }
+  .rr-tour nav { justify-content: space-between; gap: 3px; }
+  .rr-tour button { flex: 1; font-size: 12px; padding: 13px 4px; }
+  .rr-tour header { font-size: 10px; gap: 4px; }
+  .rr-tour .tour-desc { font-size: 14px; min-height: 6em; }
+}
+@media (prefers-reduced-motion: reduce), (max-height: 520px) {
+  .rr-tour { height: auto; }
+  .rr-tour article { position: relative; top: 0; height: clamp(540px,85svh,780px); }
+  .rr-tour .hint { display: none; }
+}
+@media (max-width: 360px) {
+  .rr-tour button { font-size: 11px; padding-inline: 2px; }
+}
