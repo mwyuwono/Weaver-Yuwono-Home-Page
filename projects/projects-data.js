@@ -215,9 +215,9 @@ window.WY_PROJECTS = [
                 label: '2021'
               },
               after: {
-                src: '../assets/images/rome-courtyard-proposed-v2-1600.webp',
-                srcset: '../assets/images/rome-courtyard-proposed-v2-900.webp 900w, ../assets/images/rome-courtyard-proposed-v2-1600.webp 1600w',
-                alt: 'Concept rendering of the same view with the columned brick piazza, exterior brick chimney, Greek-key parapet over the rear entry and a loosely planted walled garden',
+                src: '../assets/images/rome-courtyard-proposed-v3-1600.webp',
+                srcset: '../assets/images/rome-courtyard-proposed-v3-900.webp 900w, ../assets/images/rome-courtyard-proposed-v3-1600.webp 1600w',
+                alt: 'Concept rendering of the same view: a columned piazza with a lit brick fireplace and standing-seam roof, an exterior brick chimney on the gable, a Greek-key parapet and lattice railing at the rear entry, and a loosely planted walled garden with stone paths',
                 label: 'Designed'
               },
               width: 2048,
