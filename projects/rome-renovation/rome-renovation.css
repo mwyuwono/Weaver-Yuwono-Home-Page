@@ -420,7 +420,6 @@ img.viewer__img[src*="site-section"] {
   grid-template-rows: auto 1fr auto;
   padding: 20px 24px;
   background: var(--rr-panel-bg);
-  border: 1px solid var(--case-rule);
   border-radius: 8px;
 }
 .rr-tour header, .rr-tour footer {

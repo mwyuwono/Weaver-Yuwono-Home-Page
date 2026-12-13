@@ -1,9 +1,9 @@
-// Rome floor plans: DXF -> one layered SVG per floor for the case page (projects/assets/plans/rome-first-floor-v6.svg and
+// Rome floor plans: DXF -> one layered SVG per floor for the case page (projects/assets/plans/rome-first-floor-v7.svg and
 // rome-second-floor-v3.svg).
 //   node tools/rome-plans/export.mjs [first|second|all]   (default all; needs rsvg-convert, magick and autotrace from Homebrew)
 // Source: the DXF read by ../rome-rear-3d/dxf.mjs (path in its gitignored sources.local.json). First floor: the copy near
-// DXF y 4090–5034, the one with the rear porch that matches the plotted A102/A104 sheets (see the note in dxf.mjs); its
-// rear retaining wall (L-SITE-WALL) is drawn too. Second floor: the single plan at DXF x 1030–1535, y 501–922 (A105).
+// DXF y 4090–5034, the one with the rear porch that matches the plotted A102/A104 sheets (see the note in dxf.mjs),
+// cropped just north of the new piazza. Second floor: the single plan at DXF x 1030–1535, y 501–922 (A105).
 // Output groups: .rp-base (stays), .rp-demo (removed), .rp-new (new construction), .rp-labels (room names from the DXF's
 // room schedule), .rp-scale, .rp-north. Only model-space plan geometry and room names are written: no title block, site text or paths.
 // Walls are drawn as two face lines in the CAD; the solid fill (poché) is found by flood-filling a raster of those lines
@@ -34,9 +34,9 @@ const DOOR_OPEN = 0.5;
 // MINOR: hidden on narrow screens. NUDGE: label offsets, feet. SEEDS: extra flood seeds, plan feet. WEST: drop lines west of x.
 const FLOORS = {
   first: {
-    out: 'rome-first-floor-v6.svg', title: 'First-floor plan, proposed',
+    out: 'rome-first-floor-v7.svg', title: 'First-floor plan, proposed',
     box: [322, 1002, 4067, 5067], // first floor with porch and courtyard
-    view: { x: -0.5, y: 4.5, w: 57.5, h: 78.5 }, // up to the retaining wall (north) and the front steps (south)
+    view: { x: -0.5, y: 17.5, w: 57.5, h: 65.5 }, // from just north of the piazza (new walls start at y 19.75) to the front steps (south)
     short: { 113: 'Piazza', 105: 'Powder\nroom' },
     openings: [[12.94, 16.231, 52.165, 52.999]], // side entry to kitchen (no door)
     renamed: new Set(['101', '104', '106', '108']),
@@ -45,7 +45,7 @@ const FLOORS = {
       { id: '108', name: 'Kitchen', when: 'old', tag: '108' }, // the original kitchen, at its room tag
       { id: '101', name: 'Parlor', when: 'old', tag: '101' }, // probable earlier use of the front-left room
       { id: '104', name: 'Dining room', when: 'old', tag: '104' }, // probable earlier use of the front-right room
-      { id: 'wall', name: 'Retaining wall', at: [28.9, 12], minor: true }],
+    ],
     skip: new Set(['103', '110']), // front stoop (tag sits on the door swings); garage storage (about 4 ft wide)
     newRooms: new Set(['113']),
     minor: new Set(['105', '106', '107', '109', '112']),
@@ -59,7 +59,7 @@ const FLOORS = {
     unfill: [[-3, 1.6, 52.4, 59.65, 'all'], [-3, 0.45, 51.6, 52.2, 'all'], [1.5, 5.2, 59.6, 60.8, 'all'], [6.15, 10.05, 59.6, 60.8, 'all'], [5.2, 6.15, 59.6, 60.8, 'base']],
     tint: true, untint: [[-3, 10.0, 43.4, 61], [20.7, 26.3, 38.9, 42.8], [26.2, 34.8, 72.6, 84]],
     west: 0.3, // short lines running west off the side porch read as strays at this scale; the porch edge is at 0.34
-    siteWall: { layer: 'L-SITE-WALL', minLen: 400, x: [324, 1003] }, // rear retaining wall: the long sloped face lines, between the side walls
+    // siteWall: { layer: 'L-SITE-WALL', minLen: 400, x: [324, 1003] }, // rear retaining wall; off since the courtyard is cropped (Dec 2026)
   },
   second: {
     out: 'rome-second-floor-v3.svg', title: 'Second-floor plan, proposed',
