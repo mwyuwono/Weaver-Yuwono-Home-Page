@@ -34,6 +34,19 @@
     if (f.textAfter) {
       const text = sec.querySelector(':scope > .case-section__text');
       if (text) sec.append(text);
+
+      // The courtyard context closes the introduction on narrow screens.
+      const intro = document.querySelector('.case-intro');
+      const context = intro?.querySelector(':scope > .case-summary:last-child');
+      if (context && text && figs[0]?.classList.contains('is-plan')) {
+        const wide = window.matchMedia('(min-width: 1100px)');
+        const placeContext = () => {
+          if (wide.matches) text.prepend(context);
+          else intro.append(context);
+        };
+        wide.addEventListener('change', placeContext);
+        placeContext();
+      }
     }
 
     if (f.panels) {

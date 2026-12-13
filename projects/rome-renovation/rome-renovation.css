@@ -481,3 +481,79 @@ img.viewer__img[src*="site-section"] {
 @media (max-width: 355px) {
   .rr-tour .hint { display: none; }
 }
+
+/* Wide screens pair the narrative with its illustration or interactive plan. */
+@media (min-width: 1100px) {
+  [data-project="rome-renovation"] #case-root {
+    box-sizing: content-box;
+    width: 92vw;
+    max-width: 1248px;
+    padding-inline: 4vw;
+  }
+  [data-project="rome-renovation"] .case-intro {
+    display: grid;
+    grid-template-columns: 44fr 56fr;
+    gap: 24px 5%;
+    padding-bottom: 0;
+  }
+  [data-project="rome-renovation"] .case-intro :is(.case-title, .case-eyebrow) { grid-column: 1 / -1; margin: 0; }
+  [data-project="rome-renovation"] .case-intro .case-summary { margin: 0; max-width: none; }
+  [data-project="rome-renovation"] .case-facts {
+    grid-area: 3 / 2;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  [data-project="rome-renovation"] .case-fact:last-child { grid-column: 2 / -1; }
+  [data-project="rome-renovation"] .case-intro .case-feature { grid-area: 4 / 2; margin: 0; align-self: center; }
+
+  [data-project="rome-renovation"] .case-section:has(.is-plan.is-enhanced, .rr-pair) {
+    display: grid;
+    grid-template-columns: 35fr 65fr;
+    column-gap: 5%;
+    grid-template-rows: auto auto auto 1fr;
+  }
+  [data-project="rome-renovation"] .case-section:has(.is-plan.is-enhanced):has(.case-section__text p + p) {
+    grid-template-columns: 39fr 61fr;
+  }
+  [data-project="rome-renovation"] .case-heading { grid-column: 1 / -1; }
+  [data-project="rome-renovation"] .case-section__text p:first-child { margin-top: 0; }
+
+  /* Keep the tabs, key and drawing in the same figure for state changes. */
+  [data-project="rome-renovation"] .is-plan.is-enhanced { display: contents; }
+  [data-project="rome-renovation"] .rp-stage { grid-area: 2 / 2 / 5 / 3; align-self: start; }
+  [data-project="rome-renovation"] .rp-tabs {
+    grid-area: 2 / 1;
+    position: static;
+    justify-content: start;
+    flex-direction: row;
+    margin: 4px 0 0;
+  }
+  [data-project="rome-renovation"] .rp-tab { text-align: center; }
+  [data-project="rome-renovation"] .rp-key {
+    grid-area: 3 / 1;
+    position: static;
+    display: flex;
+    gap: 24px;
+    align-items: center;
+    margin: 20px 0 28px;
+  }
+  [data-project="rome-renovation"] .case-section:has(.is-plan.is-enhanced) .case-section__text { grid-area: 4 / 1; }
+  [data-project="rome-renovation"] .is-plan + .case-feature {
+    grid-column: 1 / -1;
+    max-width: 992px;
+    width: 100%;
+    margin: 48px auto 0;
+  }
+
+  [data-project="rome-renovation"] .case-section:has(.rr-pair) .case-section__text { grid-area: 2 / 1; }
+  [data-project="rome-renovation"] .rr-pair { grid-area: 2 / 2; margin-top: 0; }
+  [data-project="rome-renovation"] .rr-pair__caption { grid-area: 3 / 2; }
+  [data-project="rome-renovation"] .case-sheets { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  [data-project="rome-renovation"] .case-section:not(:has(.is-plan, .rr-pair, .case-sheets)) {
+    max-width: 992px;
+    margin: auto;
+  }
+}
