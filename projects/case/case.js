@@ -140,9 +140,17 @@
     a.addEventListener('click', (e) => {
       if (e.metaKey || e.ctrlKey || e.shiftKey) return;
       e.preventDefault();
-      openViewer([{ src: sf.src, alt: sf.alt, label: '', title: sf.caption || '' }], 0, a, 'image');
+      if (drawing && !window.getSelection().isCollapsed) return;
+      openViewer([{ drawing, src: sf.src, alt: sf.alt, label: '', title: sf.caption || '' }], 0, a, 'image');
     });
-    a.append(img(sf.src, sf.alt));
+    const drawing = sf.drawing && document.getElementById(sf.drawing)?.content.firstElementChild.cloneNode(true);
+    if (drawing) {
+      drawing.querySelector('image').setAttribute('href', sf.src);
+      drawing.setAttribute('aria-label', sf.alt);
+      a.append(drawing);
+    } else {
+      a.append(img(sf.src, sf.alt));
+    }
     fig.append(a);
     if (sf.caption) fig.append(el('figcaption', null, sf.caption));
     intro.append(fig);
@@ -435,8 +443,14 @@
     );
     bar.append(cap, controls);
     const stage = el('div', 'viewer__stage');
-    const pic = el('img', 'viewer__img');
-    pic.decoding = 'async';
+    const drawing = sheets.length === 1 && sheets[0].drawing;
+    const pic = el(drawing ? 'div' : 'img', 'viewer__img');
+    if (drawing) {
+      pic.append(drawing.cloneNode(true));
+      pic.style.padding = 'clamp(16px, 4vmin, 40px)';
+    } else {
+      pic.decoding = 'async';
+    }
     stage.append(pic);
     box.append(bar, stage);
 
@@ -464,6 +478,12 @@
       const s = sheets[i];
       cap.textContent = '';
       cap.append(el('span', 'case-sheet__label', s.label), document.createTextNode(s.title));
+      if (drawing) {
+        const { width, height } = drawing.viewBox.baseVal;
+        natural = { w: width, h: height };
+        setZoom(1);
+        return;
+      }
       pic.alt = s.alt || `${s.label}: ${s.title}`;
       zoom = 1;
       pic.style.width = '';
@@ -502,7 +522,7 @@
     // Drag to pan when zoomed.
     let drag = null;
     stage.addEventListener('pointerdown', (e) => {
-      if (zoom === 1 || e.pointerType !== 'mouse') return;
+      if (zoom === 1 || e.pointerType !== 'mouse' || (drawing && e.target.closest('text'))) return;
       drag = { x: e.clientX, y: e.clientY, l: stage.scrollLeft, t: stage.scrollTop };
       stage.setPointerCapture(e.pointerId);
     });
