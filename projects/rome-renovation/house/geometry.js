@@ -22,7 +22,7 @@ class Geo {
   get count() { return this.pos.length / 3; }
 }
 
-function box(g, x0, x1, y0, y1, z0, z1) {
+function box(g, x0, x1, y0, y1, z0, z1, top = g) {
   if (x1 < x0) [x0, x1] = [x1, x0]; if (y1 < y0) [y0, y1] = [y1, y0]; if (z1 < z0) [z0, z1] = [z1, z0];
   const P = (i, j, k) => [[x0, x1][i], [y0, y1][j], [z0, z1][k]];
   g.quad(P(0, 0, 0), P(0, 1, 0), P(0, 1, 1), P(0, 0, 1), [-1, 0, 0]);
@@ -30,7 +30,7 @@ function box(g, x0, x1, y0, y1, z0, z1) {
   g.quad(P(0, 0, 0), P(1, 0, 0), P(1, 0, 1), P(0, 0, 1), [0, -1, 0]);
   g.quad(P(0, 1, 0), P(1, 1, 0), P(1, 1, 1), P(0, 1, 1), [0, 1, 0]);
   g.quad(P(0, 0, 0), P(1, 0, 0), P(1, 1, 0), P(0, 1, 0), [0, 0, -1]);
-  g.quad(P(0, 0, 1), P(1, 0, 1), P(1, 1, 1), P(0, 1, 1), [0, 0, 1]);
+  top.quad(P(0, 0, 1), P(1, 0, 1), P(1, 1, 1), P(0, 1, 1), [0, 0, 1]);
 }
 
 function area2(poly) { let a = 0; for (let i = 0; i < poly.length; i++) { const p = poly[i], q = poly[(i + 1) % poly.length]; a += p[0] * q[1] - q[0] * p[1]; } return a / 2; }
@@ -146,16 +146,17 @@ function addWindow(phase, w) {
   faceBox(trim,f,at,w.s0-c*.88,w.s1+c*.88,w.z0-.34,w.z0-.17,.01,.095);
   faceBox(trim,f,at,w.s0-c-.06,w.s1+c+.06,w.z0-.065,w.z0+.005,.12,.30);
   for(const edge of [w.s0,w.s1]) faceBox(trim,f,at,edge-.036,edge+.036,w.z0,w.z1,.064,.144);
+  const sash = obj(phase, `Window ${id} sash`, 'sash');
   const fr = 0.13, mt = 0.037;
-  faceBox(trim, f, at, w.s0, w.s1, w.z0, w.z0 + fr, 0.03, 0.07);
-  faceBox(trim, f, at, w.s0, w.s1, w.z1 - fr, w.z1, 0.03, 0.07);
-  faceBox(trim, f, at, w.s0, w.s0 + fr, w.z0, w.z1, 0.03, 0.07);
-  faceBox(trim, f, at, w.s1 - fr, w.s1, w.z0, w.z1, 0.03, 0.07);
+  faceBox(sash, f, at, w.s0, w.s1, w.z0, w.z0 + fr, 0.03, 0.07);
+  faceBox(sash, f, at, w.s0, w.s1, w.z1 - fr, w.z1, 0.03, 0.07);
+  faceBox(sash, f, at, w.s0, w.s0 + fr, w.z0, w.z1, 0.03, 0.07);
+  faceBox(sash, f, at, w.s1 - fr, w.s1, w.z0, w.z1, 0.03, 0.07);
   const rows = w.rows || 2, cols = w.cols || 2;
-  for (let i = 1; i < cols; i++) { const s = w.s0 + (w.s1 - w.s0) * i / cols; faceBox(trim, f, at, s - mt, s + mt, w.z0, w.z1, 0.03, 0.065); }
+  for (let i = 1; i < cols; i++) { const s = w.s0 + (w.s1 - w.s0) * i / cols; faceBox(sash, f, at, s - mt, s + mt, w.z0, w.z1, 0.03, 0.065); }
   for (let j = 1; j < rows; j++) {
     const z = w.z0 + (w.z1 - w.z0) * j / rows, mid = j * 2 === rows;
-    faceBox(trim, f, at, w.s0, w.s1, z - (mid ? 0.08 : mt), z + (mid ? 0.08 : mt), 0.03, mid ? 0.09 : 0.065);
+    faceBox(sash, f, at, w.s0, w.s1, z - (mid ? 0.08 : mt), z + (mid ? 0.08 : mt), 0.03, mid ? 0.09 : 0.065);
   }
 }
 function addDoor(phase, d) {
@@ -282,15 +283,16 @@ const E = D.eastBlock, W = D.westBlock;
   box(obj(EX('Envelope'), 'Garage wing (110/111) walls', 'shake_wall'), G.x0, G.x1, G.y0, G.y1, 0, G.wallTop);
   const t = obj(EX('Envelope'), 'Garage wing frieze, soffit, corner boards', 'trim');
   box(t, G.x0 - 0.06, G.x1 + 0.06, G.y0 - 0.06, G.y1 + 0.06, G.wallTop - G.frieze, G.wallTop);
-  box(t, G.x0 - o, G.x1 + o, G.y0 - o, G.y1 + o, G.wallTop, G.eaveEdge - 0.08);
+  const z = G.eaveEdge - 0.1, lip = z - 0.12;
+  box(t, G.x0 - o, G.x1 + o, G.y0 - o, G.y1 + o, G.wallTop, lip);
   for (const [x, y] of [[G.x1 - 0.5, G.y1 - 0.5], [G.x0, G.y1 - 0.5]]) box(t, x - 0.04, x + 0.54, y - 0.04, y + 0.54, 0, G.wallTop);
   const r = obj(EX('Roofs'), 'Garage wing hipped roof (wood shake)', 'roof_shake');
-  const z = G.eaveEdge - 0.1, A = [cx, cy, G.apex];
+  const A = [cx, cy, G.apex];
   const c = [[G.x0 - o, G.y0 - o, z], [G.x1 + o, G.y0 - o, z], [G.x1 + o, G.y1 + o, z], [G.x0 - o, G.y1 + o, z]];
   for (let i = 0; i < 4; i++) {
     const a = c[i], b = c[(i + 1) % 4], m = mul(add(a, b), 0.5);
     r.tri(a, b, A, [m[0] - cx, m[1] - cy, 6]);
-    r.quad(a, b, [b[0], b[1], z - 0.12], [a[0], a[1], z - 0.12], [m[0] - cx, m[1] - cy, 0]);
+    r.quad(a, b, [b[0], b[1], lip], [a[0], a[1], lip], [m[0] - cx, m[1] - cy, 0]);
   }
 }
 {
@@ -403,18 +405,26 @@ exterior(D,{blob,obj,EX,PR,RM,box,extrude,alongX,alongY,beam,cylinder,addWindow,
 const PO = D.porch, FP = D.fireplace, RE = D.rearEntry;
 {
   const base = obj(PR('Porch'), 'Porch brick foundation, floor and steps (tumbled red brick)', 'brick');
-  box(base, PO.x0, PO.x1, PO.y0, PO.y1, 0, D.FF);
-  box(base, RE.x0, RE.x1, RE.y0, RE.y1, 0, D.FF);
-  for (const s of PO.steps) box(base, s.x0, s.x1, PO.stepY0, PO.y1, 0, s.top);
+  const deck = obj(PR('Porch'), 'Piazza paving and treads', 'terrace');
+  box(base, PO.x0, PO.x1, PO.y0, PO.y1, 0, D.FF, deck);
+  box(base, RE.x0, RE.x1, RE.y0, RE.y1, 0, D.FF, deck);
+  for (const s of PO.steps) box(base, s.x0, s.x1, PO.stepY0, PO.y1, 0, s.top, deck);
 
   const col = obj(PR('Porch'), 'Doric columns (4, wood)', 'trim');
   for (const c of PO.columns) {
     const h = PO.plinth / 2;
     box(col, c.x - h, c.x + h, c.y - h, c.y + h, D.FF, D.FF + 0.2);
-    cylinder(col, c.x, c.y, 0.39, 0.37, D.FF + 0.2, D.FF + 0.36, 24);
+    // Turned mouldings within the original plinth and capital heights.
+    const ring = (r0,r1,lo,hi) => cylinder(col,c.x,c.y,r0,r1,lo,hi,24);
+    ring(.37,.395,D.FF+.2,D.FF+.25);
+    ring(.395,.37,D.FF+.25,D.FF+.31);
+    ring(.37,PO.shaftR0,D.FF+.31,D.FF+.36);
     cylinder(col, c.x, c.y, PO.shaftR0, PO.shaftR1, D.FF + 0.36, 8.3, 24);
-    cylinder(col, c.x, c.y, 0.31, 0.31, 8.3, 8.38, 24);
-    cylinder(col, c.x, c.y, 0.36, 0.48, 8.38, 8.6, 24);
+    ring(.35,.35,8.3,8.34);
+    ring(.32,.32,8.34,8.38);
+    ring(.36,.44,8.38,8.46);
+    ring(.44,.48,8.46,8.54);
+    ring(.48,.48,8.54,8.6);
     box(col, c.x - 0.5625, c.x + 0.5625, c.y - 0.5625, c.y + 0.5625, 8.6, PO.entabZ0);
   }
   const piers = obj(PR('Porch'), 'Porch piers and east wall (shakes)', 'shake_wall');
@@ -431,9 +441,12 @@ const PO = D.porch, FP = D.fireplace, RE = D.rearEntry;
   box(ent, PO.x0 - 0.05, PO.x1 + 0.05, PO.y1 - 0.02, PO.y1 + 0.05, PO.entabZ0 + 0.35, PO.entabZ0 + 0.45);
   const R = PO.roof, p = (R.ridgeZ - R.eaveZ) / (R.ridgeX - R.x0), dz = R.t * Math.sqrt(1 + p * p);
   const top = (x) => R.ridgeZ - p * Math.abs(x - R.ridgeX);
-  box(ent, R.x0, R.x1, 52.2, R.yEnd - 0.1, PO.entabZ1 - 0.05, R.eaveZ);
-  box(ent, R.x0, PO.x0, PO.y0, PO.y1, PO.entabZ1 - 0.05, R.eaveZ - 0.02);
-  box(ent, PO.x1, R.x1, PO.y0, PO.y1, PO.entabZ1 - 0.05, R.eaveZ - 0.02);
+  // The folded metal edge projects half an inch beyond the fascia.
+  // Keep the front return on the same plane as the side trim.
+  const drip = 0.5 / 12;
+  box(ent, R.x0 + drip, R.x1 - drip, 52.2, R.yEnd - 0.1, PO.entabZ1 - 0.05, R.eaveZ);
+  box(ent, R.x0 + drip, PO.x0, PO.y0, 52.2, PO.entabZ1 - 0.05, R.eaveZ - 0.02);
+  box(ent, PO.x1, R.x1 - drip, PO.y0, 52.2, PO.entabZ1 - 0.05, R.eaveZ - 0.02);
   for (const xe of [R.x0, R.x1]) beam(ent, [xe, R.yEnd - 0.25, top(xe) - dz - 0.12], [R.ridgeX, R.yEnd - 0.25, R.ridgeZ - dz - 0.12], 0.5, 0.3);
   const roof = obj(PR('Porch'), 'Porch roof (standing-seam metal)', 'metal_roof');
   const ped=RE.parapet.peds[1];
@@ -536,7 +549,7 @@ const PO = D.porch, FP = D.fireplace, RE = D.rearEntry;
 }
 {
   const w = obj(PR('Rear entry'), 'Rear entry walls (shakes)', 'shake_wall');
-  const [wa, wb] = RE.westOpening, x0 = RE.x0, xt = RE.x0 + RE.wallT, rz = RE.roof.z0;
+  const [wa, wb] = RE.westOpening, x0 = RE.x0, xt = RE.x0 + RE.wallT, rz = RE.roof.fasciaZ0;
   box(w, x0, xt, RE.y0, wa, D.FF, rz); box(w, x0, xt, wb, RE.y1, D.FF, rz);
   box(w, x0, xt, wa, wb, D.FF, RE.westSill); box(w, x0, xt, wa, wb, RE.westHead, rz);
   const [na, nb] = RE.northOpening, yt = RE.y1 - RE.wallT;

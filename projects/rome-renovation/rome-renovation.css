@@ -419,7 +419,7 @@ img.viewer__img[src*="site-section"] {
   display: grid;
   grid-template-rows: auto 1fr auto;
   padding: 20px 24px;
-  background: var(--case-paper);
+  background: var(--rr-panel-bg);
   border: 1px solid var(--case-rule);
   border-radius: 8px;
 }

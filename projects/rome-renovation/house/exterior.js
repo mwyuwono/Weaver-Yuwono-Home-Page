@@ -4,7 +4,7 @@ export function exterior(D, {blob,obj, EX, PR, RM, box, extrude, alongX, alongY,
  const part=(name,mat,source='Street photographs, proportions reconstructed')=>obj(group,name,mat,{source});
  const trim=part('Street cornices and rake boards','trim'), wall=part('Stair hall and dormer cheeks','shake_wall');
  const roof=part('Hall roof, dormer and pent hood','roof_shake');
- const base=part('Brick foundation and cheek walls','brick'), steps=part('Entrance stair and landing','brick_floor','DXF first-floor plan, approximate rise');
+ const base=part('Brick foundation and cheek walls','brick'), steps=part('Entrance stair and landing','brick','DXF first-floor plan, approximate rise');
  const glass=part('Round light and vent recesses','glass');
  const arc=(x,z,r,a=0,b=Math.PI,n=32)=>Array.from({length:n+1},(_,i)=>[x+r*Math.cos(a+(b-a)*i/n),z+r*Math.sin(a+(b-a)*i/n)]);
  function arch(g,c,z,r,t,d0,d1,map=alongY){
