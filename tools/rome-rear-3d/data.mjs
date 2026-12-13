@@ -17,18 +17,38 @@
 export const FF = 1.0; // first floor / porch floor above courtyard [A201 note "approx 12 in above ground"]
 
 // ---------------------------------------------------------------- existing envelope
-export const eastBlock = { // 108/208 two-storey block with the rear gable [A104, A105, A201]
+export const eastBlock = { // 108/208 two-storey block with the rear gable [A104, A105; heights: Matt's tape + porch-addition DXF, Dec 2026]
   x0: 34.77, x1: 52.47, y0: -1.69, y1: 33.01,
-  wallTop: 22.2,      // underside of eave at the wall [A201 cornice 21.7–22.6]
-  ridgeInner: 29.45,  // underside at the ridge [A201 inner rake]
-  ridgeOuter: 30.3,   // top of roof at the peak [A201]
-  eaveOverhang: 0.9, rakeOverhang: 0.6, roofT: 0.7,
+  // The roof sits just behind the rake trim (gableTrim): underside 0.35 ft below the trim's top line, top 0.25 ft above it.
+  eaveOverhang: 0.3, rakeOverhang: 0.85, // the side roof edge sits on the boxed cornice; the rake fascia covers the roof end
+};
+// Rake reference line R: top of the rake trim, 22.9 at the corners (return top) to 30.72 at the peak [field, Dec 2026] ≈ 10.6/12.
+// The porch-addition DXF (A2, "Clocktower Cottage back porch addition", Dec 2026) draws the same line at 10.8/12 from 22.75.
+{ const half = (eastBlock.x1 - eastBlock.x0) / 2, pR = (30.72 - 22.9) / half;
+  eastBlock.ridgeInner = 30.72 - 0.35; eastBlock.ridgeOuter = 30.72 + 0.25; eastBlock.wallTop = eastBlock.ridgeInner - pR * half; }
+// Existing cornice and trim at the rear gable and eave, kept in the renovation [Matt's rear photo, Dec 2026; profile per A201 A2].
+// Proportions are read from the photo against known widths (east block 17.7 ft, attic vents); heights tie to the windows below.
+export const gableTrim = { // offsets are vertical, from the rake line R (top of the rake trim) [porch-addition DXF A2, Dec 2026; field]
+  R: [22.9, 30.72],     // R at the corners and the peak [field: return top 22.9, peak 30'-8 19/32"]
+  board: [-1.49, -1.0], // flat rake board on the gable face (DXF frieze line: 29.23 at the peak; it starts 1.65 ft in from each corner)
+  soffit: [-1.0, 0], rakeProj: 0.9, // projecting rake cornice: underside at the peak 29.71 [field 29'-8 17/32"]
+  crown: [-0.15, 0.1], crownProj: 1.0,
+  outside: 0.67,        // the rake mouldings land on the returns up to 0.67 ft outside the wall line [DXF]
+  ret: { z: [22.5, 22.9], out: 0.96, in: 2.45, proj: 1.0 }, // return slab: below / above [field]; 0.96 out, 2.45 in from the corner [DXF]
+  cove: [22.28, 22.5],  // bed moulding under the return [DXF 22.28–22.53]
+  block: { w: 1.83, z: [21.65, 22.28], band: [21.55, 21.65] }, // frieze block with its cap band, at each corner [DXF]
+};
+export const westEave = { // rear eave of the west block, level with the east returns [photo; field Dec 2026]
+  frieze: [22.52, 23.4], // flat frieze board, bottom level with the gable returns' underside [field 22.5]; the existing chimney stops under it
+  fascia: [22.4, 22.85], gutter: [22.5, 22.95],
 };
 export const westBlock = { // 101/203/201 block; E–W ridge, asymmetric west gable to the side street [owner photo album 257/258/090, Nov 2026]
   x0: 10.04, x1: 34.77, y0: 1.91, y1: 29.86,
   // ridge ~38% of the depth from the rear wall (10.56 ft) [album 257/258; was 21.8, i.e. 8.06 ft, from equal pitches]
-  ridgeY: 19.3, ridgeInner: 29.45,
-  eaveN: 22.2,  // rear rake stops at a bracketed return at the second-floor ceiling, like the east block [photo IMG_0429, album 257]
+  // ridge height: rear slope at the east gable's pitch (≈10.6/12) gives 32.83; through the solved cameras this fits the roof band in both
+  // the 2021 photo IMG_0429 (ridge out of frame) and the Dec 2026 before photo (ridge top ≈ z 33.5) [was 29.45, i.e. 6.8/12, unsourced]
+  ridgeY: 19.3, ridgeInner: 32.83,
+  eaveN: 23.5,  // roof underside at the rear wall: gutter top 22.9 at the 0.9 ft overhang, level with the east returns [field, Dec 2026; was 22.2]. Rear rake stops at a bracketed return at the second-floor ceiling, like the east block [photo IMG_0429, album 257]
   eaveS: 11.55, // front rake runs past a mid-rake bracket down to just above the garage/porch hip roof [album 257/258]
   eaveOverhang: 0.9, rakeOverhang: 0.6, roofT: 0.7,
 };
@@ -53,7 +73,7 @@ export const garage = { // 111 garage + 110 storage wing [A101; field marks Imag
   overhang: 1.17,     // ~14" [field]
   frieze: 0.54,       // 6.5" [field]
 };
-export const oldChimney = { x0: 18.3, x1: 20.53, y0: 29.86, y1: 31.34, top: 32.3 }; // existing brickwork [A104 poché]; top out of frame in the photos,
+export const oldChimney = { x0: 18.3, x1: 20.53, y0: 29.86, y1: 31.34, top: 22.47 }; // existing brickwork stops under the eave frieze, which runs on past it [Matt, Dec 2026 photo]; not extended in the renovation [Matt, Dec 10 2026]. Existing brickwork [A104 poché]; top out of frame in the photos,
 // set to the code minimum: 2 ft above the west-block ridge (within 10 ft) [decision Nov 2026]
 
 // existing openings: s = along the wall (x for north faces, y for east/west faces); z = bottom/top of the opening
@@ -65,24 +85,24 @@ export const winExisting = [
   { id: '101-N', face: 'N', at: 29.86, s0: 22.09, s1: 24.94, z0: 1.6, z1: 8.8, cols: 2, rows: 4 },
   // 109 face y 33.0: window / door / window [A101 x]. z [photo IMG_0429, Nov 2026]: frame corners unprojected through the solved
   // camera onto y = 33.0, corrected +0.2 ft by the wall foot (reads −0.1 to −0.35); frames 3.9–7.1 (was 4.1–7.6 from IMG_5841)
-  { id: '109-N-west', face: 'N', at: 33.0, s0: 27.08, s1: 29.18, z0: 3.85, z1: 7.15, cols: 1, rows: 2 },
-  { id: '109-N-east', face: 'N', at: 33.0, s0: 32.49, s1: 34.6, z0: 3.85, z1: 7.15, cols: 1, rows: 2 },
+  { id: '109-N-west', face: 'N', at: 33.0, s0: 27.08, s1: 29.18, z0: 3.85, z1: 7.15, cols: 1, rows: 2, removed: true }, // replaced by the Dutch door [A201 A2]
+  { id: '109-N-east', face: 'N', at: 33.0, s0: 32.49, s1: 34.6, z0: 3.85, z1: 7.15, cols: 1, rows: 2, removed: true },
   // 108 study, y 33.01 [A104 37.01–39.77, 47.51–50.25; A201 4.3–9.1]
   { id: '108-N-west', face: 'N', at: 33.01, s0: 37.01, s1: 39.77, z0: 4.4, z1: 9.0, cols: 2, rows: 2 },
   { id: '108-N-east', face: 'N', at: 33.01, s0: 47.51, s1: 50.25, z0: 4.4, z1: 9.0, cols: 2, rows: 2 },
   // second floor [A105 x; A201 z]
-  { id: '208-N-west', face: 'N', at: 33.01, s0: 36.86, s1: 39.7, z0: 15.5, z1: 20.8, cols: 2, rows: 2 },
-  { id: '208-N-east', face: 'N', at: 33.01, s0: 47.57, s1: 50.41, z0: 15.5, z1: 20.8, cols: 2, rows: 2 },
+  { id: '208-N-west', face: 'N', at: 33.01, s0: 36.86, s1: 39.7, z0: 15.85, z1: 21.0, head: 0.5, casing: 0.55, flat: true, cols: 2, rows: 2 }, // flat casing 0.55 wide, head 0.5 [DXF A2]; head casing top 21.5 [field] (frame 5.15 tall per DXF)
+  { id: '208-N-east', face: 'N', at: 33.01, s0: 47.57, s1: 50.41, z0: 15.85, z1: 21.0, head: 0.5, casing: 0.55, flat: true, cols: 2, rows: 2 },
   { id: '201-N-landing', face: 'N', at: 29.86, s0: 29.55, s1: 32.39, z0: 12.8, z1: 19.8, cols: 2, rows: 2 }, // A201 sill 12.6; top [photo]
-  { id: '203-N', face: 'N', at: 29.86, s0: 22.37, s1: 25.12, z0: 15.5, z1: 20.8, cols: 2, rows: 2 },     // z [photo]
+  { id: '203-N', face: 'N', at: 29.86, s0: 22.37, s1: 25.12, z0: 15.85, z1: 21.0, head: 0.5, casing: 0.55, flat: true, cols: 2, rows: 2 }, // same as 208: its trim meets the frieze in the photo [photo; field 208, Dec 2026]
 ];
-export const ventsExisting = [ // 208 attic vents [A201 x 40.5–42.2, 45.0–46.7; z 23.1–25.4]
-  { id: '208-vent-west', at: 33.01, s0: 40.55, s1: 42.2, z0: 23.1, z1: 25.4 },
-  { id: '208-vent-east', at: 33.01, s0: 45.0, s1: 46.65, z0: 23.1, z1: 25.4 },
+export const ventsExisting = [ // 208 attic vents: outer trim 1.66 × 2.33 ft at z 23.2–25.53 [porch-addition DXF A2]; trim 0.2 [photo]
+  { id: '208-vent-west', at: 33.01, s0: 40.69, s1: 41.95, z0: 23.4, z1: 25.33, t: 0.2 },
+  { id: '208-vent-east', at: 33.01, s0: 45.19, s1: 46.46, z0: 23.4, z1: 25.33, t: 0.2 },
 ];
 export const doorsExisting = [
   // 109: x [A101]; z [photo IMG_0429, same method as the 109 windows]: threshold 0.6, head 7.4 (was 1.15–7.95, ~0.55 ft high)
-  { id: '109-door', face: 'N', at: 33.0, s0: 29.56, s1: 32.16, z0: 0.6, z1: 7.4, glazed: true },
+  { id: '109-door', face: 'N', at: 33.0, s0: 29.56, s1: 32.16, z0: 0.6, z1: 7.4, glazed: true, removed: true }, // screen door: replaced [A201 A2]
   // 110 pair: widths [photo IMG_0430, Nov 2026]: leaf edges unprojected onto x = 20.53 (the 110/garage NE corner reads 40.76
   // for 40.62, so ±0.15 ft). Leaves ~3.4 ft wide; A101/A104 draw 2.4 / 2.7 ft openings. Heights [A101/A104] unchanged.
   { id: '110-door-north', face: 'E', at: 20.53, s0: 36.4, s1: 39.75, z0: 0.15, z1: 7.0 },          // kept [A104]
@@ -140,6 +160,12 @@ export const fireplace = { // [A104 box x 41.6–45.7 × y 33.0–34.7; A201 ele
   openingW: 3.0, openingZ1: 4.4, recess: 1.2,
   hearth: { depth: 2.0, t: 0.25 },
   breastW: 4.0, shoulderZ0: 21.4, shoulderZ1: 22.6, stackW: 2.0, stackTop: 33.03, // [A201; cap height from the DXF]
+};
+export const dutchDoor = { // new door in the 109 wall, seen through the rear-entry opening [A201 A2, read at 1/4" scale; Matt, Dec 2026].
+  // A2 draws the door with a transom and no windows either side, so the 109 window / door / window wall is infilled in shakes.
+  // East jamb x 30.74 (A2); the west half is hidden behind the rear-entry wall, so the width (3.0 ft) assumes a symmetric 3 × 3 light
+  // upper leaf and two lower panels. Heights: floor 1.0, head 8.0, Dutch split 4.17, transom lights 8.32–9.33 [A2].
+  at: 33.0, s0: 27.72, s1: 30.74, z0: 1.0, z1: 8.0, split: 4.17, glass: [4.43, 7.5], lites: [3, 3], transom: [8.15, 9.33], casing: 0.5,
 };
 export const rearEntry = { // 109 extension: open bay with Roman-lattice railing, flat roof, Greek-key parapet [A104, A201]
   x0: 26.41, x1: 34.77, y0: 33.0, y1: 39.69, wallT: 0.75,

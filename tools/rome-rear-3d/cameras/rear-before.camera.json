@@ -1,0 +1,36 @@
+{
+  "photo": "rear-before",
+  "width": 2720,
+  "height": 1530,
+  "position": [
+    22.401,
+    66.83,
+    6.202
+  ],
+  "target": [
+    23.642,
+    46.875,
+    5.678
+  ],
+  "up": [
+    0.01584,
+    -0.02527,
+    0.99956
+  ],
+  "yawDeg": -86.442,
+  "pitchDeg": -1.502,
+  "rollDeg": 0.816,
+  "focalPx": 1223.51,
+  "vfovDeg": 64.031,
+  "k1": 0,
+  "shiftPx": [
+    -51.2,
+    348.7
+  ],
+  "rmsPx": 15.98,
+  "lineRmsPx": 7.74,
+  "rmsPctWidth": 0.587,
+  "nPoints": 15,
+  "nVerticalLines": 3,
+  "dropped": []
+}

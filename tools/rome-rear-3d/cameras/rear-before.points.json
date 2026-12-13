@@ -1,0 +1,27 @@
+{
+ "photo": "rear-before",
+ "width": 2720,
+ "height": 1530,
+ "note": "Matt's 'before' rear photo (AI-cleaned, Dec 2026) used for the website before/after slider. px = full-res pixels.",
+ "hint": { "pos": [33, 70, 6], "yawDeg": -90 },
+ "points": [
+  { "label": "gable peak, roof top at rake front", "xyz": [43.62, 34.0, 30.97], "px": [608.3, 135.8] },
+  { "label": "east block NE corner at grade", "xyz": [52.47, 33.01, 0], "px": [337.5, 1292.5] },
+  { "label": "NE frieze block band bottom at corner", "xyz": [52.47, 33.17, 21.55], "px": [343.8, 537.5] },
+  { "label": "NE return inner end, underside front", "xyz": [50.02, 34.01, 22.5], "px": [430, 503.8] },
+  { "label": "208-N-east casing top-left", "xyz": [50.96, 33.11, 21.5], "px": [400.8, 533.8] },
+  { "label": "garage NE corner at grade", "xyz": [20.53, 40.62, 0], "px": [1470, 1360] },
+  { "label": "garage NE corner, frieze bottom", "xyz": [20.53, 40.62, 8.69], "px": [1470, 974] },
+  { "label": "garage NW corner, frieze bottom", "xyz": [0.29, 40.62, 8.69], "px": [2486, 978] },
+  { "label": "garage hip apex", "xyz": [10.41, 35.06, 15.25], "px": [1852, 745] },
+  { "label": "old chimney top, east", "xyz": [20.53, 31.34, 22.47], "px": [1461, 509] },
+  { "label": "old chimney top, west", "xyz": [18.3, 31.34, 22.47], "px": [1539, 509] },
+  { "label": "109 door head east", "xyz": [32.16, 33.0, 7.4], "px": [1038, 1031] },
+  { "label": "109 door head west", "xyz": [29.56, 33.0, 7.4], "px": [1134, 1031] },
+  { "label": "109 door sill east", "xyz": [32.16, 33.0, 0.6], "px": [1038, 1274] },
+  { "label": "109 door sill west", "xyz": [29.56, 33.0, 0.6], "px": [1134, 1274] },
+  { "label": "vline east block NE corner", "vline": [52.47, 33.01], "px": [338, 900] },
+  { "label": "vline garage NE corner", "vline": [20.53, 40.62], "px": [1470, 1150] },
+  { "label": "vline garage NW corner", "vline": [0.29, 40.62], "px": [2486, 1100] }
+ ]
+}

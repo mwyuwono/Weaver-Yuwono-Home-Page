@@ -1,0 +1,21 @@
+{
+ "photo": "porch-dutch-door",
+ "width": 2400,
+ "height": 1600,
+ "position": [
+  44.5,
+  45.0,
+  5.6
+ ],
+ "target": [
+  29.2,
+  34.5,
+  5.2
+ ],
+ "up": [
+  0,
+  0,
+  1
+ ],
+ "vfovDeg": 48
+}

@@ -1,0 +1,22 @@
+Attach only: porch-dutch-door-clay-2400.png (clay 3D model, camera inside the new porch at eye level, looking toward the Dutch door).
+
+---
+
+Turn this matte clay 3D model render into a photorealistic architectural photograph taken from inside a newly built open porch at the rear of a two-storey 19th-century shingle house in a small Southern town, looking across the porch toward a Dutch door in the rear-entry bay. Output a 3:2 image with exactly the same framing.
+
+GEOMETRY IS LOCKED. Keep the camera position, lens, perspective, horizon and framing exactly as they are. Keep every wall, window, door, pier, column, beam, rafter, railing and roof at the same pixel position, size and outline. Do not move, add, remove, resize or restyle any architectural element. Do not crop, zoom, extend or straighten the frame.
+
+Materials and colours:
+- House walls (left, and the back wall around the door): painted cedar shingles in a muted grey-brown taupe (#6f675d), even courses, matte paint.
+- All trim (window and door casings, the transom frame, the porch beam and entablature, the round Doric column, the Roman-lattice railing, the cornices): one warm greige paint (#aca597). Not white, not cream.
+- The square pier in the centre: clad in the same taupe shingles, with greige corner and cap trim.
+- Porch ceiling: exposed wood rafters and boards under the roof, painted greige.
+- Porch floor: soft-red brick pavers with light mortar joints, slightly worn.
+- The Dutch door: wrought-iron near black, a 3 × 3 glazed upper leaf over two panels, a visible split between the upper and lower leaves, and a three-light transom above. Simple dark hardware. Dark glass with soft reflections.
+- The window at the left: a double-hung wood sash with greige frame and true divided lights, dark glass with soft reflections.
+- Beyond the porch, at the right: the one-storey wing of the house with taupe shingles, a greige six-panel door, greige-trimmed windows and a hipped roof of natural weathered silver-brown cedar shakes. Beyond it, a black wrought-iron fence and gate.
+- Empty white areas: soft overcast sky beyond the roofs, and mature deciduous trees beyond the fence. No utility poles, power lines or overhead wires.
+
+Courtyard glimpsed beyond the column: an intimate walled "secret garden" that feels decades old and deeply established, a mature, slightly wild southern courtyard garden room with little or no lawn. Dense, layered planting of billowing hydrangeas, evergreen boxwoods, camellias and lush ferns over moss, creeping thyme and mondo grass, with narrow paths of irregular old stone flags and pea gravel. Clusters of aged terracotta pots, mossy stone planters and weathered zinc troughs in staggered heights at the porch edge, by the column and pier and at the foot of the rear-entry bay, overflowing with trailing ivy, herbs and ferns. Keep all plantings tucked naturally around the architecture without covering the door, the window, the column or the railing.
+
+Light and finish: moody daylight. The porch interior is in soft shade, with deep shadows under the roof and a gentle glow of daylight falling on the brick floor near the open side. True-to-life materials, a professional architectural interior-exterior photograph. No people, no text, no watermark, no added buildings.
