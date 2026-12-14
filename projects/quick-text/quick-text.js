@@ -1,13 +1,13 @@
 /**
  * Quick Text case page: adds one figure to each feature section rendered by case.js.
  *
- * Every figure is a finished still in HTML. To animate one, put a self-contained page in demos/ and name it in DEMOS:
- * it loads in an iframe over the still and replaces it once it posts { type: 'qt-demo:ready' }. The page then sends it
+ * Every figure is a finished still in HTML. The sync and variables figures animate in place (scenes.js). To animate one
+ * with a separate page instead, put a self-contained page in demos/ and name it in DEMOS: it loads in an iframe over the still and replaces it once it posts { type: 'qt-demo:ready' }. The page then sends it
  * { type: 'qt-demo:play' } and { type: 'qt-demo:pause' } as it enters and leaves the screen. Readers who prefer
  * reduced motion, and any demo that fails to report ready, keep the still.
  */
 (function () {
-  const DEMOS = { assemble: 'demos/assemble.html', sync: null, variables: null, dictate: null };
+  const DEMOS = { assemble: 'demos/assemble.html', dictate: null };
 
   // Real phrases, word for word, all marked public in the app's library.
   const PHRASES = [
@@ -22,6 +22,15 @@
 
   const tile = (p, n) => `<li class="qt-tile" data-n="${n}"><code>${p.code}</code><b>${p.title}</b></li>`;
 
+  // Written for these two figures. xaudio is a real code of mine; its own wording calls a skill that Gemini does not have.
+  const AUDIO = 'Turn this page into an audio essay. Open with a strong hook, explain technical terms in plain language, and describe any diagrams in words. Write it for the ear, not the page.';
+  const PALETTE = 'white cedar siding and trim, a wood shingle roof and a red brick chimney';
+  const MEDIA = ['watercolor', 'pencil', 'gouache'];
+  const swap = `<span data-n="0" data-swap>${MEDIA.map((m) => `<span>${m}</span>`).join('')}</span>`;
+  const POINTER = '<svg class="qt-pointer" viewBox="0 0 24 28" aria-hidden="true"><path d="M2 2l19 13-9 1-5 9z"/></svg>';
+  const PLUS = '<svg class="qt-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg>';
+  const SEND = '<span class="qt-send"><svg class="qt-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V4M5 11l7-7 7 7"/></svg></span>';
+
   const STILLS = {
     assemble: {
       label: `Four phrases from the library, with the codes xint, xlabel, xbg and xintro. Typed after the request “${REQUEST}”, the codes expand into four paragraphs of instructions: ${strokes} keystrokes become ${chars} characters.`,
@@ -34,44 +43,58 @@
         <p class="qt-count"><span><b>${strokes}</b> keystrokes</span><span><b>${chars}</b> characters</span></p>`
     },
     sync: {
-      label: 'A phrase card on the Mac with the code xintro and its sync switch on. iCloud carries the code to an iPhone, where typing xintro after “Summarize this article.” expands into the full instruction.',
+      label: 'On the Mac, the phrase “Audio essay from a page” has the code xaudio, and its sync switch is turned on. iCloud carries the code to an iPhone. There, beside a web page about how RAG works, typing xaudio in Gemini in Chrome expands into the full instruction, which is sent with one tap.',
       html: `
         <div class="qt-device">
-          <p class="qt-eyebrow">On the Mac</p>
+          <p class="qt-eyebrow">Set up once, on the Mac</p>
           <div class="qt-window qt-card">
-            <code data-n="3">xintro</code>
-            <h3>Avoid commentary &amp; filler</h3>
-            <p class="qt-read">${PHRASES[3].text}</p>
+            <code data-n="3">xaudio</code>
+            <h3>Audio essay from a page</h3>
+            <p class="qt-read">${AUDIO}</p>
             <p class="qt-switch"><span>Sync to macOS/iOS</span><i></i></p>
           </div>
         </div>
-        <p class="qt-cloud"><svg viewBox="0 0 48 32" aria-hidden="true"><path d="M13 28a9 9 0 0 1-1.2-17.9A13 13 0 0 1 36.6 13 7.6 7.6 0 0 1 37 28Z"/></svg><span>iCloud</span></p>
-        <div class="qt-device qt-device--phone">
-          <p class="qt-eyebrow">On the iPhone</p>
-          <div class="qt-phone">
-            <p class="qt-phone__typed">Summarize this article. <code data-n="3">xintro</code></p>
-            <p class="qt-phone__sent">Summarize this article. <span data-n="3">${PHRASES[3].text}</span></p>
+        <p class="qt-cloud" data-n="3"><svg viewBox="0 0 48 32" aria-hidden="true"><path d="M13 28a9 9 0 0 1-1.2-17.9A13 13 0 0 1 36.6 13 7.6 7.6 0 0 1 37 28Z"/></svg><span>iCloud</span></p>
+        <div class="qt-device">
+          <p class="qt-eyebrow">Ready on the iPhone, in Chrome</p>
+          <div class="qt-phone" data-n="3">
+            <div class="qt-site">
+              <p class="qt-url">rag-explained.example</p>
+              <h3>How RAG works</h3>
+              <p>A language model answers from what it learned in training. Retrieval-augmented generation looks up relevant passages first, then gives them to the model along with the question.</p>
+              <ol class="qt-flow"><li>Question</li><li>Search</li><li>Passages</li><li>Answer</li></ol>
+              <p>Because the answer draws on those passages, it can use material newer than the model and point to its sources.</p>
+            </div>
+            <div class="qt-sheet">
+              <p class="qt-sheet__top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5c.8 6 4.5 9.7 10.5 10.5-6 .8-9.7 4.5-10.5 10.5-.8-6-4.5-9.7-10.5-10.5 6-.8 9.7-4.5 10.5-10.5z"/></svg>Gemini<span>This page</span></p>
+              <div class="qt-thread"><div><p class="qt-bubble">${AUDIO}</p><p class="qt-answer"><i></i><i></i><i></i></p></div></div>
+              <div class="qt-input">
+                <div class="qt-input__text"><em>Ask about this page</em><code></code><p class="qt-input__full">${AUDIO}</p></div>
+                <div class="qt-tools">${PLUS}<kbd>space</kbd>${SEND}</div>
+              </div>
+            </div>
           </div>
-        </div>`
+        </div>
+        <code class="qt-token" data-n="3">xaudio</code>${POINTER}<i class="qt-touch"></i>`
     },
     variables: {
-      label: 'An example phrase, “Render this elevation in watercolor, as seen in late October, using the House palette.” Watercolor is picked from three choices, late October is typed, and House palette is a shared variable. The copied text spells the palette out in full. Below it is the phrase as stored, with its three placeholders in double braces.',
+      label: 'An example phrase, “Render this elevation in watercolor, as seen in late October, using the House palette,” beside the finished prompt, which has a line drawing of a small Greek Revival house attached. Switching the choice from watercolor to pencil or gouache, or typing a new season in the blank, changes the prompt to match. House palette is a shared variable, so the prompt spells it out in full.',
       html: `
         <div class="qt-window qt-card">
-          <p class="qt-eyebrow">The card</p>
-          <p class="qt-read qt-read--large">Render this elevation in <mark data-n="0">watercolor</mark>, as seen in <mark data-n="1">late October</mark>, using <mark data-n="2">House palette</mark>.</p>
+          <p class="qt-eyebrow">The phrase</p>
+          <p class="qt-read qt-read--large">Render this elevation in <br class="is-wide"><mark data-n="0" data-swap>${MEDIA.map((m) => `<span>${m}</span>`).join('')}</mark>, <br class="is-narrow">as seen in <br class="is-wide"><mark data-n="1" data-season><span>late October</span></mark>, <br class="is-narrow">using <br class="is-wide"><mark data-n="2" data-shared>House palette</mark>.</p>
           <dl class="qt-fields">
-            <div data-n="0"><dt>Choice</dt><dd class="qt-choices"><b>watercolor</b><span>pencil</span><span>gouache</span></dd></div>
-            <div data-n="1"><dt>Blank</dt><dd>late October</dd></div>
+            <div data-n="0"><dt>Choice</dt><dd class="qt-choices"><i></i>${MEDIA.map((m) => `<span>${m}</span>`).join('')}</dd></div>
+            <div data-n="1"><dt>Blank</dt><dd><span class="qt-blank">late October</span><i class="qt-caret"></i></dd></div>
             <div data-n="2"><dt>Shared variable</dt><dd>filled in automatically</dd></div>
           </dl>
         </div>
-        <div class="qt-window qt-card qt-card--copied">
-          <p class="qt-eyebrow">What gets copied</p>
-          <p class="qt-read qt-read--large">Render this elevation in <span data-n="0">watercolor</span>, as seen in <span data-n="1">late October</span>, using <span data-n="2">taupe shingles, warm greige trim and columns, soft red brick, and a cedar shake roof</span>.</p>
-          <p class="qt-eyebrow qt-stored">How the phrase is stored</p>
-          <p class="qt-source">Render this elevation in <code data-n="0">{{watercolor/pencil/gouache}}</code>, as seen in <code data-n="1">{{season}}</code>, using <code data-n="2">{{@House palette}}</code>.</p>
-        </div>`
+        <div class="qt-window qt-prompt">
+          <p class="qt-eyebrow">The prompt, with a drawing attached</p>
+          <img src="../assets/images/quick-text-elevation-800.webp" width="800" height="574" alt="">
+          <p class="qt-read">Render this elevation in ${swap}, as seen in <span data-n="1" data-season><span>late October</span></span>, using <span data-n="2" data-shared>${PALETTE}</span>.</p>
+          <div class="qt-tools">${PLUS}${SEND}</div>
+        </div>${POINTER}`
     },
     dictate: {
       label: 'The dictation panel listening, with a rambling spoken request appearing as text. Below it, the same request after cleanup: three numbered instructions for a coding agent.',
@@ -142,6 +165,7 @@
     fig.append(frame);
     section.append(fig);
     if (name === 'dictate') section.append(priceChart());
-    if (DEMOS[name] && !calm) animate(frame, DEMOS[name], still.label);
+    if (QT_SCENES.has(name)) QT_SCENES.play(name, picture, calm);
+    else if (DEMOS[name] && !calm) animate(frame, DEMOS[name], still.label);
   });
 })();
