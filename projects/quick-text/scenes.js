@@ -93,60 +93,84 @@
       };
     },
 
-    // Change a choice, then a blank; the finished prompt beside the attached drawing follows.
+    // Fill in a phrase about an attached sketch, send it, and watch the sketch become the rendering.
     variables(root) {
       const T = timeline([
-        [147, 'Ready', 1100], [283, 'Approach pencil', 750], [359, 'Click pencil', 240], [416, 'Choice changes', 600], [528, 'Read', 1000],
-        [674, 'Approach the blank', 700], [732, 'Click the blank', 240], [865, 'Clear late October', 650], [913, 'Type early spring', 1250], [206, 'Read again', 1100],
-        [371, 'Approach gouache', 750], [498, 'Click gouache', 240], [552, 'Choice changes again', 600], [687, 'Trace the shared variable', 1900], [729, 'Rest', 1300], [894, 'Reset', 900]
+        [147, 'Ready', 1200], [283, 'Approach watercolor', 750], [359, 'Click watercolor', 240], [416, 'Choice fills in', 700],
+        [674, 'Approach the blank', 650], [732, 'Click the blank', 240], [913, 'Type rolling countryside', 1400], [206, 'Read', 500],
+        [687, 'Trace the shared variable', 1500], [371, 'Approach Send', 800], [498, 'Click Send', 240], [552, 'Submit', 450],
+        [865, 'Rendering', 1300], [528, 'Watercolor washes in', 2000], [729, 'Pull back', 1900], [940, 'Hold the result', 3600], [894, 'Reset', 900]
       ]);
-      const $$ = (s) => [...root.querySelectorAll(s)];
-      const options = $$('.qt-choices > span'), slider = root.querySelector('.qt-choices > i'), blank = root.querySelector('.qt-blank'), caret = root.querySelector('.qt-caret'), pointer = root.querySelector('.qt-pointer');
-      const swaps = $$('[data-swap]'), seasons = $$('[data-season]'), shared = $$('[data-shared]');
-      const OLD = 'late October', NEW = 'early spring';
-      let spots, widths;
+      const $ = (s) => root.querySelector(s), $$ = (s) => [...root.querySelectorAll(s)];
+      const options = $$('.qt-choices > span'), slider = $('.qt-choices > i'), blank = $('.qt-blank'), caret = $('.qt-caret'), pointer = $('.qt-pointer'), send = $('.qt-send');
+      const swaps = $$('[data-swap]'), settings = $$('[data-setting]'), shared = $$('[data-shared]'), status = $$('.qt-status > span');
+      const sketch = $('.qt-plate img'), paint = $('.qt-paint'), sheen = $('.qt-sheen'), inset = $('.qt-inset');
+      const SETTING = 'rolling countryside';
+      // Puts the painted house exactly over the sketched one: scale, then shift as a share of the picture
+      const ALIGN = { scale: 1.66, x: -31.5, y: -39.3 };
+      let widths;
       return {
         ...T,
-        still: 0,
+        still: T.start(940) + 1000,
         measure() {
-          spots = options.map((o) => ({ l: o.offsetLeft, w: o.offsetWidth }));
+          slider.style.left = `${options[0].offsetLeft}px`;
+          slider.style.width = `${options[0].offsetWidth}px`;
           widths = swaps.map((s) => [...s.children].map((c) => c.getBoundingClientRect().width));
         },
         render(ms) {
-          const at = (id) => T.at(id, ms), reset = smooth(at(894)), first = smooth(at(416)), second = smooth(at(552));
-          // pos runs 0 (watercolor), 1 (pencil), 2 (gouache), and slides back for the loop
-          const pos = (first + second) * (1 - reset), i = Math.min(1, Math.floor(pos)), f = pos - i, em = parseFloat(getComputedStyle(root).fontSize);
-          slider.style.left = `${lerp(spots[i].l, spots[i + 1].l, f)}px`;
-          slider.style.width = `${lerp(spots[i].w, spots[i + 1].w, f)}px`;
-          const share = (j) => clamp(1 - Math.abs(pos - j));
-          options.forEach((o, j) => { o.style.color = mix('var(--qt-soft)', 'var(--qt-ink)', share(j)); });
-          swaps.forEach((s, n) => {
-            const extra = parseFloat(getComputedStyle(s).paddingLeft) * 2;
-            s.style.width = `${lerp(widths[n][i], widths[n][i + 1], f) + extra}px`;
-            [...s.children].forEach((c, j) => { c.style.opacity = smooth(share(j) * 1.5 - 0.4); c.style.transform = `translateY(${(j - pos) * 1.1}em)`; });
-          });
-
-          const cut = Math.round(at(865) * OLD.length), add = Math.round(at(913) * NEW.length), dip = at(894);
-          const text = at(913) > 0 && dip < 0.5 ? NEW.slice(0, add) : at(894) > 0 ? OLD : OLD.slice(0, OLD.length - cut);
-          const shown = dip ? smooth(Math.abs(1 - 2 * dip)) : 1;
-          blank.textContent = text; blank.style.opacity = shown;
-          seasons.forEach((s) => { s.firstElementChild.textContent = text || ' '; s.firstElementChild.style.opacity = shown; });
-          const typing = at(732) > 0.5 && at(206) < 0.35;
-          const busy = (at(865) > 0 && at(865) < 1) || (at(913) > 0 && at(913) < 1);
-          caret.style.opacity = typing ? (busy ? 1 : 0.5 + 0.5 * Math.cos(ms / 140)) : 0;
-
-          // A changed value glows in the prompt for a moment, so the eye can find it
+          const at = (id) => T.at(id, ms), reset = smooth(at(894)), em = parseFloat(getComputedStyle(root).fontSize);
           const glow = (start, hold) => smooth(start * 4) * (1 - smooth(hold * 1.6 - 0.4));
-          swaps[1].style.setProperty('--lit', Math.max(glow(at(416), at(528)), glow(at(552), at(687) * 3)));
-          seasons[1].style.setProperty('--lit', glow(at(865), at(206)));
-          const trace = bump(at(687)) ** 0.5;
-          shared.forEach((s) => s.style.setProperty('--lit', trace));
 
-          const stops = [[283, 359, options[1]], [674, 732, blank.parentNode], [371, 498, options[2]]].map(([go, hit, el]) => ({ k: smooth(at(go)), hit: at(hit), b: box(el, root) }));
-          const home = { x: stops[0].b.x - em * 1, y: stops[0].b.y + em * 7 };
-          let x = home.x, y = home.y;
-          stops.forEach(({ k, b }, j) => { x = lerp(x, j === 1 ? b.l + b.w * 0.62 : b.x, k); y = lerp(y, b.y + em * 0.15, k); });
-          pointer.style.opacity = out(at(283) * 3) * (1 - smooth(at(687) * 5));
+          // Choice: the word rolls from its placeholder to the pick
+          const pick = smooth(at(416)) * (1 - reset);
+          slider.style.opacity = pick;
+          options.forEach((o, j) => { o.style.color = mix('var(--qt-soft)', 'var(--qt-ink)', j ? 0 : pick); });
+          swaps.forEach((s, n) => {
+            s.style.width = `${lerp(widths[n][0], widths[n][1], pick) + parseFloat(getComputedStyle(s).paddingLeft) * 2}px`;
+            [...s.children].forEach((c, j) => { const d = j - pick; c.style.opacity = smooth((1 - Math.abs(d)) * 1.5 - 0.4); c.style.transform = `translateY(${d * 1.1}em)`; });
+          });
+          swaps[1].style.setProperty('--lit', glow(at(416), at(674)));
+
+          // Blank: typed in the field, repeated in the phrase and the prompt
+          const back = at(894) > 0.5, text = back ? '' : SETTING.slice(0, Math.round(at(913) * SETTING.length));
+          const shown = at(894) ? Math.abs(1 - 2 * at(894)) : 1, hint = text ? 0 : back ? shown : 1 - smooth(at(732) * 2 - 1);
+          blank.textContent = text || '\u200b'; blank.style.opacity = shown;
+          blank.previousElementSibling.style.opacity = hint;
+          settings.forEach((s) => {
+            s.lastElementChild.textContent = text || '\u200b'; s.lastElementChild.style.opacity = shown;
+            s.firstElementChild.style.opacity = hint * 0.75;
+          });
+          settings[1].style.setProperty('--lit', glow(at(732), at(206)));
+          const typing = at(732) > 0.5 && at(206) < 0.6, busy = at(913) > 0 && at(913) < 1;
+          caret.style.opacity = typing ? (busy ? 1 : 0.5 + 0.5 * Math.cos(ms / 140)) : 0;
+          shared.forEach((s) => s.style.setProperty('--lit', bump(at(687)) ** 0.5));
+
+          // Submit
+          const armed = smooth(at(206) * 2) * (1 - smooth(at(552)));
+          send.style.background = mix('var(--qt-idle)', 'var(--qt-accent)', armed);
+          send.style.color = mix('var(--qt-soft)', 'var(--qt-ink)', armed);
+          send.style.transform = `scale(${1 - 0.12 * bump(at(498))})`;
+          const wait = smooth(at(552)), done = smooth(at(528) * 3 - 2);
+          status[0].style.opacity = Math.max(1 - smooth(wait * 2), smooth(reset * 2 - 1));
+          status[1].style.opacity = smooth(wait * 2 - 1) * (1 - smooth(done * 2));
+          status[2].style.opacity = smooth(done * 2 - 1) * (1 - smooth(reset * 2));
+
+          // The painting washes in over the sketch, aligned to it, then the view pulls back to the whole scene
+          const wash = at(528), far = smooth(at(729));
+          sketch.style.opacity = 1 - 0.3 * wait * (1 - reset);
+          sheen.style.opacity = bump(at(865));
+          sheen.style.transform = `translateX(${lerp(-100, 100, (at(865) * 2) % 1.0001)}%)`;
+          paint.style.setProperty('--wash', `${lerp(-30, 102, lerp(wash, smooth(wash), 0.5))}%`);
+          paint.style.opacity = wash ? 1 - reset : 0;
+          paint.style.transform = `translate(${ALIGN.x * (1 - far)}%, ${ALIGN.y * (1 - far)}%) scale(${lerp(ALIGN.scale, 1, far)})`;
+          const tuck = out(at(729) * 2 - 1) * (1 - smooth(reset * 2));
+          inset.style.opacity = tuck;
+          inset.style.transform = `translateY(${(1 - tuck) * 0.6}em)`;
+
+          const stops = [[283, 359, options[0], 0.6], [674, 732, blank.parentNode, 0.72], [371, 498, send, 0.55]].map(([go, hit, el, u]) => ({ k: smooth(at(go)), hit: at(hit), b: box(el, root), u }));
+          let x = stops[0].b.x - em, y = stops[0].b.y - em * 6;
+          stops.forEach(({ k, b, u }) => { x = lerp(x, b.l + b.w * u, k); y = lerp(y, b.y + em * 0.15, k); });
+          pointer.style.opacity = out(at(283) * 3) * (1 - smooth(at(865) * 4));
           place(pointer, x, y, 1 - 0.14 * stops.reduce((m, s) => m + bump(s.hit), 0));
         }
       };

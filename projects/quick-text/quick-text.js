@@ -24,9 +24,9 @@
 
   // Written for these two figures. xaudio is a real code of mine; its own wording calls a skill that Gemini does not have.
   const AUDIO = 'Turn this page into an audio essay. Open with a strong hook, explain technical terms in plain language, and describe any diagrams in words. Write it for the ear, not the page.';
-  const PALETTE = 'white cedar siding and trim, a wood shingle roof and a red brick chimney';
-  const MEDIA = ['watercolor', 'pencil', 'gouache'];
-  const swap = `<span data-n="0" data-swap>${MEDIA.map((m) => `<span>${m}</span>`).join('')}</span>`;
+  const PALETTE = 'cream walls, a gray metal roof and dark green shutters';
+  const swap = '<span>medium</span><span>watercolor</span>';
+  const setting = '<i>setting</i><span></span>';
   const POINTER = '<svg class="qt-pointer" viewBox="0 0 24 28" aria-hidden="true"><path d="M2 2l19 13-9 1-5 9z"/></svg>';
   const PLUS = '<svg class="qt-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg>';
   const SEND = '<span class="qt-send"><svg class="qt-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V4M5 11l7-7 7 7"/></svg></span>';
@@ -78,22 +78,29 @@
         <code class="qt-token" data-n="3">xaudio</code>${POINTER}<i class="qt-touch"></i>`
     },
     variables: {
-      label: 'An example phrase, “Render this elevation in watercolor, as seen in late October, using the House palette,” beside the finished prompt, which has a line drawing of a small Greek Revival house attached. Switching the choice from watercolor to pencil or gouache, or typing a new season in the blank, changes the prompt to match. House palette is a shared variable, so the prompt spells it out in full.',
+      label: 'A phrase reads “Render this sketch in a medium, set in a setting, using House palette.” A pencil sketch of a small house with an arched porch is attached. Watercolor is picked from three choices, “rolling countryside” is typed in the blank, and House palette, a shared variable, fills itself in as cream walls, a gray metal roof and dark green shutters. The finished prompt is sent, and the sketch becomes a watercolor of the same house among trees, hills and a winding road.',
       html: `
         <div class="qt-window qt-card">
-          <p class="qt-eyebrow">The phrase</p>
-          <p class="qt-read qt-read--large">Render this elevation in <br class="is-wide"><mark data-n="0" data-swap>${MEDIA.map((m) => `<span>${m}</span>`).join('')}</mark>, <br class="is-narrow">as seen in <br class="is-wide"><mark data-n="1" data-season><span>late October</span></mark>, <br class="is-narrow">using <br class="is-wide"><mark data-n="2" data-shared>House palette</mark>.</p>
+          <p class="qt-eyebrow">Fill in the phrase</p>
+          <p class="qt-read qt-read--large">Render this sketch in <br><mark data-n="0" data-swap>${swap}</mark>, set in <br><mark data-n="1" data-setting>${setting}</mark>, <br>using <mark data-n="2" data-shared>House palette</mark>.</p>
           <dl class="qt-fields">
-            <div data-n="0"><dt>Choice</dt><dd class="qt-choices"><i></i>${MEDIA.map((m) => `<span>${m}</span>`).join('')}</dd></div>
-            <div data-n="1"><dt>Blank</dt><dd><span class="qt-blank">late October</span><i class="qt-caret"></i></dd></div>
+            <div data-n="0"><dt>Choice</dt><dd class="qt-choices"><i></i><span>watercolor</span><span>ink</span><span>gouache</span></dd></div>
+            <div data-n="1"><dt>Blank</dt><dd><em>Type a setting</em><span class="qt-blank"></span><i class="qt-caret"></i></dd></div>
             <div data-n="2"><dt>Shared variable</dt><dd>filled in automatically</dd></div>
           </dl>
         </div>
         <div class="qt-window qt-prompt">
-          <p class="qt-eyebrow">The prompt, with a drawing attached</p>
-          <img src="../assets/images/quick-text-elevation-800.webp" width="800" height="574" alt="">
-          <p class="qt-read">Render this elevation in ${swap}, as seen in <span data-n="1" data-season><span>late October</span></span>, using <span data-n="2" data-shared>${PALETTE}</span>.</p>
-          <div class="qt-tools">${PLUS}${SEND}</div>
+          <p class="qt-eyebrow qt-status"><span>The prompt, with a sketch attached</span><span>Rendering…</span><span>The result</span></p>
+          <div class="qt-picture">
+            <div class="qt-plate">
+              <img src="../assets/images/quick-text-sketch-1000.webp" width="1000" height="750" alt="">
+              <img class="qt-paint" src="../assets/images/quick-text-watercolor-1200.webp" width="1200" height="900" alt="">
+            </div>
+            <i class="qt-sheen"></i>
+            <img class="qt-inset" src="../assets/images/quick-text-sketch-1000.webp" width="1000" height="750" alt="">
+          </div>
+          <p class="qt-read">Render this sketch in <span data-n="0" data-swap>${swap}</span>, set in <span data-n="1" data-setting>${setting}</span>, using <span data-n="2" data-shared>${PALETTE}</span>.</p>
+          ${SEND}
         </div>${POINTER}`
     },
     dictate: {

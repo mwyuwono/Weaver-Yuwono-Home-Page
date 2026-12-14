@@ -113,10 +113,9 @@
 .qt-input kbd { position: absolute; left: 50%; padding: 0.15em 0.9em; border-radius: var(--qt-pill); background: color-mix(in srgb, var(--c) 24%, transparent); color: var(--c); font: 400 1em/1.45 var(--qt-ui); }
 
 /* Variables */
-.qt-still--variables { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2em; }
+.qt-still--variables { grid-template-columns: minmax(0, 24.5em) minmax(0, 1fr); gap: 1.5em; }
 .qt-still--variables .qt-card { justify-content: flex-start; gap: 1.4em; padding: 2em; }
 .qt-read--large { font-size: 1.75em; line-height: 1.5; }
-.is-narrow { display: none; }
 .qt-still mark { display: inline-block; padding: 0 0.45em; line-height: 1.16; border-radius: var(--qt-pill); background: color-mix(in srgb, var(--c) calc(20% + var(--lit, 0) * 22%), transparent); color: var(--c); white-space: nowrap; }
 .qt-prompt .qt-read span { color: var(--c); }
 .qt-prompt .qt-read > span { border-radius: 0.3em; background: color-mix(in srgb, var(--c) calc(var(--lit, 0) * 24%), transparent); box-decoration-break: clone; -webkit-box-decoration-break: clone; }
@@ -125,7 +124,9 @@
 mark[data-swap] { clip-path: inset(0 round 99rem); }
 [data-swap]::before { content: "\200b"; }
 [data-swap] > span { position: absolute; top: 0; opacity: 0; }
-[data-swap] > span:first-child { opacity: 1; }
+/* The blank's placeholder and typed text share one cell, so the blank never gets narrower than its placeholder. */
+.qt-still [data-setting] { display: inline-grid; line-height: 1.16; white-space: nowrap; }
+[data-setting] > * { grid-area: 1 / 1; font-style: normal; }
 .qt-fields { display: grid; gap: 0.9em; margin-top: auto !important; }
 .qt-fields div { display: grid; grid-template-columns: 8.2em 1fr; align-items: center; }
 .qt-fields dt { color: var(--c); }
@@ -134,9 +135,18 @@ mark[data-swap] { clip-path: inset(0 round 99rem); }
 .qt-choices > span { position: relative; flex: auto; padding: 0.3em 0.4em; text-align: center; color: var(--qt-soft); }
 .qt-choices > i { position: absolute; top: 0.2em; bottom: 0.2em; border-radius: var(--qt-pill); background: var(--qt-raised); }
 .qt-caret { display: inline-block; width: 2px; height: 1.15em; margin-left: 1px; vertical-align: -0.2em; background: var(--qt-ink); opacity: 0; }
-.qt-prompt { gap: 1.1em; padding: 2em; }
-.qt-prompt img { display: block; width: 100%; height: 14.5em; padding: 0.9em; border-radius: var(--qt-r); background: #fff; object-fit: contain; }
-.qt-prompt .qt-tools { margin-top: auto; }
+.qt-fields em { position: absolute; font-style: normal; color: var(--qt-soft); }
+.qt-prompt { position: relative; gap: 1.1em; padding: 2em; }
+.qt-prompt > .qt-read { padding-right: 2.2em !important; }
+.qt-prompt > .qt-send { position: absolute; right: 2em; bottom: 2em; }
+.qt-status { display: grid; }
+.qt-status > span { grid-area: 1 / 1; }
+.qt-picture { position: relative; flex: none; height: 19em; overflow: hidden; border-radius: var(--qt-r); background: #cfcdc8; }
+.qt-picture img { display: block; width: 100%; height: auto; }
+.qt-plate { position: absolute; inset: 50% 0 auto; transform: translateY(-50%); }
+.qt-picture .qt-paint { position: absolute; inset: 0; transform-origin: 0 0; -webkit-mask-image: linear-gradient(105deg, #000 var(--wash, 0%), transparent calc(var(--wash, 0%) + 28%)); mask-image: linear-gradient(105deg, #000 var(--wash, 0%), transparent calc(var(--wash, 0%) + 28%)); }
+.qt-sheen { position: absolute; inset: 0; opacity: 0; background: linear-gradient(105deg, transparent 25%, rgba(255, 255, 255, 0.55) 50%, transparent 75%); }
+.qt-picture .qt-inset { position: absolute; left: 0.8em; bottom: 0.8em; width: 6em; border-radius: calc(var(--qt-r) * 0.5); box-shadow: 0 0.2em 1em rgba(26, 27, 18, 0.4); }
 
 /* Dictation */
 .qt-still--dictate { align-content: center; justify-items: center; gap: 2.4em; }
@@ -190,15 +200,14 @@ mark[data-swap] { clip-path: inset(0 round 99rem); }
   .qt-site { padding: 0.8em 1.2em; gap: 0.6em; }
   .qt-still--variables { grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); gap: 0.8em; }
   .qt-still--variables .qt-card { gap: 0.6em; padding: 1em 1.1em; }
-  .qt-read--large { font-size: 1.15em; line-height: 1.45; }
-  .is-wide { display: none; }
-  .is-narrow { display: inline; }
+  .qt-read--large { display: none; }
   .qt-fields { gap: 0.4em; }
   .qt-fields div { grid-template-columns: 8em 1fr; font-size: 0.85em; }
-  .qt-prompt { gap: 0.5em; padding: 0.9em 1.1em; }
-  .qt-prompt img { height: 8.4em; padding: 0.5em; }
-  .qt-prompt .qt-tools { display: none; }
-  .qt-prompt .qt-read { font-size: 1em; line-height: 1.35; }
+  .qt-prompt { gap: 0.6em; padding: 0.9em 1.1em; }
+  .qt-picture { height: 14em; }
+  .qt-picture .qt-inset { width: 4.8em; }
+  .qt-prompt > .qt-read { font-size: 1em; line-height: 1.35; }
+  .qt-prompt > .qt-send { right: 1.1em; bottom: 1em; }
   .qt-hud, .qt-result { width: 100%; }
   .qt-hud { padding: 1.1em; }
   .qt-result { padding: 1.1em calc(1.1em + 2px); }
