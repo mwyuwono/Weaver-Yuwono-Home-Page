@@ -174,6 +174,119 @@
           place(pointer, x, y, 1 - 0.14 * stops.reduce((m, s) => m + bump(s.hit), 0));
         }
       };
+    },
+
+    // Hold the key and talk: the words arrive and correct themselves while the instructions are drafted and revised.
+    // In the app the instructions are written once, after release; this figure shows them forming, to make the step visible.
+    dictate(root) {
+      const T = timeline([
+        [153, 'Ready', 900], [268, 'Hold the key', 300], [374, 'Panel opens', 600], [481, 'Say: the settings page', 1900], [517, 'Say: narrow the sidebar', 2000],
+        [629, 'Change of mind', 900], [735, 'Say: leave it alone', 2200], [842, 'Say: group dictation', 2400], [906, 'Say: show me first', 2700], [190, 'Release the key', 300],
+        [246, 'Finish the instructions', 1800], [361, 'Inserted', 500], [427, 'Hold the result', 4200], [584, 'Reset', 800]
+      ]);
+      const $ = (s) => root.querySelector(s), $$ = (s) => [...root.querySelectorAll(s)];
+      const hud = $('.qt-hud'), bars = $$('.qt-bars i'), states = $$('.qt-hud__top > span'), time = $('time'), spinner = $('.qt-spinner');
+      const view = $('.qt-hud__text'), prompt = view.firstElementChild, talk = view.lastElementChild, hint = $('.qt-hud__hint'), key = $('.qt-key'), lines = $$('.qt-result li');
+      const SAY = [481, 517, 735, 842, 906], end = (id) => T.start(id) + T.steps.find((s) => s.id === id).d;
+      const listen = T.start(374), release = T.start(246), done = T.start(361);
+
+      // When each draft of each instruction lands. The first instruction follows the change of mind.
+      const REVISED = [[end(481) - 200, end(517), end(735) - 300], [T.start(842) + 1500, end(842) + 400], [T.start(906) + 1900, release + 500]];
+
+      // A changing word: every version keeps its own child, and the width follows whichever is showing
+      const swap = (el, roll = 1.1) => {
+        const runs = el.dataset.runs.split(' ').map(Number), kids = [...el.children];
+        let widths;
+        return {
+          el, runs,
+          measure() { widths = kids.map((c) => c.getBoundingClientRect().width); },
+          set(p) {
+            const n = Math.min(Math.floor(p), kids.length - 1), m = Math.min(n + 1, kids.length - 1);
+            el.style.width = `${lerp(widths[n], widths[m], p - n)}px`;
+            kids.forEach((c, j) => { const d = j - p; c.style.opacity = smooth((1 - Math.abs(d)) * 1.5 - 0.4); c.style.transform = `translateY(${d * roll}em)`; });
+          }
+        };
+      };
+      const status = $('[data-stage]'), stage = swap(status.firstElementChild);
+      const drafts = lines.map((li, n) => [...li.querySelectorAll('[data-swap]')].map((el, i) => ({ ...swap(el), times: REVISED[n].map((t) => t + i * 70) })));
+
+      // Words arrive at an even pace by length; a wrong first guess is corrected shortly after
+      const words = $$('[data-say]').flatMap((part, n) => {
+        const list = [...part.children], size = list.map((w) => w.lastChild.textContent.length + 1), all = size.reduce((a, b) => a + b, 0);
+        let sum = 0;
+        return list.map((el, i) => { const at = T.start(SAY[n]) + T.steps.find((s) => s.id === SAY[n]).d * 0.94 * sum / all; sum += size[i]; return { el, at, fix: el.dataset.runs && swap(el, 0) }; });
+      });
+      const voice = (t) => {
+        const on = Math.max(...SAY.map((id) => smooth((t - T.start(id)) / 140) * (1 - smooth((t - end(id) + 260) / 200))));
+        return on * Math.abs(Math.sin(t / 97)) * (0.62 + 0.38 * Math.sin(t / 331 + 1)) * (0.8 + 0.2 * Math.sin(t / 53));
+      };
+      let size;
+      return {
+        ...T,
+        still: T.start(427) + 1000,
+        measure() {
+          const swaps = [stage, ...drafts.flat(), ...words.filter((w) => w.fix).map((w) => w.fix)];
+          swaps.forEach((s) => { s.measure(); s.set(s.runs.at(-1)); });
+          lines.forEach((li) => { li.style.minHeight = ''; });
+          lines.map((li) => li.offsetHeight).forEach((h, n) => { lines[n].style.minHeight = `${h}px`; });
+          hint.style.height = '';
+          const line = prompt.offsetHeight, top = talk.getBoundingClientRect().top;
+          const rows = words.map((w) => { const b = w.el.getBoundingClientRect(); return Math.floor((b.top + b.height / 2 - top) / line); });
+          size = { line, hint: hint.offsetHeight, max: Number(getComputedStyle(view).getPropertyValue('--lines')), breaks: words.filter((w, n) => n && rows[n] > rows[n - 1]).map((w) => w.at) };
+        },
+        render(ms) {
+          const at = (id) => T.at(id, ms), keep = 1 - smooth(at(584) * 1.4), ended = smooth((ms - release) / 300), finished = smooth(at(361));
+
+          key.style.setProperty('--on', smooth(at(268)) * (1 - smooth(at(190))));
+          const open = out(at(374) * 2);
+          hud.style.opacity = open * keep;
+          hud.style.transform = `translateY(${(1 - open) * -0.5}em)`;
+
+          // The glow turns once every 6 seconds, slows to 14 and dims while finishing, then turns green, as in the app
+          const slow = clamp((ms - release) / (done - release)) * (done - release);
+          hud.style.setProperty('--turn', `${(360 * ((Math.min(ms, release) - listen) / 6000 + slow / 14000 + Math.max(0, ms - done) / 6000)).toFixed(2)}deg`);
+          hud.style.setProperty('--glow', 1 - 0.5 * ended);
+          hud.style.setProperty('--done', finished);
+
+          // Level meter: the newest sample enters on the right
+          bars.forEach((bar, i) => { bar.style.height = `${0.25 + 1.12 * voice(ms - (13 - i) * 62)}em`; });
+          const seconds = Math.floor(clamp((ms - listen) / (release - listen)) * (release - listen) / 1000);
+          time.textContent = `0:${String(seconds).padStart(2, '0')}`;
+          time.style.opacity = 1 - ended;
+          states[0].style.opacity = 1 - smooth(ended * 2);
+          states[1].style.opacity = smooth(ended * 2 - 1) * (1 - smooth(finished * 2));
+          states[2].style.opacity = smooth(finished * 2 - 1);
+          spinner.style.transform = `rotate(${(ms * 0.4) % 360}deg)`;
+
+          // Transcript: the panel grows line by line to its limit, then the oldest line scrolls out
+          prompt.style.opacity = 1 - smooth((ms - words[0].at) / 120);
+          words.forEach(({ el, at: t, fix }) => { el.style.opacity = smooth((ms - t) / 160); if (fix) fix.set(smooth((ms - t - 620) / 260)); });
+          const rows = 1 + size.breaks.reduce((n, t) => n + smooth((ms - t + 120) / 260), 0), over = Math.max(0, rows - size.max);
+          view.style.height = `${Math.min(rows, size.max) * size.line}px`;
+          view.style.setProperty('--fade', Math.min(1, over));
+          talk.style.transform = `translateY(${-over * size.line}px)`;
+          hint.style.opacity = 1 - smooth(ended * 2);
+          hint.style.height = `${size.hint * (1 - ended)}px`;
+          hint.style.marginTop = `${0.94 * (1 - ended)}em`;
+
+          // Instructions: only the words that change move, and they cool from the accent to ink
+          stage.set((smooth((ms - REVISED[0][0]) / 350) + finished) * (at(584) > 0.5 ? 0 : 1));
+          status.style.opacity = Math.abs(1 - 2 * at(584));
+          drafts.forEach((slots, n) => {
+            lines[n].style.opacity = smooth((ms - REVISED[n][0]) / 250) * keep;
+            slots.forEach((s) => {
+              let p = 0, lit = 0;
+              s.times.forEach((t, k) => {
+                const step = s.runs[k + 1] - s.runs[k], go = smooth((ms - t) / 420);
+                p += step * go;
+                if (step) lit = Math.max(lit, go * (1 - smooth((ms - t - 800) / 900)));
+              });
+              s.set(p);
+              s.el.style.color = mix('var(--qt-ink)', 'var(--qt-accent)', lit);
+            });
+          });
+        }
+      };
     }
   };
 

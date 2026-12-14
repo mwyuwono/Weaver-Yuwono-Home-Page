@@ -1,13 +1,13 @@
 /**
  * Quick Text case page: adds one figure to each feature section rendered by case.js.
  *
- * Every figure is a finished still in HTML. The sync and variables figures animate in place (scenes.js). To animate one
+ * Every figure is a finished still in HTML. The sync, variables and dictate figures animate in place (scenes.js). To animate one
  * with a separate page instead, put a self-contained page in demos/ and name it in DEMOS: it loads in an iframe over the still and replaces it once it posts { type: 'qt-demo:ready' }. The page then sends it
  * { type: 'qt-demo:play' } and { type: 'qt-demo:pause' } as it enters and leaves the screen. Readers who prefer
  * reduced motion, and any demo that fails to report ready, keep the still.
  */
 (function () {
-  const DEMOS = { assemble: 'demos/assemble.html', dictate: null };
+  const DEMOS = { assemble: 'demos/assemble.html' };
 
   // Real phrases, word for word, all marked public in the app's library.
   const PHRASES = [
@@ -30,6 +30,28 @@
   const POINTER = '<svg class="qt-pointer" viewBox="0 0 24 28" aria-hidden="true"><path d="M2 2l19 13-9 1-5 9z"/></svg>';
   const PLUS = '<svg class="qt-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg>';
   const SEND = '<span class="qt-send"><svg class="qt-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V4M5 11l7-7 7 7"/></svg></span>';
+
+  // Written for the dictation figure. One list per spoken step in scenes.js; a pair is a first guess and its correction.
+  const SPEECH = [
+    ['um,', 'so', 'the', ['setting', 'settings'], 'page,'],
+    ['can', 'you', 'make', 'the', ['side bar', 'sidebar'], ['narrow,', 'narrower,']],
+    ['actually', 'no,', 'leave', 'the', 'sidebar', 'alone,'],
+    ['just', 'put', 'all', 'the', 'dictation', ['staff', 'stuff'], 'together,'],
+    ['and,', 'uh,', 'show', 'me', 'before', 'you', 'change', 'anything']
+  ];
+  // Each instruction, draft by draft. Words line up in columns, so a revision changes only the words that differ.
+  const DRAFTS = [
+    [['Change', 'the', 'settings', '', 'page'], ['Make', 'the', 'settings', 'sidebar', 'narrower'], ['Leave', 'the', 'settings', 'sidebar', 'unchanged.']],
+    [['Group', 'the', 'dictation', 'settings', ''], ['Group', 'all', 'dictation', 'settings', 'together.']],
+    [['Show', 'the', '', 'change', 'first'], ['Show', 'the', 'proposed', 'change', 'for approval before editing.']]
+  ];
+  // A word that changes: one child per distinct wording, and data-runs says which child each version shows.
+  const slot = (versions) => {
+    const words = versions.filter((v, n) => v !== versions[n - 1]);
+    let run = -1;
+    const runs = versions.map((v, n) => (v !== versions[n - 1] ? ++run : run));
+    return `<span data-swap data-runs="${runs.join(' ')}">${words.map((w) => `<span>${w}</span>`).join('')}</span>`;
+  };
 
   const STILLS = {
     assemble: {
@@ -104,17 +126,23 @@
         </div>${POINTER}`
     },
     dictate: {
-      label: 'The dictation panel listening, with a rambling spoken request appearing as text. Below it, the same request after cleanup: three numbered instructions for a coding agent.',
+      label: 'The right Option key is held down and a small panel listens, its edge glowing. A rambling spoken request appears word by word: “um, so the settings page, can you make the sidebar narrower, actually no, leave the sidebar alone, just put all the dictation stuff together, and, uh, show me before you change anything.” Below it, the request is drafted as instructions and revised as the speaker changes course. When the key is released, three remain: leave the settings sidebar unchanged, group all dictation settings together, and show the proposed change for approval before editing.',
       html: `
-        <div class="qt-hud">
-          <p class="qt-hud__top"><span class="qt-bars">${[5, 9, 14, 20, 12, 17, 22, 15, 8, 13, 19, 11, 16, 7].map((h) => `<i style="height:${h / 16}em"></i>`).join('')}</span><b>Listening</b><time>0:14</time></p>
-          <p class="qt-hud__text">um, so the settings page, can you make the sidebar narrower, actually no, leave the sidebar alone, just put all the dictation stuff together, and, uh, show me before you change anything</p>
+        <div class="qt-hud"><div class="qt-hud__card">
+          <p class="qt-hud__top">
+            <span><span class="qt-bars">${'<i></i>'.repeat(14)}</span>Listening</span>
+            <span><svg class="qt-icon qt-spinner" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 1-9 9"/></svg>Agent Instructions…</span>
+            <span><svg class="qt-icon qt-check" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11"/><path d="M7 12.5l3.4 3.4L17 9"/></svg>Inserted</span>
+            <time>0:00</time>
+          </p>
+          <div class="qt-hud__text"><em>Start speaking…</em><p>${SPEECH.map((part) => `<span data-say>${part.map((w) => w.map ? slot(w) : `<span>${w}</span>`).join(' ')}</span>`).join(' ')}</p></div>
           <p class="qt-hud__hint">Release the trigger key to finish · Esc cancels</p>
-        </div>
+        </div></div>
         <div class="qt-window qt-card qt-result">
-          <p class="qt-eyebrow">Processed as agent instructions</p>
-          <ol class="qt-read"><li>Leave the settings sidebar unchanged.</li><li>Group all dictation settings together.</li><li>Show the proposed change for approval before editing.</li></ol>
-        </div>`
+          <p class="qt-eyebrow" data-stage>Process${slot(['', 'ing', 'ed'])} as agent instructions</p>
+          <ol class="qt-read">${DRAFTS.map((drafts) => `<li><span>${drafts[0].map((_, n) => slot(['', ...drafts.map((d) => d[n] && `${d[n]} `)])).join('')}</span></li>`).join('')}</ol>
+        </div>
+        <kbd class="qt-key">right option ⌥</kbd>`
     }
   };
 
@@ -171,7 +199,12 @@
     frame.append(picture);
     fig.append(frame);
     section.append(fig);
-    if (name === 'dictate') section.append(priceChart());
+    if (name === 'dictate') {
+      // The last paragraph is about cost: it belongs with the chart, after the figure
+      const cost = el('div', 'case-section__text qt-cost');
+      cost.append(section.querySelector('.case-section__text').lastElementChild);
+      section.append(cost, priceChart());
+    }
     if (QT_SCENES.has(name)) QT_SCENES.play(name, picture, calm);
     else if (DEMOS[name] && !calm) animate(frame, DEMOS[name], still.label);
   });

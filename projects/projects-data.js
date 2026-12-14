@@ -379,11 +379,12 @@ window.WY_PROJECTS = [
         body: 'Some instructions change a little each time. A phrase can hold a blank to type in, a choice to pick, or a shared variable: a short name that stands in for a longer description. The card stays readable, while the copied text carries the full wording. When I edit a shared variable, the app asks whether to update every phrase that uses it or to start a separate copy.'
       },
       {
-        heading: 'Dictation by the minute',
+        heading: 'Dictation',
         variant: 'qt-dictate',
         body: [
-          'Holding the right Option key turns speech into text at the cursor, in any app; releasing it finishes. The words appear as I speak. An optional cleanup step uses phrases from the same library, so a rambling thought can arrive as instructions for a coding agent, and a personal dictionary helps with unusual names.',
-          'Subscription dictation apps charge a flat monthly fee. Quick Text sends the audio to Google’s Gemini API and pays only for the minutes used, at about $0.009 each. Wispr Flow is a finished commercial product, with notetaking and team features that mine does not have. For dictation alone, however, October cost me less than a tenth of its $15 monthly price.'
+          'Holding the right Option key turns speech into text at the cursor, in any app; releasing it finishes. The words appear in a small panel as I speak, and early guesses are corrected as more of the sentence arrives. A personal dictionary helps with unusual names.',
+          'Speech is rarely ready to use as it comes, so an optional cleanup step follows, with a phrase from the same library as its prompt. One phrase turns a rambling thought into instructions for a coding agent. Others produce an email, a text message or simply a clean transcript.',
+          'It also costs very little. The audio goes to Google’s Gemini API, which charges only for the minutes used, at about $0.009 each. Wispr Flow is a finished commercial product, with notetaking and team features that mine does not have. For dictation alone, however, October cost me less than a tenth of its $15 monthly price.'
         ]
       }
     ],

@@ -148,24 +148,42 @@ mark[data-swap] { clip-path: inset(0 round 99rem); }
 .qt-sheen { position: absolute; inset: 0; opacity: 0; background: linear-gradient(105deg, transparent 25%, rgba(255, 255, 255, 0.55) 50%, transparent 75%); }
 .qt-picture .qt-inset { position: absolute; left: 0.8em; bottom: 0.8em; width: 6em; border-radius: calc(var(--qt-r) * 0.5); box-shadow: 0 0.2em 1em rgba(26, 27, 18, 0.4); }
 
-/* Dictation */
-.qt-still--dictate { align-content: center; justify-items: center; gap: 2.4em; }
-/* The glowing ring is the app's listening signal, drawn inside the box so both panels share their edges. */
-.qt-hud { width: 44em; padding: 1.4em 1.6em; border: 2px solid transparent; border-radius: var(--qt-r); background: linear-gradient(var(--qt-tile), var(--qt-tile)) padding-box, conic-gradient(from 40deg, #ff453a, #ff9e0a, #ff385e, #bf59f2, #ff9e0a, #ff453a) border-box; box-shadow: 0 0 2.4em rgba(255, 90, 60, 0.3); display: grid; gap: 0.8em; }
-.qt-hud__top { display: flex; align-items: center; gap: 0.8em; }
-.qt-hud__top b { flex: 1; font-weight: 600; }
-.qt-hud__top time { color: var(--qt-soft); }
-.qt-bars { display: flex; align-items: center; gap: 0.14em; height: 1.4em; }
-.qt-bars i { width: 0.2em; border-radius: 1em; background: #e5604f; }
-.qt-hud__text { font-size: 1.35em; line-height: 1.4; }
-.qt-hud__hint { font-size: 0.85em; color: var(--qt-soft); }
-.qt-result { width: 44em; gap: 0.8em; padding: 1.6em calc(1.6em + 2px); }
+/* Dictation. The HUD keeps its place at the top of its row and grows downward, as it does under the menu bar. */
+.qt-still--dictate { grid-template: 13.6em auto auto / 44em; align-content: center; justify-content: center; justify-items: center; align-items: start; gap: 1.5em; }
+/* The glowing ring is the app's listening signal: a blurred layer and a crisp edge, both turned by scenes.js. */
+.qt-hud {
+  --turn: 0deg; --glow: 1; --done: 0; --ring: 2px;
+  --g: calc(var(--done) * 100%);
+  --edge: conic-gradient(from var(--turn),
+    color-mix(in srgb, #30d159 var(--g), #ff453a), color-mix(in srgb, #44d19b var(--g), #ff9e0a), color-mix(in srgb, #63d1ff var(--g), #ff385e),
+    color-mix(in srgb, #63d1ff var(--g), #bf59f2), color-mix(in srgb, #44d19b var(--g), #ff9e0a), color-mix(in srgb, #30d159 var(--g), #ff453a));
+  position: relative; isolation: isolate; width: 100%; padding: var(--ring);
+}
+.qt-hud::before, .qt-hud::after { content: ""; position: absolute; z-index: -1; inset: 0; border-radius: var(--qt-r); background: var(--edge); opacity: var(--glow); }
+.qt-hud::before { inset: -0.3em; border-radius: calc(var(--qt-r) + 0.3em); filter: blur(0.8em); opacity: calc(var(--glow) * 0.7); }
+.qt-hud__card { padding: 1.4em 1.6em; border-radius: calc(var(--qt-r) - var(--ring)); background: var(--qt-tile); }
+.qt-hud__top { display: grid; grid-template-columns: 1fr auto; align-items: center; font-weight: 600; }
+.qt-hud__top > span { grid-area: 1 / 1; display: flex; align-items: center; gap: 0.8em; height: 1.45em; }
+.qt-hud__top time { grid-area: 1 / 2; font-weight: 400; font-variant-numeric: tabular-nums; color: var(--qt-soft); }
+.qt-bars { display: flex; align-items: center; gap: 0.2em; height: 1.4em; }
+.qt-bars i { width: 0.3em; border-radius: 1em; background: #e5604f; }
+.qt-spinner { color: var(--qt-soft); stroke-width: 2.4; }
+.qt-check { stroke: var(--qt-tile); stroke-width: 2.4; }
+.qt-check circle { fill: #30d159; stroke: none; }
+.qt-hud__text { --lines: 4; --fade: 0; position: relative; overflow: hidden; margin-top: 0.55em; font-size: 1.35em; line-height: 1.4; -webkit-mask-image: linear-gradient(transparent, #000 calc(var(--fade) * 1.4em)); mask-image: linear-gradient(transparent, #000 calc(var(--fade) * 1.4em)); }
+.qt-hud__text em { position: absolute; font-style: normal; color: var(--qt-soft); }
+.qt-hud__hint { overflow: hidden; font-size: 0.85em; color: var(--qt-soft); }
+.qt-result { width: 100%; gap: 0.8em; padding: 1.6em calc(1.6em + 2px); }
 .qt-result ol { list-style: none; counter-reset: step; }
 .qt-result li { counter-increment: step; display: grid; grid-template-columns: 1.3em 1fr; }
 .qt-result li::before { content: counter(step) "."; color: var(--qt-soft); }
+.qt-result [data-swap] { border-radius: 0; clip-path: inset(0); }
+.qt-result [data-swap] > span { white-space: pre; }
+.qt-key { --on: 0; justify-self: center; padding: 0.55em 1.5em; border-radius: var(--qt-pill); background: color-mix(in srgb, var(--qt-accent) calc(var(--on) * 100%), var(--qt-idle)); color: color-mix(in srgb, var(--qt-ink) calc(var(--on) * 100%), var(--qt-soft)); font: 400 1em/1.45 var(--qt-ui); transform: scale(calc(1 - 0.05 * var(--on))); }
 
 /* Price comparison: one measure, every bar labeled; only mine takes the accent. */
-.qt-price { margin: 40px 0 0; }
+[data-project="quick-text"] .qt-cost { margin: 36px 0 28px; }
+.qt-price { margin: 0; }
 .qt-price h3 { margin: 0 0 16px; font: 500 1.25rem/1.25 var(--case-display); }
 .qt-price dl { display: grid; gap: 12px; margin: 0; }
 .qt-price dl div { display: grid; grid-template-columns: 250px minmax(0, 1fr); align-items: center; gap: 16px; }
@@ -208,10 +226,9 @@ mark[data-swap] { clip-path: inset(0 round 99rem); }
   .qt-picture .qt-inset { width: 4.8em; }
   .qt-prompt > .qt-read { font-size: 1em; line-height: 1.35; }
   .qt-prompt > .qt-send { right: 1.1em; bottom: 1em; }
-  .qt-hud, .qt-result { width: 100%; }
-  .qt-hud { padding: 1.1em; }
+  .qt-still--dictate { grid-template: 15em auto auto / minmax(0, 1fr); gap: 1.3em; }
+  .qt-hud__card { padding: 1.1em; }
   .qt-result { padding: 1.1em calc(1.1em + 2px); }
   .qt-hud__text { font-size: 1.15em; }
-  .qt-still--dictate { gap: 1.6em; }
   .qt-price dl div { grid-template-columns: 1fr; gap: 4px; }
 }
