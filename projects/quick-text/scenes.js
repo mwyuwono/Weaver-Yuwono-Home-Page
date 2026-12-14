@@ -29,40 +29,90 @@
     // Switch a phrase on once on the Mac, then use its code in Gemini in Chrome on the iPhone.
     sync(root) {
       const T = timeline([
-        [138, 'Ready', 900], [264, 'Approach the switch', 750], [391, 'Click the switch', 240], [427, 'Switch turns on', 650],
-        [513, 'iCloud carries the code', 1500], [685, 'Phone ready', 350], [749, 'Type xaudio', 1150], [872, 'Press space', 320],
-        [956, 'Expand', 850], [207, 'Review', 2100], [316, 'Tap Send', 420], [480, 'Submit', 750], [571, 'Gemini answers', 2900], [693, 'Reset', 800]
+        [138, 'Ready', 460], [245, 'Write the phrase', 4200], [264, 'Approach the switch', 700],
+        [391, 'Click the switch', 240], [427, 'Switch turns on', 1600], [513, 'Sync via iCloud', 5000],
+        [685, 'Reveal iPhone', 1900], [749, 'Type xaudio', 1030], [872, 'Press space', 320],
+        [956, 'Expand', 650], [207, 'Review', 1550], [316, 'Tap Send', 350], [480, 'Submit', 620],
+        [571, 'Generate audio', 1250], [832, 'Show audio file', 850], [659, 'Tap Play', 330],
+        [943, 'Play silently', 3800], [693, 'Reset', 800]
       ]);
       const $ = (s) => root.querySelector(s);
-      const toggle = $('.qt-switch i'), card = $('.qt-window'), phone = $('.qt-phone'), cloud = $('.qt-cloud svg'), token = $('.qt-token'), pointer = $('.qt-pointer'), touch = $('.qt-touch');
+      const devices = [...root.querySelectorAll('.qt-devices > div')];
+      // Captions share the playback clock, including reverse seeks and the loop seam.
+      const captions = [
+        [138, 'Create a shortcut in Quick Text on your Mac.'],
+        [264, 'Turn on Sync to add it to Apple’s built-in Text Replacement.'],
+        [513, 'iCloud syncs your shortcut across your Apple devices.'],
+        [685, 'Use it on any iOS device, in any app that supports Text Replacement.'],
+        [872, 'Press space to expand <code data-n="3">xaudio</code> into the full prompt.'],
+        [316, 'Send the prompt to Gemini to create an audio essay.'],
+        [832, 'Tap Play to listen to the article.']
+      ].map(([id, text]) => {
+        const el = document.createElement('p');
+        el.innerHTML = text;
+        $('.qt-captions').append(el);
+        return { el, start: T.start(id) };
+      });
+      const toggle = $('.qt-switch i'), mac = $('.qt-mac'), phone = $('.qt-handset'), cloud = $('.qt-cloud');
+      const pointer = $('.qt-pointer'), touch = $('.qt-touch'), progress = $('.qt-track i');
+      const copy = $('.qt-mac .qt-read span'), cursor = $('.qt-mac .qt-read i'), phrase = copy.textContent;
+      // Leave the trailing text in flow so words never jump between lines while being typed.
+      const tail = document.createElement('span');
+      tail.style.visibility = 'hidden';
+      cursor.after(tail);
+      let sum = 0;
+      const beats = Array.from(phrase, (letter, i) => sum += 1 + .32 * Math.sin(i * 37) + (letter === ' ' ? .6 : /[.,]/.test(letter) ? 4 : 0));
       const field = $('.qt-input__text'), code = $('.qt-input code'), full = $('.qt-input__full'), hint = $('.qt-input em'), key = $('.qt-input kbd'), send = $('.qt-send');
-      const thread = $('.qt-thread'), talk = thread.firstElementChild, bars = [...root.querySelectorAll('.qt-answer i')];
-      const CODE = 'xaudio';
+      const site = $('.qt-site'), sheet = $('.qt-sheet');
+      const thread = $('.qt-thread'), talk = thread.firstElementChild, answer = $('.qt-answer');
+      const player = $('.qt-player'), play = $('.qt-play'), wait = $('.qt-wait'), clock = $('.qt-recording small span');
+      const bars = Array.from({ length: 42 }, (_, i) => {
+        const bar = document.createElement('i');
+        bar.style.height = 18 + 74 * Math.abs(Math.sin(i * 3.62) * Math.cos(i * .18)) + '%';
+        $('.qt-wave').append(bar);
+        return bar;
+      });
+      const CODE = $('.qt-mac code').textContent;
       let size;
       return {
         ...T,
-        still: T.start(207) + 1500,
-        measure() { size = { line: hint.offsetHeight, full: full.offsetHeight, talk: talk.offsetHeight }; },
+        still: T.start(659),
+        measure() { size = { line: hint.offsetHeight, full: full.offsetHeight, talk: talk.offsetHeight, answer: answer.offsetHeight }; },
         render(ms) {
-          const at = (id) => T.at(id, ms), back = at(693), keep = 1 - smooth(back), gone = 1 - smooth(back * 2);
-          const on = smooth(at(427) * 1.6) * keep, go = at(513), open = smooth(at(956)), sub = smooth(at(480));
-          toggle.style.setProperty('--on', on);
+          const at = (id) => T.at(id, ms), reset = smooth(at(693)), keep = 1 - reset;
+          const sync = at(513), leave = smooth(sync * 10), enter = out(at(685));
+          captions.forEach(({ el, start }, i) => {
+            const end = captions[i + 1]?.start ?? T.start(693);
+            const show = i ? out((ms - start) / 310) : 1;
+            const hide = smooth((ms - end + 180) / 180);
+            el.style.opacity = show * (1 - hide) + (i ? 0 : reset);
+            el.style.transform = 'translateY(' + (.35 * (1 - show - hide + (i ? 0 : reset))) + 'em)';
+          });
+          const open = smooth(at(956)), sub = smooth(at(480));
+          const count = reset ? 0 : beats.filter(t => t <= at(245) * sum).length;
+          copy.textContent = phrase.slice(0, count);
+          tail.textContent = phrase.slice(count);
+          cursor.style.opacity = Math.max(1 - smooth(at(264) * 2), reset);
+          mac.style.opacity = 1 - leave + reset;
+          mac.style.transform = 'translateY(' + (-1.5 * leave * keep) + 'em) scale(' + (1 - .08 * leave * keep) + ')';
+          toggle.style.setProperty('--on', smooth(at(427) * 1.6) * keep);
+          cloud.style.opacity = smooth((sync - .08) / .10) * (1 - smooth(at(685) * 2.7));
+          cloud.style.transform = 'translateY(' + (1 - out((sync - .08) / .1) - smooth(at(685)) * 2) + 'em)';
+          const loaded = clamp((sync - .17) / .67);
+          progress.style.transform = 'scaleX(' + loaded + ')';
+          devices.forEach((device, i) => {
+            const k = clamp((loaded - (.09 + i * .255)) / .135);
+            const scale = .76 + .24 * out(k) + .065 * bump(k);
+            device.style.opacity = smooth(k * 1.7);
+            device.style.transform = 'translateY(' + (1 - out(k)) + 'em) scale(' + scale + ')';
+          });
+          phone.style.opacity = smooth(at(685) * 2.2 - .6) * (1 - smooth(at(693) * 1.6));
+          phone.style.transform = 'translateY(' + (4 * (1 - enter) + reset) + 'em) scale(' + (1 - .08 * (1 - enter)) + ')';
 
           // Pointer on the Mac
           const s = box(toggle, root), near = out(at(264)), em = parseFloat(getComputedStyle(root).fontSize);
           pointer.style.opacity = out(at(264) * 3) * (1 - smooth(at(427) * 1.5 - 0.5));
           place(pointer, s.x + em * 0.1 - em * 5 * (1 - near), s.y + em * 0.2 + em * 3 * (1 - near) ** 2, 1 - 0.14 * bump(at(391)));
-
-          // The code travels from the card, behind the cloud, to the phone
-          const a = box(card, root), b = box(phone, root), c = box(cloud, root), wide = b.l > a.l + a.w, w = token.offsetWidth, h = token.offsetHeight, k = smooth(go);
-          const from = wide ? [a.l + a.w - w * 0.5, c.y] : [c.x, a.t + a.h], to = wide ? [b.l + w * 0.5, c.y] : [c.x, b.t];
-          if (wide) { from[0] = a.l + a.w; to[0] = b.l; }
-          // It fades into the cloud and out the other side
-          token.style.opacity = smooth(go * 6) * smooth((1 - go) * 6) * smooth(Math.abs(k - 0.5) * 5 - 0.6);
-          place(token, lerp(from[0], to[0], k) - w / 2, lerp(from[1], to[1], k) - h / 2);
-          const pass = bump((go - 0.2) / 0.6) * (go > 0.2 && go < 0.8 ? 1 : 0);
-          cloud.style.stroke = mix('var(--qt-soft)', 'var(--c)', pass);
-          cloud.style.fill = mix('var(--qt-bg)', 'var(--c)', pass * 0.22);
 
           // Typing and expansion on the phone
           const n = Math.round(at(749) * CODE.length), press = at(872), empty = n ? smooth(sub * 2 - 1) : 1;
@@ -78,17 +128,29 @@
           send.style.background = mix('var(--qt-idle)', 'var(--qt-accent)', armed);
           send.style.color = mix('var(--qt-soft)', 'var(--qt-ink)', armed);
           send.style.transform = `scale(${1 - 0.12 * bump((at(316) - 0.4) / 0.6)})`;
-          const d = box(send, root), tap = at(316);
-          touch.style.opacity = 0.5 * out(tap * 3) * (1 - smooth(at(480) * 4));
-          place(touch, d.x, d.y, 1.35 - 0.35 * out(tap * 1.6) + 0.5 * out(at(480) * 4));
-
-          // The message joins the conversation and Gemini starts its answer
-          thread.style.height = `${size.talk * sub * keep}px`;
-          talk.style.opacity = smooth(sub * 1.6 - 0.6) * gone;
+          // The response grows below the submitted message, keeping the input pinned.
+          const generating = smooth(at(571) * 2), ready = smooth(at(832) * 2);
+          thread.style.height = ((size.talk - size.answer) * sub + size.answer * generating) + 'px';
+          site.style.setProperty('--edge', (sheet.offsetTop - site.offsetTop) + 'px');
+          talk.style.opacity = smooth(sub * 1.6 - .6);
+          wait.style.opacity = generating * (1 - ready) * (.72 + .28 * Math.cos(ms / 150));
+          player.style.opacity = ready;
+          player.style.transform = 'translateY(' + (1 - ready) * .65 + 'em)';
+          const playing = at(943), elapsed = Math.max(0, Math.min(ms, T.start(693)) - T.start(943));
+          play.style.transform = 'scale(' + (1 - .14 * bump(at(659))) + ')';
+          const change = smooth(elapsed / 160);
+          play.querySelector('path').style.opacity = 1 - change;
+          play.querySelector('path:last-child').style.opacity = change;
+          clock.textContent = '0:0' + Math.floor(elapsed / 1000);
           bars.forEach((bar, i) => {
-            bar.style.transform = `scaleX(${out((at(571) * 2900 - 250 - i * 380) / 700)})`;
-            bar.style.opacity = 0.75 + 0.25 * Math.cos(ms / 260 - i * 0.9);
+            const level = .8 + .38 * Math.cos(i * .75 - elapsed / 100);
+            bar.style.transform = 'scaleY(' + lerp(1, level, change) + ')';
+            bar.style.background = mix('var(--qt-soft)', 'var(--c)', clamp(elapsed / 84000 * bars.length - i));
           });
+          const second = at(659) > 0, tap = second ? at(659) : at(316);
+          const d = box(second ? play : send, root), fade = second ? playing * 18 : at(480) * 4;
+          touch.style.opacity = .55 * out(tap * 3) * (1 - smooth(fade));
+          place(touch, d.x, d.y, 1.3 - .4 * out(tap * 1.6) + .45 * out(fade));
         }
       };
     },

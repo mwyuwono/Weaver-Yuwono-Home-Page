@@ -70,20 +70,26 @@
         <p class="qt-count"><span><b>${strokes}</b> keystrokes</span><span><b>${chars}</b> characters</span></p>`
     },
     sync: {
-      label: 'On the Mac, the phrase “Audio essay from a page” has the code xaudio, and its sync switch is turned on. iCloud carries the code to an iPhone. There, beside a web page about how RAG works, typing xaudio in Gemini in Chrome expands into the full instruction, which is sent with one tap.',
+      label: 'On the Mac, the phrase “Audio essay from a page” has the code xaudio, and its sync switch is turned on. Quick Text adds the phrase to Apple’s built-in Text Replacement. iCloud syncs it across devices for use in any app that supports the feature. There, beside a web page about how RAG works, typing xaudio in Gemini in Chrome expands into the full instruction, which is sent with one tap. Gemini returns an audio essay and the listener taps Play. Playback is illustrated silently.',
       html: `
-        <div class="qt-device">
-          <p class="qt-eyebrow">Set up once, on the Mac</p>
+        <div class="qt-captions"></div>
+        <div class="qt-device qt-mac">
           <div class="qt-window qt-card">
             <code data-n="3">xaudio</code>
             <h3>Audio essay from a page</h3>
-            <p class="qt-read">${AUDIO}</p>
+            <p class="qt-read"><span>${AUDIO}</span><i></i></p>
             <p class="qt-switch"><span>Sync to macOS/iOS</span><i></i></p>
           </div>
         </div>
-        <p class="qt-cloud" data-n="3"><svg viewBox="0 0 48 32" aria-hidden="true"><path d="M13 28a9 9 0 0 1-1.2-17.9A13 13 0 0 1 36.6 13 7.6 7.6 0 0 1 37 28Z"/></svg><span>iCloud</span></p>
-        <div class="qt-device">
-          <p class="qt-eyebrow">Ready on the iPhone, in Chrome</p>
+        <div class="qt-cloud" data-n="3"><svg viewBox="0 0 48 32" aria-hidden="true"><path d="M13 28a9 9 0 0 1-1.2-17.9A13 13 0 0 1 36.6 13 7.6 7.6 0 0 1 37 28Z"/></svg><span>iCloud</span><div class="qt-track"><i></i></div><code>xaudio</code>
+          <div class="qt-devices">
+            <div><svg viewBox="0 0 90 64"><rect x="10" y="9" width="70" height="44" rx="4"/><path d="M4 54h82l-4 4H8zM39 12h12"/></svg>MacBook</div>
+            <div><svg viewBox="0 0 90 64"><rect x="23" y="3" width="44" height="56" rx="5"/><rect x="26" y="6" width="38" height="50" rx="2"/></svg>iPad</div>
+            <div><svg viewBox="0 0 90 64"><rect x="31" y="5" width="28" height="54" rx="6"/><path d="M41 9h8M40 55h10"/></svg>iPhone</div>
+            <div><svg viewBox="0 0 90 64"><path d="M34 18l2-13h18l2 13m0 28-2 13H36l-2-13"/><rect x="31" y="16" width="28" height="32" rx="8"/><path d="M62 24v5M45 22v10l7 4"/></svg>Apple Watch</div>
+          </div>
+        </div>
+        <div class="qt-device qt-handset">
           <div class="qt-phone" data-n="3">
             <div class="qt-site">
               <p class="qt-url">rag-explained.example</p>
@@ -94,7 +100,13 @@
             </div>
             <div class="qt-sheet">
               <p class="qt-sheet__top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5c.8 6 4.5 9.7 10.5 10.5-6 .8-9.7 4.5-10.5 10.5-.8-6-4.5-9.7-10.5-10.5 6-.8 9.7-4.5 10.5-10.5z"/></svg>Gemini<span>This page</span></p>
-              <div class="qt-thread"><div><p class="qt-bubble">${AUDIO}</p><p class="qt-answer"><i></i><i></i><i></i></p></div></div>
+              <div class="qt-thread"><div><p class="qt-bubble">${AUDIO}</p><div class="qt-answer">
+                <span class="qt-wait">Generating audio<span>…</span></span>
+                <div class="qt-player">
+                  <div class="qt-play"><svg viewBox="0 0 24 24"><path d="M7 4L20 12 7 20Z"/><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg></div>
+                  <div class="qt-recording"><span>How RAG works.mp3</span><div class="qt-wave"></div><small><span>0:00</span><span>1:24</span></small></div>
+                </div>
+              </div></div></div>
               <div class="qt-input">
                 <div class="qt-input__text"><em>Ask about this page</em><code></code><p class="qt-input__full">${AUDIO}</p></div>
                 <div class="qt-tools">${PLUS}<kbd>space</kbd>${SEND}</div>
@@ -102,7 +114,7 @@
             </div>
           </div>
         </div>
-        <code class="qt-token" data-n="3">xaudio</code>${POINTER}<i class="qt-touch"></i>`
+        ${POINTER}<i class="qt-touch"></i>`
     },
     variables: {
       label: 'A phrase reads “Render this sketch in a medium, set in a setting, using House palette.” A pencil sketch of a small house with an arched porch is attached. Watercolor is picked from three choices, “rolling countryside” is typed in the blank, and House palette, a shared variable, fills itself in as cream walls, a gray metal roof and dark green shutters. The finished prompt is sent, and the sketch becomes a watercolor of the same house among trees, hills and a winding road.',

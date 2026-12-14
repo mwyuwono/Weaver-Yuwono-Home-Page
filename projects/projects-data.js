@@ -14,8 +14,8 @@
 window.WY_CATEGORIES = [
   { id: 'architecture', label: 'Architecture', blurb: 'Houses I have designed, from first sketch to construction drawings.' },
   { id: 'art', label: 'Artworks', blurb: 'Drawings and paintings.' },
-  { id: 'tools', label: 'AI tools', blurb: 'Software tools I have built.' },
-  { id: 'built', label: 'Built projects', blurb: 'Physical things I have designed and made.' }
+  { id: 'built', label: 'Built projects', blurb: 'Physical things I have designed and made.' },
+  { id: 'tools', label: 'AI tools', blurb: 'Software tools I have built.' }
 ];
 
 window.WY_PROJECTS = [

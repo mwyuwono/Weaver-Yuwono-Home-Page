@@ -101,7 +101,7 @@ const CONFIG={
  placeholder:'Ask the coding agent…',followup:'Ask a follow-up…',mode:'Coding agent',model:'Auto',
  description:'Four Quick Text shortcuts expand into 707 characters of instructions and are sent as one message to a coding agent.',
 
- colors:{bubble:'#3A3632',bg:'#1A1917',panel:'#292623',idle:'#3D3935',ink:'#F3EFE9',soft:'#B3ACA3',accent:'#D67A62'},
+ colors:{bubble:'#F5EFDF',bg:'#1A1917',panel:'#292623',idle:'#3D3935',ink:'#F3EFE9',soft:'#B3ACA3',accent:'#D67A62'},
  accents:['#D67A62','#8FA6BE','#C8A95E','#7FAEA4'],
  // Stable step ID, name, duration in milliseconds
  steps:[[127,'Ready',500],[169,'Request',2300],[215,'Type xint',900],[273,'Space',350],
@@ -216,9 +216,17 @@ function render(ms){
  const smooth=v=>v*v*(3-2*v), submit=phase(391), approach=ease(phase(816)),click=phase(547);
  // Release the controls, lift the message, then glide the follow-up field into the gap.
  const release=smooth(clamp(submit/.27));
- const flight=clamp((submit-.13)/.71);
+ const flight=clamp((submit-.29)/.66);
  const fly=1-(1-flight)**4*(1+4*flight);
- const arrive=ease((submit-.62)/.38);
+ const arrive=ease((submit-.69)/.31);
+ // Compress around the send corner, spring open, then lift and settle.
+ const pulse=(start,end)=>Math.sin(Math.PI*clamp((submit-start)/(end-start)))**2;
+ const pop=1-.048*pulse(0,.34)+.016*pulse(.23,.59)-.004*pulse(.55,.85);
+ const paper=smooth(clamp((submit-.13)/.12))*(1-smooth(clamp((mix-.32)/.68)));
+ panel.style.transformOrigin='86% 85%';
+ panel.style.transform='translateY('+(layout.unit*(.58*pulse(.12,.63)-.17*pulse(.6,1)))+'px) scale('+pop+')';
+ panel.style.color='color-mix(in srgb,var(--bg) '+100*paper+'%,var(--ink))';
+ panel.style.borderBottomRightRadius='calc(var(--r) * '+(1-.72*paper)+')';
  const {height,unit,prompt,single,tools,full,buttonX,buttonY,indent}=layout;
  const clearing=clamp(1-mix/.32),restart=clamp((mix-.62)/.38);
  opacity($('em'),len?restart:1);
@@ -245,7 +253,7 @@ function render(ms){
      const f=ease((dt-delay)/C.replace);
      opacity(line,f);line.style.transform='translateY('+((1-f)*3)+'px)';
    });
-   r.p.style.color='color-mix(in srgb,var(--c) '+(100*(1-ease((dt-C.reveal)/C.settle)))+'%,var(--ink))';
+   r.p.style.color='color-mix(in srgb,var(--c) '+(100*(1-ease((dt-C.reveal)/C.settle)))+'%,currentColor)';
    if(t>=r.start||i===0)active={r,n,dt,i};
  });
  // The caret stays in the prompt throughout. The lower region is only the expansion preview.
@@ -266,7 +274,7 @@ function render(ms){
  const restore=smooth(clamp((mix-.32)/.68));
  panel.style.top=(top*(1-restore)+(height-initial)/2*restore)+'px';
  panel.style.height=((h+(final-h)*fly)*(1-restore)+initial*restore)+'px';
- panel.style.background='color-mix(in srgb,var(--bubble) '+100*fly*(1-restore)+'%,var(--panel))';
+ panel.style.background='color-mix(in srgb,var(--bubble) '+100*paper+'%,var(--panel))';
  head.style.height=(prompt+(single-prompt)*fly*(1-restore))+'px';
  body.style.marginTop=(unit*.7+(layout.gap-unit*.7)*fly)+'px';
  body.style.transform='translateX('+(-inset)+'px)';
