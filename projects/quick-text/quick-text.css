@@ -1,9 +1,14 @@
 /* Quick Text: a page-only layer over case.css. The figures use the app's own dark theme. Each frame keeps one fixed
-   ratio (8:5, or 2:3 on phones) and its type scales with its width, so an animated demo can replace a still in place. */
+   ratio (8:5, or 2:3 on phones) and its type scales with its width, so an animated demo can replace a still in place.
+   Surfaces separate by tone, not by outline: tile on bg, well inside tile. Two corners only: --qt-r for panels, a pill
+   for controls. demos/assemble.html uses the same values. */
 [data-project="quick-text"] {
   --qt-bg: #1a1917;
-  --qt-tile: #24221f;
-  --qt-line: rgba(255, 255, 255, 0.09);
+  --qt-tile: #292623;
+  --qt-raised: #3a3632;
+  --qt-well: #1c1a18;
+  --qt-r: 1.25rem;
+  --qt-pill: 99rem;
   --qt-ink: #f3efe9;
   --qt-soft: #b3aca3;
   --qt-accent: #d67a62;
@@ -25,7 +30,7 @@
   container-type: size;
   isolation: isolate;
 }
-.qt-still { position: absolute; inset: 0; display: grid; padding: 3em; font: 400 calc(100cqw / 62)/1.45 var(--qt-ui); }
+.qt-still { --qt-r: calc(1.25 * 100cqw / 62); position: absolute; inset: 0; display: grid; padding: 3em; font: 400 calc(100cqw / 62)/1.45 var(--qt-ui); }
 .qt-still :is(p, ul, ol, dl, dd, h3) { margin: 0; padding: 0; }
 .qt-still ul { list-style: none; }
 .qt-live { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; opacity: 0; }
@@ -39,68 +44,74 @@
 .qt-still [data-n="3"] { --c: #7faea4; }
 .qt-still code { font: 400 1em/1.4 var(--qt-mono); color: var(--c); }
 
-.qt-window, .qt-tile { border: 1px solid var(--qt-line); border-radius: 0.9em; background: var(--qt-tile); }
+.qt-window, .qt-tile { border-radius: var(--qt-r); background: var(--qt-tile); }
 .qt-eyebrow { font-size: 0.8em; color: var(--qt-soft); }
 .qt-read { font: 400 1.25em/1.45 var(--qt-serif); }
 
 /* Assembling a prompt */
 .qt-still--assemble { grid-template: minmax(0, 1fr) auto / 15.5em minmax(0, 1fr); gap: 1.6em 1.8em; }
-.qt-tiles { display: grid; gap: 0.9em; }
+.qt-tiles { display: grid; grid-auto-rows: 1fr; gap: 0.75em; }
 .qt-tile { display: flex; flex-direction: column; justify-content: center; padding: 0 1.2em; }
-.qt-tile code { font-size: 0.85em; }
+.qt-tile code { display: flex; align-items: center; gap: 0.48em; margin-bottom: 0.25em; font-size: 0.85em; }
+.qt-tile code::before { content: ""; width: 0.42em; height: 0.42em; border-radius: 50%; background: currentColor; }
 .qt-tile b { font: 400 1.15em/1.2 var(--qt-serif); }
 .qt-window { display: flex; flex-direction: column; min-width: 0; }
-.qt-typed { padding: 1em 1.5em !important; border-bottom: 1px solid var(--qt-line); }
-.qt-prose { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 0.7em; padding: 0 1.2em; font: 400 1.15em/1.36 var(--qt-serif); }
+.qt-still--assemble .qt-window { align-self: center; }
+.qt-typed { padding: 1em 1.2em 0 !important; font: 400 1.15em/1.4 var(--qt-serif); }
+.qt-typed code { font-size: 0.87em; }
+.qt-prose { display: flex; flex-direction: column; gap: 0.7em; padding: 0.8em 1.2em 1.2em; font: 400 1.15em/1.36 var(--qt-serif); }
 .qt-prose [data-n] { padding-left: 0.8em; border-left: 2px solid var(--c); }
-.qt-count { grid-column: 1 / -1; display: flex; align-items: baseline; gap: 1.2em; color: var(--qt-soft); }
+.qt-count { grid-column: 1 / -1; display: grid; grid-template-columns: 15.5em 1fr; align-items: baseline; column-gap: 1.8em; color: var(--qt-soft); }
 .qt-count b { font: 400 2.6em/1 var(--qt-serif); color: var(--qt-ink); }
-.qt-count i { flex: 1; height: 1px; align-self: center; background: var(--qt-line); }
 
 /* Beyond the app */
 .qt-still--sync { grid-template-columns: minmax(0, 1fr) 7em 18em; gap: 1em; align-items: center; }
 .qt-device { display: grid; gap: 0.8em; }
 .qt-card { gap: 1em; padding: 1.8em; }
 .qt-card h3 { font: 400 2em/1.15 var(--qt-serif); }
-.qt-switch { display: flex; justify-content: space-between; align-items: center; padding-top: 1.1em !important; border-top: 1px solid var(--qt-line); }
-.qt-switch i { width: 2.8em; height: 1.6em; border-radius: 1em; background: radial-gradient(circle at calc(100% - 0.8em) 50%, #fff 0.6em, transparent 0.65em) var(--qt-accent); }
+.qt-still--sync .qt-window { height: 26em; padding: 2em; }
+.qt-still--sync .qt-window .qt-read { font-size: 1.5em; }
+.qt-switch { display: flex; justify-content: space-between; align-items: center; margin-top: auto !important; padding-top: 1.1em !important; }
+.qt-switch i { width: 2.8em; height: 1.6em; border-radius: var(--qt-pill); background: radial-gradient(circle at calc(100% - 0.8em) 50%, #fff 0.6em, transparent 0.65em) var(--qt-accent); }
 .qt-cloud { display: grid; justify-items: center; gap: 0.3em; font-size: 0.85em; color: var(--qt-soft); }
 .qt-cloud svg { width: 4em; fill: none; stroke: var(--qt-soft); stroke-width: 1.5; }
-.qt-phone { display: flex; flex-direction: column; justify-content: center; gap: 1.2em; height: 29em; padding: 1.4em; border: 0.4em solid #3a3733; border-radius: 2.6em; background: #111; }
-.qt-phone p { padding: 0.9em 1.1em; border-radius: 1.3em; }
-.qt-phone__typed { border: 1px solid var(--qt-line); }
-.qt-phone__sent { background: #2d2a27; }
+.qt-phone { display: flex; flex-direction: column; justify-content: center; gap: 1.2em; height: 26em; padding: 1.4em; border: 0.4em solid #3a3733; border-radius: 2.6em; background: #111; }
+.qt-phone p { padding: 0.9em 1.1em; border-radius: var(--qt-r); }
+.qt-phone__typed { background: #22201e; }
+.qt-phone__sent { background: var(--qt-raised); }
 .qt-phone__sent span { color: var(--c); }
 
 /* Variables */
 .qt-still--variables { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2em; }
 .qt-still--variables .qt-card { justify-content: flex-start; gap: 1.4em; padding: 2em; }
 .qt-read--large { font-size: 1.75em; line-height: 1.5; }
-.qt-still mark { padding: 0.05em 0.35em; border-radius: 0.25em; background: color-mix(in srgb, var(--c) 20%, transparent); color: var(--c); white-space: nowrap; }
+.qt-still mark { padding: 0.05em 0.45em; border-radius: var(--qt-pill); background: color-mix(in srgb, var(--c) 20%, transparent); color: var(--c); white-space: nowrap; }
 .qt-read--large span { color: var(--c); }
 .qt-stored { margin-top: auto !important; }
 .qt-source { font: 400 0.95em/1.6 var(--qt-mono); color: var(--qt-soft); overflow-wrap: anywhere; }
 .qt-fields { display: grid; gap: 0.9em; margin-top: auto !important; }
-.qt-fields div { display: grid; grid-template-columns: 7.6em 1fr; align-items: center; }
+.qt-fields div { display: grid; grid-template-columns: 8.2em 1fr; align-items: center; }
 .qt-fields dt { color: var(--c); }
-.qt-fields dd { padding: 0.5em 0.9em !important; border: 1px solid var(--qt-line); border-radius: 0.6em; }
-.qt-fields .qt-choices { display: flex; gap: 0.2em; padding: 0.2em !important; }
-.qt-choices > * { flex: auto; padding: 0.3em 0.4em; border-radius: 0.4em; text-align: center; font-weight: 400; color: var(--qt-soft); }
-.qt-choices b { background: rgba(255, 255, 255, 0.12); color: var(--qt-ink); }
+.qt-fields dd { padding: 0.5em 1.1em !important; border-radius: var(--qt-pill); background: var(--qt-well); }
+.qt-fields .qt-choices { display: flex; padding: 0.2em !important; }
+.qt-choices > * { flex: auto; padding: 0.3em 0.4em; border-radius: var(--qt-pill); text-align: center; font-weight: 400; color: var(--qt-soft); }
+.qt-choices b { background: var(--qt-raised); color: var(--qt-ink); }
 
 /* Dictation */
 .qt-still--dictate { align-content: center; justify-items: center; gap: 2.4em; }
-.qt-hud { position: relative; width: 44em; padding: 1.3em 1.5em 1.1em; border-radius: 1.6em; background: #2b2825; display: grid; gap: 0.7em; }
-.qt-hud::before { content: ""; position: absolute; inset: -2px; z-index: -1; border-radius: 1.7em; background: conic-gradient(from 40deg, #ff453a, #ff9e0a, #ff385e, #bf59f2, #ff9e0a, #ff453a); box-shadow: 0 0 2.4em rgba(255, 90, 60, 0.35); }
+/* The glowing ring is the app's listening signal, drawn inside the box so both panels share their edges. */
+.qt-hud { width: 44em; padding: 1.4em 1.6em; border: 2px solid transparent; border-radius: var(--qt-r); background: linear-gradient(var(--qt-tile), var(--qt-tile)) padding-box, conic-gradient(from 40deg, #ff453a, #ff9e0a, #ff385e, #bf59f2, #ff9e0a, #ff453a) border-box; box-shadow: 0 0 2.4em rgba(255, 90, 60, 0.3); display: grid; gap: 0.8em; }
 .qt-hud__top { display: flex; align-items: center; gap: 0.8em; }
 .qt-hud__top b { flex: 1; font-weight: 600; }
 .qt-hud__top time { color: var(--qt-soft); }
 .qt-bars { display: flex; align-items: center; gap: 0.14em; height: 1.4em; }
 .qt-bars i { width: 0.2em; border-radius: 1em; background: #e5604f; }
 .qt-hud__text { font-size: 1.35em; line-height: 1.4; }
-.qt-hud__hint { padding-top: 0.8em !important; border-top: 1px solid var(--qt-line); font-size: 0.85em; color: var(--qt-soft); }
-.qt-result { width: 44em; }
-.qt-result ol { padding-left: 1.3em; }
+.qt-hud__hint { font-size: 0.85em; color: var(--qt-soft); }
+.qt-result { width: 44em; gap: 0.8em; padding: 1.6em calc(1.6em + 2px); }
+.qt-result ol { list-style: none; counter-reset: step; }
+.qt-result li { counter-increment: step; display: grid; grid-template-columns: 1.3em 1fr; }
+.qt-result li::before { content: counter(step) "."; color: var(--qt-soft); }
 
 /* Price comparison: one measure, every bar labeled; only mine takes the accent. */
 .qt-price { margin: 40px 0 0; }
@@ -115,27 +126,32 @@
 
 @media (max-width: 700px) {
   .qt-frame { aspect-ratio: 2 / 3; max-width: 480px; margin: 0 auto; }
-  .qt-still { padding: 1.3em; font-size: calc(100cqw / 25); }
+  .qt-still { --qt-r: calc(1.25 * 100cqw / 25); padding: 1.3em; font-size: calc(100cqw / 25); }
   .qt-still--assemble { grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); gap: 0.9em; }
   .qt-tiles { display: none; }
-  .qt-typed { padding: 0.7em 0.9em !important; font-size: 0.85em; }
-  .qt-prose { padding: 0 0.9em; font-size: 0.97em; line-height: 1.32; gap: 0.6em; }
-  .qt-count { font-size: 0.85em; gap: 0.6em; }
+  .qt-typed { padding: 0.75em 0.9em 0 !important; font-size: 0.97em; }
+  .qt-prose { padding: 0.7em 0.9em 0.9em; font-size: 0.97em; line-height: 1.32; gap: 0.6em; }
+  .qt-count { grid-template-columns: 1fr auto; font-size: 0.85em; }
   .qt-count b { font-size: 2em; }
   .qt-still--sync { grid-template-columns: minmax(0, 1fr); align-content: space-between; gap: 0.6em; }
   .qt-card { gap: 0.6em; padding: 1.1em; }
+  .qt-switch { padding-top: 0.5em !important; }
   .qt-card h3 { font-size: 1.5em; }
   .qt-read { font-size: 1.1em; }
   .qt-cloud { grid-auto-flow: column; justify-content: center; align-items: center; }
   .qt-cloud svg { width: 2.6em; }
-  .qt-phone { height: auto; gap: 0.7em; padding: 1em 0.8em; border-radius: 1.8em; }
+  .qt-still--sync .qt-window { height: auto; padding: 1.1em; }
+  .qt-still--sync .qt-window .qt-read { font-size: 1.1em; }
+  .qt-phone { height: auto; gap: 0.7em; padding: 0.9em; border-radius: 2.3em; }
   .qt-phone p { padding: 0.6em 0.9em; font-size: 0.9em; }
-  .qt-still--variables { grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); gap: 0.9em; }
+  .qt-still--variables { grid-template: auto auto / minmax(0, 1fr); align-content: center; gap: 0.9em; }
   .qt-still--variables .qt-card { gap: 0.8em; padding: 1.1em; }
   .qt-read--large { font-size: 1.2em; line-height: 1.45; }
   .qt-fields { gap: 0.5em; }
-  .qt-fields div { grid-template-columns: 7.6em 1fr; font-size: 0.88em; }
+  .qt-fields div { grid-template-columns: 8em 1fr; font-size: 0.88em; }
   .qt-hud, .qt-result { width: 100%; }
+  .qt-hud { padding: 1.1em; }
+  .qt-result { padding: 1.1em calc(1.1em + 2px); }
   .qt-hud__text { font-size: 1.15em; }
   .qt-stored, .qt-source { display: none; }
   .qt-still--dictate { gap: 1.6em; }

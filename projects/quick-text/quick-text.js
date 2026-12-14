@@ -31,7 +31,7 @@
           <p class="qt-typed">${REQUEST} ${PHRASES.map((p, n) => `<code data-n="${n}">${p.code}</code>`).join(' ')}</p>
           <div class="qt-prose">${PHRASES.map((p, n) => `<p data-n="${n}">${p.text.replace('\n', ' ')}</p>`).join('')}</div>
         </div>
-        <p class="qt-count"><span><b>${strokes}</b> keystrokes</span><i></i><span><b>${chars}</b> characters</span></p>`
+        <p class="qt-count"><span><b>${strokes}</b> keystrokes</span><span><b>${chars}</b> characters</span></p>`
     },
     sync: {
       label: 'A phrase card on the Mac with the code xintro and its sync switch on. iCloud carries the code to an iPhone, where typing xintro after “Summarize this article.” expands into the full instruction.',
