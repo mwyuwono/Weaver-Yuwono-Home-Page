@@ -149,7 +149,7 @@ mark[data-swap] { clip-path: inset(0 round 99rem); }
 .qt-picture .qt-inset { position: absolute; left: 0.8em; bottom: 0.8em; width: 6em; border-radius: calc(var(--qt-r) * 0.5); box-shadow: 0 0.2em 1em rgba(26, 27, 18, 0.4); }
 
 /* Dictation. The HUD keeps its place at the top of its row and grows downward, as it does under the menu bar. */
-.qt-still--dictate { grid-template: 13.6em auto auto / 44em; align-content: center; justify-content: center; justify-items: center; align-items: start; gap: 1.5em; }
+.qt-still--dictate { grid-template: 13.6em auto auto / 47em; align-content: center; justify-content: center; justify-items: center; align-items: start; gap: 1.5em; }
 /* The glowing ring is the app's listening signal: a blurred layer and a crisp edge, both turned by scenes.js. */
 .qt-hud {
   --turn: 0deg; --glow: 1; --done: 0; --ring: 2px;

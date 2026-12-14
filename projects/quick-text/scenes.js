@@ -180,8 +180,8 @@
     // In the app the instructions are written once, after release; this figure shows them forming, to make the step visible.
     dictate(root) {
       const T = timeline([
-        [153, 'Ready', 900], [268, 'Hold the key', 300], [374, 'Panel opens', 600], [481, 'Say: the settings page', 1900], [517, 'Say: narrow the sidebar', 2000],
-        [629, 'Change of mind', 900], [735, 'Say: leave it alone', 2200], [842, 'Say: group dictation', 2400], [906, 'Say: show me first', 2700], [190, 'Release the key', 300],
+        [153, 'Ready', 900], [268, 'Hold the key', 300], [374, 'Panel opens', 600], [481, 'Say: North Shore joinery', 1900], [517, 'Say: where it is from', 2000],
+        [629, 'Change of mind', 900], [735, 'Say: just Marblehead', 1900], [842, 'Say: the Lee Mansion', 2900], [906, 'Say: joinery and sources', 2700], [190, 'Release the key', 300],
         [246, 'Finish the instructions', 1800], [361, 'Inserted', 500], [427, 'Hold the result', 4200], [584, 'Reset', 800]
       ]);
       const $ = (s) => root.querySelector(s), $$ = (s) => [...root.querySelectorAll(s)];
@@ -190,8 +190,8 @@
       const SAY = [481, 517, 735, 842, 906], end = (id) => T.start(id) + T.steps.find((s) => s.id === id).d;
       const listen = T.start(374), release = T.start(246), done = T.start(361);
 
-      // When each draft of each instruction lands. The first instruction follows the change of mind.
-      const REVISED = [[end(481) - 200, end(517), end(735) - 300], [T.start(842) + 1500, end(842) + 400], [T.start(906) + 1900, release + 500]];
+      // When each draft of each instruction lands. The first one narrows each time the speaker does.
+      const REVISED = [[end(481) - 200, end(517), end(735), end(842)], [T.start(906) + 1450, release + 350], [T.start(906) + 2100, release + 750]];
 
       // A changing word: every version keeps its own child, and the width follows whichever is showing
       const swap = (el, roll = 1.1) => {

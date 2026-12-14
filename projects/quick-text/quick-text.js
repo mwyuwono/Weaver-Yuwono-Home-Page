@@ -33,17 +33,22 @@
 
   // Written for the dictation figure. One list per spoken step in scenes.js; a pair is a first guess and its correction.
   const SPEECH = [
-    ['um,', 'so', 'the', ['setting', 'settings'], 'page,'],
-    ['can', 'you', 'make', 'the', ['side bar', 'sidebar'], ['narrow,', 'narrower,']],
-    ['actually', 'no,', 'leave', 'the', 'sidebar', 'alone,'],
-    ['just', 'put', 'all', 'the', 'dictation', ['staff', 'stuff'], 'together,'],
-    ['and,', 'uh,', 'show', 'me', 'before', 'you', 'change', 'anything']
+    ['um,', 'research', 'late', '18th-century', ['joining', 'joinery']],
+    ['from', 'the', 'Massachusetts', 'North', 'Shore,'],
+    ['actually,', 'just', ['marble head,', 'Marblehead,']],
+    ['or,', 'no,', 'the', 'furniture', 'in', 'the', 'Jeremiah', ['Leigh', 'Lee'], 'Mansion,'],
+    ['and,', 'uh,', 'explain', 'the', 'joinery,', 'with', 'sources']
   ];
   // Each instruction, draft by draft. Words line up in columns, so a revision changes only the words that differ.
   const DRAFTS = [
-    [['Change', 'the', 'settings', '', 'page'], ['Make', 'the', 'settings', 'sidebar', 'narrower'], ['Leave', 'the', 'settings', 'sidebar', 'unchanged.']],
-    [['Group', 'the', 'dictation', 'settings', ''], ['Group', 'all', 'dictation', 'settings', 'together.']],
-    [['Show', 'the', '', 'change', 'first'], ['Show', 'the', 'proposed', 'change', 'for approval before editing.']]
+    [
+      ['Research', 'late', '18th-century', 'joinery', '', '', '', '', '', ''],
+      ['Research', 'late', '18th-century', 'joinery', 'from', 'the Massachusetts', 'North Shore', '', '', ''],
+      ['Research', 'late', '18th-century', 'joinery', 'from', '', '', 'Marblehead.', '', ''],
+      ['Research', 'late', '18th-century', 'furniture', 'from', '', '', 'Marblehead’s', 'Jeremiah Lee', 'Mansion.']
+    ],
+    [['Explain', 'the joinery'], ['Explain', 'how each piece was joined.']],
+    [['Cite', '', 'sources.'], ['Cite', 'museum and archival', 'sources.']]
   ];
   // A word that changes: one child per distinct wording, and data-runs says which child each version shows.
   const slot = (versions) => {
@@ -126,7 +131,7 @@
         </div>${POINTER}`
     },
     dictate: {
-      label: 'The right Option key is held down and a small panel listens, its edge glowing. A rambling spoken request appears word by word: “um, so the settings page, can you make the sidebar narrower, actually no, leave the sidebar alone, just put all the dictation stuff together, and, uh, show me before you change anything.” Below it, the request is drafted as instructions and revised as the speaker changes course. When the key is released, three remain: leave the settings sidebar unchanged, group all dictation settings together, and show the proposed change for approval before editing.',
+      label: 'The right Option key is held down and a small panel listens, its edge glowing. A spoken request appears word by word: “um, research late 18th-century joinery from the Massachusetts North Shore, actually, just Marblehead, or, no, the furniture in the Jeremiah Lee Mansion, and, uh, explain the joinery, with sources.” Below it, the request is drafted as instructions, and the first one narrows as the speaker does: from the North Shore, to Marblehead, to the mansion. When the key is released, three remain: research late 18th-century furniture from Marblehead’s Jeremiah Lee Mansion, explain how each piece was joined, and cite museum and archival sources.',
       html: `
         <div class="qt-hud"><div class="qt-hud__card">
           <p class="qt-hud__top">

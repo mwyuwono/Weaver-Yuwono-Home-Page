@@ -383,7 +383,7 @@ window.WY_PROJECTS = [
         variant: 'qt-dictate',
         body: [
           'Holding the right Option key turns speech into text at the cursor, in any app; releasing it finishes. The words appear in a small panel as I speak, and early guesses are corrected as more of the sentence arrives. A personal dictionary helps with unusual names.',
-          'Speech is rarely ready to use as it comes, so an optional cleanup step follows, with a phrase from the same library as its prompt. One phrase turns a rambling thought into instructions for a coding agent. Others produce an email, a text message or simply a clean transcript.',
+          'Speech is rarely ready to use as it comes, so an optional cleanup step follows, with a phrase from the same library as its prompt. One phrase turns a rambling thought into instructions for an AI agent. Others produce an email, a text message or simply a clean transcript.',
           'It also costs very little. The audio goes to Google’s Gemini API, which charges only for the minutes used, at about $0.009 each. Wispr Flow is a finished commercial product, with notetaking and team features that mine does not have. For dictation alone, however, October cost me less than a tenth of its $15 monthly price.'
         ]
       }
