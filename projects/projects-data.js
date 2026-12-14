@@ -336,6 +336,61 @@ window.WY_PROJECTS = [
     }
   },
   {
+    slug: 'quick-text',
+    category: 'tools',
+    title: 'Quick Text',
+    location: 'Mac app',
+    year: '2026',
+    type: 'Personal tool',
+    headline: 'A Mac app that turns a few keystrokes into complete instructions.',
+    summary: [
+      'Working with AI tools means giving the same instructions again and again: ask questions first, label the choices, skip the small talk. I kept retyping them, or hunting for them, as I moved from one tool to another.',
+      'In July 2026 I started Quick Text to put a stop to that. It keeps each instruction as a phrase that I can copy from a library or call up with a short code in any app. It has since learned to handle phrases with blanks to fill in, and to take dictation.'
+    ],
+    facts: [
+      { label: 'Role', value: 'Designer, directing AI coding agents' },
+      { label: 'Built with', value: 'Swift and SwiftUI, for the Mac' },
+      { label: 'Reach', value: 'Codes also work on iPhone and iPad' },
+      { label: 'Status', value: 'In use since July 2026; not distributed' }
+    ],
+    card: {
+      src: 'assets/images/quick-text-card-900.webp',
+      srcset: 'assets/images/quick-text-card-900.webp 900w, assets/images/quick-text-card-1536.webp 1536w',
+      alt: 'Four short codes typed on one line above the four paragraphs of instructions they expand into'
+    },
+    // quick-text.js adds each section's figure (see DEMOS there), keyed by `variant`.
+    features: [
+      {
+        heading: 'Assembling a prompt',
+        variant: 'qt-assemble',
+        body: 'Each phrase does one job, and each has a short code. Typed one after another, the codes expand in place, so a request of a few words picks up its working rules in a single line. When I would rather browse or search, a keyboard shortcut opens the library from any app.'
+      },
+      {
+        heading: 'Beyond the app',
+        variant: 'qt-sync',
+        body: [
+          'The codes use the text replacement feature already built into macOS. Quick Text writes its phrases there, and iCloud carries them to my iPhone and iPad, where the same code expands without another app to install. Before it writes anything, Quick Text lists every change. It touches only the codes it created and leaves my other replacements alone.',
+          'One part took some detective work. On macOS 27, the system call that saves a replacement reports success but no longer switches it on. Quick Text therefore writes to both places where the Mac keeps replacements, then checks that they agree.'
+        ]
+      },
+      {
+        heading: 'Variables',
+        variant: 'qt-variables',
+        body: 'Some instructions change a little each time. A phrase can hold a blank to type in, a choice to pick, or a shared variable: a short name that stands in for a longer description. The card stays readable, while the copied text carries the full wording. When I edit a shared variable, the app asks whether to update every phrase that uses it or to start a separate copy.'
+      },
+      {
+        heading: 'Dictation by the minute',
+        variant: 'qt-dictate',
+        body: [
+          'Holding the right Option key turns speech into text at the cursor, in any app; releasing it finishes. The words appear as I speak. An optional cleanup step uses phrases from the same library, so a rambling thought can arrive as instructions for a coding agent, and a personal dictionary helps with unusual names.',
+          'Subscription dictation apps charge a flat monthly fee. Quick Text sends the audio to Google’s Gemini API and pays only for the minutes used, at about $0.009 each. Wispr Flow is a finished commercial product, with notetaking and team features that mine does not have. For dictation alone, however, October cost me less than a tenth of its $15 monthly price.'
+        ]
+      }
+    ],
+    outcomeHeading: 'Reflection',
+    outcome: 'I designed the app and directed AI coding agents to build it in Swift, with automated tests for the sync, variable and dictation code. Several of its rules concern what the app refuses to do. A phrase with an unfilled blank cannot be synced, because the system has no way to ask for the missing word. A shared variable never changes other phrases without asking. A recording without speech is discarded, because the transcription model once turned about a second of silence into a twelve-word sentence.'
+  },
+  {
     slug: 'andover-trask',
     category: 'built',
     title: 'Andover Trask',

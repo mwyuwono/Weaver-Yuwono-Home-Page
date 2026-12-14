@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quick Text · Assemble</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@16,400&amp;display=swap">
+<style>
+*{box-sizing:border-box}
+body{margin:0;overflow:hidden;background:var(--bg);color:var(--ink);display:grid;place-items:center;height:100dvh}
+.frame{width:min(100%,160dvh);aspect-ratio:8/5;position:relative;container-type:inline-size}
+@media(max-width:480px){.frame{width:min(100%,66.667dvh);aspect-ratio:2/3}}
+main{font:400 max(13px,1.61cqw)/1.45 -apple-system,BlinkMacSystemFont,system-ui,sans-serif}
+main{position:absolute;inset:0;padding:clamp(3cqw,9.7cqw - 48px,4.84cqw);display:grid;grid-template:1fr auto/clamp(24cqw,27.64cqw - 26px,25cqw) 1fr;gap:clamp(2cqw,4.2cqw - 16px,2.6cqw) clamp(2cqw,5.3cqw - 24px,2.9cqw);visibility:hidden}
+aside{display:grid;gap:1.45cqw}
+article,section{background:var(--panel);border:1px solid var(--line);border-radius:14px;min-width:0}
+article{display:flex;justify-content:center;flex-direction:column;padding:0 1.95cqw;border-color:color-mix(in srgb,var(--c) var(--lit,0%),var(--line))}
+code,kbd{font:400 1em/1.4 ui-monospace,Menlo,monospace;color:var(--c)}
+article code{display:flex;align-items:center;gap:.48em;font-size:max(13px,1.4cqw);margin-bottom:.25em}
+article code:before{content:"";background:currentColor;width:.42em;height:.42em;border-radius:50%}
+b,footer strong,#body{font:400 max(13px,1.855cqw)/1.2 Newsreader,Georgia,serif}
+.stage{overflow:clip;position:relative;min-width:0;--pad:1.1em;--bar:3.45em;}
+section,.reply{position:absolute;width:100%;border-radius:1.25em;background:var(--panel);border:1px solid color-mix(in srgb,var(--soft) 30%,transparent)}
+header{position:relative;margin:0 var(--pad);padding-top:.9em;line-height:1.5}
+header span{display:inline-block;vertical-align:top;font-family:Newsreader,Georgia,serif}
+header code{display:inline-block;position:relative;vertical-align:baseline;line-height:inherit}
+header em{position:absolute;left:.3em;white-space:nowrap;font-style:normal;color:var(--soft)}
+#body{position:relative;line-height:1.31;margin:0 var(--pad)}
+.bar,.reply{display:flex;align-items:center;gap:1em;color:var(--soft);padding:0 .85em;height:var(--bar)}
+.bar{position:absolute;bottom:0;left:0;right:0}
+.bar span,.reply span{display:flex;align-items:center;gap:.38em;white-space:nowrap;font-size:max(13px,.9em)}
+svg{display:block;width:1.25em;height:1.25em;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.model{margin-left:auto}
+.model svg{width:.95em}
+.send{width:2.1em;height:2.1em;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:var(--ink)}
+.send svg{stroke-width:2.2}
+.reply{bottom:0;left:0}
+.reply .send{opacity:.35;margin-left:auto}
+#pointer{position:absolute;width:1.5em;height:1.7em;color:var(--bg);fill:var(--ink);filter:drop-shadow(0 2px 3px var(--bg));transform-origin:top left;pointer-events:none}
+p{margin:0;position:absolute;width:100%;padding-left:.8em;border-left:2px solid transparent}
+p:before{content:"";position:absolute;left:-2px;top:0;bottom:0;width:2px;background:var(--c);transform-origin:top;transform:scaleY(var(--open))}
+p span{display:block;white-space:nowrap}
+footer{position:relative}
+footer .zero{position:absolute;inset:0;display:flex;align-items:baseline;gap:inherit}
+kbd{position:absolute;left:50%;transform-origin:center;font:400 max(13px,.9em)/1.45 system-ui;border:1px solid currentColor;border-radius:5px;padding:0 .48em}
+i{position:absolute;width:2px;height:1.12em;margin-top:.16em;background:var(--ink)}
+@container(max-width:780px){.stage{--pad:.88em;--bar:3em}}
+@container(max-width:480px){.bar,.reply{gap:.68em}.bar span,.reply span,kbd{font-size:max(11px,.91em)}.stage{--bar:3.45em}}
+footer{grid-column:1/-1;display:flex;align-items:baseline;gap:1.95cqw;color:var(--soft)}
+strong{display:inline-block;color:var(--ink);min-width:1ch}
+footer strong{font-size:4.2cqw;line-height:1}
+hr{flex:1;align-self:center;height:1px;border:0;background:var(--line)}
+@media(max-width:780px){
+ main{padding:3cqw;gap:2cqw;grid-template-columns:24cqw 1fr}
+ article{padding:0 1.4cqw}
+}
+@media(min-width:481px) and (max-width:639px){
+ main{grid-template-columns:1fr;padding:1cqw;gap:.5cqw}
+ aside{display:none} header{padding-top:.4em} #body{line-height:1.14}
+}
+@media(max-width:480px){
+ main{font-size:max(11px,3.5cqw)}
+ main{padding:5.25cqw;grid-template-columns:1fr;gap:3.65cqw}
+ aside{display:none} header{padding-top:.75em}
+ #body{font-size:max(11px,3.88cqw);line-height:1.32}
+ footer strong{font-size:7cqw}
+}
+nav{position:fixed;bottom:4px;left:4px;padding:7px;background:var(--panel);border:1px solid var(--soft);border-radius:8px;font:12px system-ui;color-scheme:dark}
+input{display:block;width:100%;accent-color:var(--accent)}
+</style>
+<div class="frame"><main role="img">
+<aside aria-hidden="true"></aside>
+<div class="stage" aria-hidden="true">
+<section>
+<header><span></span><em></em><i></i></header>
+<div id="body"></div>
+<div class="bar">
+<svg viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></svg>
+<span class="agent"><svg viewBox="0 0 24 24"><path d="M7 7l-5 5 5 5M17 7l5 5-5 5M14 4l-4 16"/></svg></span>
+<kbd></kbd>
+<span class="model"><svg viewBox="0 0 16 16"><path d="M3 6l5 5 5-5"/></svg></span>
+<div class="send"><svg viewBox="0 0 24 24"><path d="M12 20V4M5 11l7-7 7 7"/></svg></div>
+</div>
+</section>
+<div class="reply"></div>
+<svg id="pointer" viewBox="0 0 24 28"><path d="M2 2l19 13-9 1-5 9z"/></svg>
+</div>
+<footer aria-hidden="true"><div><strong></strong> <span></span></div><hr><div><strong></strong> <span></span></div></footer>
+</main></div>
+<script>
+(()=>{
+'use strict';
+const CONFIG={
+ request:"Redesign the settings page.",
+ phrases:[["xint", "Interview before proceeding", "Ask any questions needed for clarification."],
+          ["xlabel", "Label everything for easy reference", "When asking for a decision or approval, assign a unique 3-digit code to each choice so I can respond using only the code. To prevent typos, choices must differ by at least two digits and avoid simple sequential numbers."],
+          ["xbg", "Use background agent", "If appropriate, delegate to one or more background agents. Choose the model by weighing cost against quality: use a cheaper model for routine, well-scoped work, and reserve a more expensive model for tasks that genuinely need its capability. Don’t default to the most expensive model when a smaller one can complete the task correctly."],
+          ["xintro", "Avoid commentary & filler", "Provide only the requested output. Omit introductions, acknowledgments, setup commentary, and closing remarks."]],
+ labels:['keystrokes','characters','space'],
+ placeholder:'Ask the coding agent…',followup:'Ask a follow-up…',mode:'Coding agent',model:'Auto',
+ description:'Four Quick Text shortcuts expand into 707 characters of instructions and are sent as one message to a coding agent.',
+
+ colors:{bubble:'#34312D',bg:'#1A1917',panel:'#24221F',line:'rgb(255 255 255 / 9%)',ink:'#F3EFE9',soft:'#B3ACA3',accent:'#D67A62'},
+ accents:['#D67A62','#8FA6BE','#C8A95E','#7FAEA4'],
+ // Stable step ID, name, duration in milliseconds
+ steps:[[127,'Ready',500],[169,'Request',2300],[215,'Type xint',900],[273,'Space',350],
+ [358,'Expand xint',1050],[390,'Type xlabel + space',900],[462,'Expand xlabel',900],
+ [521,'Type xbg + space',550],[576,'Expand xbg',750],[635,'Type xintro + space',650],
+ [693,'Expand xintro',650],[952,'Review',950],[816,'Approach Send',570],[547,'Click Send',230],[391,'Submit',650],[749,'Rest',3500],[824,'Reset',600]],
+ seed:879,press:200,match:170,replace:150,reveal:460,settle:280,blink:900,count:200
+};
+const C=CONFIG, $=s=>document.querySelector(s), main=$('main'), head=$('header'),
+ body=$('#body'), stage=$('.stage'), panel=$('section'), bar=$('.bar'), reply=$('.reply'), pointer=$('#pointer'), send=$('.send'), key=$('kbd'), request=$('header span'), caret=$('header i'),
+ numbers=[...document.querySelectorAll('strong')], params=new URLSearchParams(location.search),
+ reduced=matchMedia('(prefers-reduced-motion: reduce)');
+for(const [k,v] of Object.entries(C.colors)) document.documentElement.style.setProperty('--'+k,v);
+main.setAttribute('aria-label',C.description);
+numbers.forEach((n,i)=>{n.textContent='0';n.nextElementSibling.textContent=C.labels[i]});
+key.textContent=C.labels[2];
+$('em').textContent=C.placeholder;
+$('.agent').append(C.mode);$('.model').prepend(C.model);
+reply.append($('.bar>svg').cloneNode(true),C.followup,send.cloneNode(true));
+const footer=$('footer'),zero=add(footer,'div',C.colors.ink);
+zero.className='zero';
+for(const child of [...footer.children].slice(0,3)) zero.append(child.cloneNode(true));
+zero.querySelectorAll('strong').forEach(el=>el.textContent='0');
+let total=0,seed=C.seed;
+const steps=C.steps.map(([id,name,d])=>{const start=total;total+=d;return {id,name,d,start}});
+function rhythm(str,start,duration){
+ let t=0;
+ const times=[...str].map((c,i)=>{
+   seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+   return t+=.6+seed/4294967296+(str[i-1]===' '?1.25:0);
+ });
+ return times.map(n=>start+duration*n/t);
+}
+const typed=rhythm(C.request,steps[1].start,steps[1].d-C.match);
+function add(parent,tag,color,text=''){
+ const el=document.createElement(tag);
+ el.style.setProperty('--c',color);el.textContent=text;parent.append(el);return el;
+}
+const rows=C.phrases.map(([code,title,text],i)=>{
+ const color=C.accents[i],tile=add($('aside'),'article',color);
+ add(tile,'code',color,code);add(tile,'b',color,title);
+ head.append(' ');
+ const history=add(head,'code',color,code),p=add(body,'p',color,text);
+ const start=steps[i?3+i*2:2].start,expand=steps[4+i*2].start,
+ press=i?expand-C.press:steps[3].start;
+ return {code,text,color,tile,history,p,start,press,expand,times:rhythm(code,start,press-start-C.match*.55)};
+});
+// Reserve the final width of each shortcut so a word never wraps halfway through typing.
+let layout;
+function measure(){
+ const height=stage.clientHeight, mobile=main.clientWidth<=480;
+ body.removeAttribute('style');panel.removeAttribute('style');head.removeAttribute('style');
+ caret.remove();request.textContent=C.request;
+ for(const r of rows){
+   r.history.style.width='';r.history.textContent=r.code;
+   r.p.textContent=r.text;
+ }
+ for(const r of rows)r.history.style.width=(r.history.getBoundingClientRect().width+.2)+'px';
+ const pad=parseFloat(getComputedStyle(head).paddingTop);
+ const tools=bar.getBoundingClientRect().height, unit=parseFloat(getComputedStyle(main).fontSize);
+ body.style.fontSize='';body.style.lineHeight='';
+ const font=parseFloat(getComputedStyle(body).fontSize), min=mobile?11:13;
+ let gap,used,space,prompt;
+
+ for(let size=font;;size=Math.max(min,size-.12)){
+   body.style.fontSize=request.style.fontSize=size+'px';
+   request.style.lineHeight=getComputedStyle(body).lineHeight;
+   prompt=head.getBoundingClientRect().height;
+   space=height-Math.max(prompt+tools+unit*1.25,pad+parseFloat(request.style.lineHeight)+tools+unit*2.6)-3;
+   gap=size*.53;
+   used=rows.reduce((sum,r)=>sum+r.p.getBoundingClientRect().height,3*gap);
+   if(used<=space || size<=min)break;
+ }
+ if(used>space){
+   const lines=rows.reduce((n,r)=>n+Math.round(r.p.getBoundingClientRect().height/parseFloat(getComputedStyle(body).lineHeight)),0);
+   gap=Math.max(3,gap*.65);
+   body.style.lineHeight=Math.min(parseFloat(getComputedStyle(body).lineHeight),(space-3*gap)/lines)+'px';
+ }
+ let y=0;
+ for(const r of rows){
+   r.y=y;r.h=r.p.getBoundingClientRect().height;r.p.style.top=y+'px';
+   // Group words using their actual baselines, then fade whole lines.
+   const range=document.createRange(), lines=[];
+   let top=-Infinity;
+   for(const m of r.text.matchAll(/\S+/g)){
+     range.setStart(r.p.firstChild,m.index);
+     range.setEnd(r.p.firstChild,m.index+m[0].length);
+     const yWord=range.getBoundingClientRect().top;
+     if(yWord>top+1){lines.push(m.index);top=yWord}
+   }
+   r.p.replaceChildren();
+   r.lines=lines.map((a,j)=>add(r.p,'span',r.color,r.text.slice(a,lines[j+1])));
+   y+=r.h+gap;
+ }
+ const full=y-gap,button=send.getBoundingClientRect(),outer=panel.getBoundingClientRect();
+ request.style.lineHeight=getComputedStyle(body).lineHeight;
+ const indent=parseFloat(getComputedStyle(rows[0].p).paddingLeft)+2
+   +body.getBoundingClientRect().left-head.getBoundingClientRect().left;
+ const single=pad+request.getBoundingClientRect().height;
+ layout={height,unit,prompt,single,tools,full,indent,gap,buttonX:button.x-outer.x+button.width/2,buttonY:outer.bottom-button.bottom+button.height/2};
+}
+const clamp=x=>Math.max(0,Math.min(1,x)),ease=x=>1-(1-clamp(x))**3;
+const opacity=(el,x)=>el.style.opacity=x;
+let controls;
+function render(ms){
+ const t=Math.min(ms,steps.at(-1).start),fade=clamp((ms-t)/steps.at(-1).d),
+ mix=fade*fade*(3-2*fade),step=steps.findLast(s=>ms>=s.start);
+ main.dataset.step=step.id;
+ const len=typed.filter(v=>v<=t).length;
+ request.textContent=C.request.slice(0,len);
+ const phase=id=>{const s=steps.find(s=>s.id===id);return clamp((t-s.start)/s.d)};
+ const smooth=v=>v*v*(3-2*v), submit=phase(391), approach=ease(phase(816)),click=phase(547);
+ // Release the controls, lift the message, then glide the follow-up field into the gap.
+ const release=smooth(clamp(submit/.27));
+ const flight=clamp((submit-.13)/.71);
+ const fly=1-(1-flight)**4*(1+4*flight);
+ const arrive=ease((submit-.62)/.38);
+ const {height,unit,prompt,single,tools,full,buttonX,buttonY,indent}=layout;
+ const clearing=clamp(1-mix/.32),restart=clamp((mix-.62)/.38);
+ opacity($('em'),len?restart:1);
+ opacity(request,clearing);
+ let extent=0, owner=head;
+ let strokes=0,chars=0,change=Infinity,active;
+ rows.forEach((r,i)=>{
+   const n=r.times.filter(v=>v<=t).length,dt=t-r.expand,open=smooth(clamp(dt/C.reveal));
+   strokes+=n+Number(t>=r.press);
+   if(dt>=0){chars+=r.text.length;change=dt}
+   const hit=ease((t-r.times.at(-1))/C.match)*(1-ease((dt-C.reveal)/C.settle));
+   r.tile.style.setProperty('--lit',hit*85+'%');
+   r.history.textContent=fly===1?'':r.code.slice(0,n);
+   if(n&&fly<1)owner=r.history;
+   opacity(r.history,(1-release)*clearing);
+   const gap=i?r.y-rows[i-1].y-rows[i-1].h:0;
+   extent+=open*(r.h+gap);
+   opacity(r.p,ease((dt-C.replace*.5)/C.settle)*clearing);
+   r.p.style.setProperty('--open',open*(1-release));
+   r.lines.forEach((line,j)=>{
+     // Invert smoothstep to start each line once its baseline clears the toolbar.
+     const fraction=clamp((gap+r.h*(j+1)/r.lines.length-unit*.22)/(r.h+gap));
+     const delay=C.reveal*(.5-Math.sin(Math.asin(1-2*fraction)/3));
+     const f=ease((dt-delay)/C.replace);
+     opacity(line,f);line.style.transform='translateY('+((1-f)*3)+'px)';
+   });
+   r.p.style.color='color-mix(in srgb,var(--c) '+(100*(1-ease((dt-C.reveal)/C.settle)))+'%,var(--ink))';
+   if(t>=r.start||i===0)active={r,n,dt,i};
+ });
+ // The caret stays in the prompt throughout. The lower region is only the expansion preview.
+ owner.append(caret);
+ if(owner===head)request.after(caret);
+ caret.style.left=restart?'0':'auto';
+ opacity(caret,restart||((1-approach)*(t<steps[1].start?.5+.5*Math.cos(t*2*Math.PI/C.blink):1)));
+ const {r,dt}=active,down=clamp((t-r.press)/(r.expand-r.press));
+ opacity(key,ease(down*2)*(1-ease(dt/C.replace)));
+ key.style.color=r.color;
+ key.style.transform='translateX(-50%) scale('+(1-.1*Math.sin(Math.PI*down))+')';
+ key.style.background='color-mix(in srgb,'+r.color+' '+down*24+'%,transparent)';
+ // Keep one text stack through submission. Withdraw the toolbar and move the
+ // left edge to the text inset as the colored paragraph rules disappear.
+ const inset=indent*fly, final=single+layout.gap+full+unit*.9+2;
+ const h=prompt+extent+tools+unit*1.15+2, initial=h-extent;
+ const top=(height-h)*(.5+.44*extent/full)*(1-fly);
+ const restore=smooth(clamp((mix-.32)/.68));
+ panel.style.top=(top*(1-restore)+(height-initial)/2*restore)+'px';
+ panel.style.height=((h+(final-h)*fly)*(1-restore)+initial*restore)+'px';
+ panel.style.left=inset*(1-restore)+'px';
+ panel.style.width='calc(100% - '+inset*(1-restore)+'px)';
+ panel.style.borderBottomRightRadius=(1.25-.97*fly*(1-restore))+'em';
+ panel.style.background='color-mix(in srgb,var(--bubble) '+100*fly*(1-restore)+'%,var(--panel))';
+ head.style.height=(prompt+(single-prompt)*fly*(1-restore))+'px';
+ body.style.marginTop=(unit*.7+(layout.gap-unit*.7)*fly)+'px';
+ body.style.marginRight='calc(var(--pad) - '+inset*(1-restore)+'px)';
+ body.style.transform='translateX('+(-inset)+'px)';
+
+ bar.style.transform='translateY('+(.33*unit*release*(1-restore))+'px)';
+ opacity(bar,Math.max(1-release,ease((restart-.55)/.45)));
+ opacity(reply,arrive*clearing);
+ reply.style.top=(final+unit*.9+(1-arrive)*unit*1.15)+'px';
+ send.style.opacity=.35+.65*ease((t-typed[0])/C.count)*clearing;
+ send.style.transform='scale('+(1-.14*Math.sin(Math.PI*click))+')';
+ opacity(pointer,ease(phase(816)*3)*(1-ease(submit*5)));
+ pointer.style.left=(buttonX+unit*(.25-6*(1-approach)))+'px';
+ pointer.style.top=(top+h-buttonY+unit*(.2+1.8*(1-approach)**2))+'px';
+ pointer.style.transform='scale('+(1-.13*Math.sin(Math.PI*click))+')';
+ numbers.forEach((el,i)=>{
+   el.textContent=i?chars:strokes;
+
+   el.style.transform='scale('+(i?.92+.08*ease(change/C.count):1)+')';
+   el.style.color=i&&active?'color-mix(in srgb,'+active.r.color+' '+(100*(1-ease(change/C.count)))+'%,var(--ink))':'';
+
+ });
+ for(const el of footer.children)opacity(el,el===zero?clamp(2*mix-1):clamp(1-2*mix));
+ if(controls){controls.range.value=ms;controls.list.value=step.id;controls.time.textContent=(ms/1000).toFixed(2)+'s'}
+}
+let ms=0,frame=0,last=null,ready=false,playing=!params.has('t')&&params.get('embed')!=='1';
+function draw(){render(reduced.matches?steps.at(-2).start:ms)}
+function tick(now){
+ if(last!==null)ms=(ms+now-last)%total;
+ last=now;draw();frame=requestAnimationFrame(tick);
+}
+function run(on){
+ playing=on;cancelAnimationFrame(frame);last=null;
+ if(ready&&playing&&!reduced.matches)frame=requestAnimationFrame(tick);
+}
+function seek(value){run(false);ms=Math.max(0,Math.min(total,Number(value)||0));draw()}
+if(params.has('t'))ms=clamp(Number(params.get('t'))/total||0)*total;
+if(params.get('debugTimeline')==='1'){
+ const nav=document.createElement('nav');
+ nav.innerHTML='<select aria-label="Step"></select> <button>Play</button> <button>Pause</button> <output></output><input type="range" aria-label="Time" min="0" step="1">';
+ document.body.append(nav);
+ const list=$('select'),range=$('input');
+ steps.forEach(s=>list.add(new Option(s.id+' '+s.name,s.id)));
+ range.max=total;controls={range,list,time:$('output')};
+ list.onchange=()=>seek(steps[list.selectedIndex].start);
+ range.oninput=()=>seek(range.value);
+ $('button').onclick=()=>run(true);$('button+button').onclick=()=>run(false);
+}
+addEventListener('message',e=>{
+ if(e.source!==parent||e.origin!==location.origin||params.has('t'))return;
+ if(e.data?.type==='qt-demo:play')run(true);
+ if(e.data?.type==='qt-demo:pause')run(false);
+});
+reduced.addEventListener('change',()=>{draw();run(playing)});
+addEventListener('resize',()=>{if(ready){measure();draw()}});
+document.fonts.ready.then(()=>{
+ measure();draw();main.style.visibility='visible';ready=true;
+ if(parent!==window&&location.origin!=='null')parent.postMessage({type:'qt-demo:ready'},location.origin);
+ run(playing);
+});
+})();
+</script>
+</html>
