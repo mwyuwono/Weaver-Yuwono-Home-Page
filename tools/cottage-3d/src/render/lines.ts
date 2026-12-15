@@ -24,8 +24,7 @@ import { LineSegments2 } from 'three/examples/jsm/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/examples/jsm/lines/LineSegmentsGeometry.js';
 import { IN } from '../units';
 
-/** Crease outlines are off: forms read by tonal planes, directional light and shade. Set true to restore the graphite linework. */
-export const LINES_ENABLED = false;
+export const LINES_ENABLED = true;
 
 export type LineTierName = 'primary' | 'secondary' | 'hairline';
 
@@ -47,9 +46,9 @@ export interface LineTierStyle {
 export const lineState = { separate: 0 };
 
 export const LINE_TIERS: Record<LineTierName, LineTierStyle> = {
-  primary: { widthCss: 0.8, opacity: 0.72, minPx: 1.5, overrunCss: 0 },
-  secondary: { widthCss: 0.55, opacity: 0.56, minPx: 3, overrunCss: 0 },
-  hairline: { widthCss: 0.4, opacity: 0.42, minPx: 5, overrunCss: 0 },
+  primary: { widthCss: 0.8, opacity: 0.32, minPx: 1.5, overrunCss: 0 },
+  secondary: { widthCss: 0.55, opacity: 0.26, minPx: 3, overrunCss: 0 },
+  hairline: { widthCss: 0.4, opacity: 0.2, minPx: 5, overrunCss: 0 },
 };
 
 /** Tier from a wash material's ink weight (matches the material palette bands). */
@@ -155,9 +154,8 @@ function patchFragmentShader(src: string): string {
 export class CottageLineMaterial extends LineMaterial {
   constructor(tier: LineTierName = 'secondary') {
     super({
-      // Ink is premixed with bare paper (white in the wash target, which the paper pass multiplies) and drawn at full
-      // opacity: where segments meet at a corner they no longer double-blend into a dark knot. Alpha is only used for fades.
-      color: new THREE.Color(...INK_SRGB.map((c) => 1 - (1 - c) * LINE_TIERS[tier].opacity) as [number, number, number]),
+      // Translucent ink follows the local surface value, including on the dark roof.
+      color: new THREE.Color(...INK_SRGB),
       linewidth: 1,
       transparent: true,
       depthWrite: false,
@@ -170,9 +168,9 @@ export class CottageLineMaterial extends LineMaterial {
     this.uniforms.uOverrun = { value: 0 };
     this.uniforms.uWidthVar = { value: 0.1 };
     this.userData.tier = tier;
-    this.userData.baseOpacity = 1;
+    this.userData.baseOpacity = LINE_TIERS[tier].opacity;
     this.userData.keepTransparent = true;
-    this.opacity = 1;
+    this.opacity = this.userData.baseOpacity;
   }
 }
 

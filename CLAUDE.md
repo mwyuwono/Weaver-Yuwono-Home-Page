@@ -115,7 +115,7 @@ Procedural Three.js model from `src/data/house.json` (DXF extraction; every dime
 `node_modules` (gitignored). Close-ups: `node qa/shots.mjs cam <outDir> <name> px,py,pz,tx,ty,tz` (house inches; `DIST=` for a
 scratch build). Clay review in the Rome look: `DIST=<dist> node qa/clay.mjs` renders the named cameras in `src/scene/clayView.ts`
 to `.claude/preview/sharon-clay/` with a contact sheet and review PDF, and writes `out/friday-cottage.glb` (metres, gitignored).
-The public palette (dark standing-seam roof, warm wash) is Matt's choice; keep it. Open: A-501 vs A-201 entry surround.
+Match the rendered elevations for paint. Cedar shakes cover the main roof and dormer, standing-seam metal only the rear extension (Matt, Dec 2026). Open: A-501 vs A-201 entry surround.
 
 ## Rome rear 3D model (`tools/rome-rear-3d/`)
 

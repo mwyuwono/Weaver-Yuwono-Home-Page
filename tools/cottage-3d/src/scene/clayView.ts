@@ -48,6 +48,7 @@ const CLAY: Record<string, { color: string; roughness?: number; metalness?: numb
   metal: { color: '#3a3936', roughness: 0.5, metalness: 0.4 },
   brick: { color: '#d9d1c7' },
   roof: { color: '#cfcfcb' },
+  wingRoof: { color: '#cfcfcb' },
   concrete: { color: '#d6d4cf' },
   door: { color: '#e4dccf' },
   doorRecess: { color: '#ddd4c6' },
@@ -61,7 +62,7 @@ function clayMaterials(house: House): void {
     let m = cache.get(name);
     if (!m) {
       const c = CLAY[name] ?? { color: BASE_CLAY };
-      m = new THREE.MeshStandardMaterial({ color: c.color, roughness: c.roughness ?? 0.85, metalness: c.metalness ?? 0, side: name === 'roof' ? THREE.DoubleSide : THREE.FrontSide });
+      m = new THREE.MeshStandardMaterial({ color: c.color, roughness: c.roughness ?? 0.85, metalness: c.metalness ?? 0, side: name === 'roof' || name === 'wingRoof' ? THREE.DoubleSide : THREE.FrontSide });
       m.name = `clay-${name}`;
       cache.set(name, m);
     }

@@ -1,5 +1,5 @@
 /**
- * RoofBuilder — standing-seam metal roofs and the construction that goes with them.
+ * RoofBuilder — cedar main roof, standing-seam rear wing and the construction that goes with them.
  *
  * Main roof (side-gabled, ridge along x): a thin skin extruded from the (z, y) profile in roofProfile.ts, sitting on the
  * cornice (cornice.ts: eave corona and cap, flat-topped returns, rake boards).
@@ -203,7 +203,7 @@ export function buildWingRoof(data: HouseData, m: Materials): THREE.Group | null
   ];
   for (const tri of planes) {
     const geo = slabSolid(tri, t);
-    b.add(geo, m.roof);
+    b.add(geo, m.wingRoof);
     geo.dispose();
   }
 

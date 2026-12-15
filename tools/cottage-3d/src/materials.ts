@@ -3,7 +3,6 @@
  *
  * Every material is a watercolour wash (see render/wash.ts): an abstract near-white neutral set,
  * given as multipliers on the paper (1 = bare paper), plus an ink-weight class that drives the outline hierarchy.
- * Material distinctions come from value and the ink hierarchy, not from realistic surfaces or hatch textures.
  */
 import { DoubleSide } from 'three';
 import { WashMaterial, type WashSpec } from './render/wash';
@@ -17,6 +16,7 @@ export interface Materials {
   doorRecess: WashMaterial;
   brick: WashMaterial;
   roof: WashMaterial;
+  wingRoof: WashMaterial;
   interior: WashMaterial;
   floor: WashMaterial;
   concrete: WashMaterial;
@@ -38,43 +38,30 @@ const abs = (hex: string): string => {
   return '#' + ch.map((v) => v.toString(16).padStart(2, '0')).join('');
 };
 
-/**
- * Warm studio lighting, baked into each wash: the key (#fff6e8, softened) tints lit faces; the ambient fill (#efeae0 sky /
- * #c9c0b4 ground) sets the shaded faces, so shade is a warm taupe, never a cool blue-grey.
- */
-const KEY = [1, 0.985, 0.955];
-const SHADE_MUL = [0.84, 0.8, 0.745];
-const mul = (hex: string, k: number[]): string => {
+// Neutral daylight keeps the painted wood white even on the shaded elevations.
+const paint = (hex: string): Pick<WashSpec, 'lit' | 'shade'> => {
   const c = parseInt(hex.slice(1), 16);
-  const ch = [c >> 16, (c >> 8) & 255, c & 255].map((v, i) => Math.round(Math.min(255, v * k[i])));
-  return '#' + ch.map((v) => v.toString(16).padStart(2, '0')).join('');
+  const shade = [c >> 16, (c >> 8) & 255, c & 255]
+    .map(v => Math.round(v * 0.82).toString(16).padStart(2, '0')).join('');
+  return { lit: abs(hex), shade: abs('#' + shade) };
 };
-/** Lit and shaded wash colours for one albedo under the warm studio light. */
-const paint = (hex: string, shadeBoost = 1): Pick<WashSpec, 'lit' | 'shade'> => ({
-  lit: abs(mul(hex, KEY)),
-  shade: abs(mul(hex, SHADE_MUL.map((v) => 1 - (1 - v) * shadeBoost))),
-});
 
 const SPECS: Record<keyof Materials, WashSpec> = {
-  // Abstract presentation palette: the model reads as a sophisticated white study model, not a picture of surface materials.
-  // Warm near-white neutrals (to sit on the case page's warm paper) separated by value only; one sage-grey tint for
-  // glass and door; contrast comes from the graphite line.
-  // Primary architecture (ink >= 0.85): heavier outlines.
-  siding: { ...paint('#eae5d6'), ink: 1.0, shadeRange: 0.85, detail: 'clapboard', shadowWeight: 0.7, poche: 0.5 },
-  roof: { ...paint('#3e4246'), ink: 0.98, shadowWeight: 0.45, mottle: 0, detail: 'seams', period: 31.25 / 12 },
-  concrete: { ...paint('#8c8a86'), ink: 0.93, poche: 0.2 },
-  brick: { ...paint('#9a4e3f'), ink: 0.91, shadowWeight: 0.55, mottle: 0, detail: 'brick' },
+  // Exterior colours follow the four rendered elevations.
+  siding: { ...paint('#f5f3ef'), ink: 1.0, shadeRange: 0.85, detail: 'clapboard', shadowWeight: 0.7, poche: 0.5 },
+  roof: { ...paint('#a89d94'), ink: 0.98, shadowWeight: 0.45, mottle: 0, detail: 'cedar' },
+  wingRoof: { ...paint('#555655'), ink: 0.98, shadowWeight: 0.45, mottle: 0, detail: 'seams', period: 31.25 / 12 },
+  concrete: { ...paint('#a09384'), ink: 0.93, poche: 0.2 },
+  brick: { ...paint('#ad624b'), ink: 0.91, shadowWeight: 0.55, mottle: 0, detail: 'brick' },
   // Secondary detail: finer, lighter lines.
-  trim: { ...paint('#f5f3ed'), ink: 0.56, shadowWeight: 0.7, shadeRange: 0.85 },
-  railing: { lit: '#ffffff', shade: '#ebe8e2', ink: 0.54, shadowWeight: 0.5 },
-  sash: { ...paint('#f5f3ed'), ink: 0.52, shadeRange: 0.85 },
-  // Front door: unpainted basswood, flat and matte (no grain, no gloss): #d8b894 on lit faces, #c2a07b in the recessed panel fields and shade.
-  door: { ...paint('#c89d72'), ink: 0.6, shadeRange: 0.7, shadowWeight: 0.25, mottle: 0 },
-  doorRecess: { ...paint('#a98258'), ink: 0.6, shadeRange: 0.7, shadowWeight: 0.25, mottle: 0 },
+  trim: { ...paint('#f7f7f5'), ink: 0.56, shadowWeight: 0.7, shadeRange: 0.85 },
+  railing: { lit: '#ffffff', shade: '#d3d2cf', ink: 0.54, shadowWeight: 0.5 },
+  sash: { ...paint('#f7f7f5'), ink: 0.52, shadeRange: 0.85 },
+  door: { ...paint('#b67540'), detail: 'oak', ink: 0.6, shadeRange: 0.7, shadowWeight: 0.25, mottle: 0 },
+  doorRecess: { ...paint('#93562e'), detail: 'oak', ink: 0.6, shadeRange: 0.7, shadowWeight: 0.25, mottle: 0 },
   // Wall lanterns: dark painted metal, as in the front rendering.
   metal: { ...paint('#3b3a37'), ink: 0.62, shadeRange: 0.5, shadowWeight: 0.3, mottle: 0 },
-  // Glass: a single soft sage-grey tint (the case page's green accent, much diluted), no strokes.
-  glass: { ...paint('#6e7478'), ink: 0.42, shadeRange: 0.25, shadowWeight: 0, mottle: 0, castShadow: false },
+  glass: { ...paint('#393c36'), detail: 'glass', ink: 0.42, shadeRange: 0.25, shadowWeight: 0, mottle: 0, castShadow: false },
   // Interiors (seen when the model is exploded or isolated).
   interior: { lit: '#fefbf5', shade: '#e8e6df', ink: 0.46, shadowWeight: 0.2, poche: 0.9 },
   floor: { lit: '#eceae3', shade: '#d8d6cf', ink: 0.47, shadowWeight: 0.2, mottle: 0.03 },
@@ -92,7 +79,7 @@ function createMaterials(): Materials {
   for (const key of Object.keys(SPECS) as (keyof Materials)[]) {
     const m = new WashMaterial(SPECS[key]);
     m.name = key;
-    if (key === 'roof') m.side = DoubleSide; // the roof slabs are thin shells
+    if (key === 'roof' || key === 'wingRoof') m.side = DoubleSide; // the roof slabs are thin shells
     out[key] = m;
   }
   return out;

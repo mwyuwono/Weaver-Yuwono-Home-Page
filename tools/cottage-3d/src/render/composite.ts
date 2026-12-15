@@ -21,9 +21,9 @@ ${NOISE}
 
 // Model base: a wash of 1.0 is this off-white (trim #f7f7f5); the model sits on the sweep, not multiplied by it.
 const vec3 MODEL = vec3(0.969, 0.969, 0.961);
-// Studio sweep: matte, untextured; #cfc5ab near the upper centre easing to #ddd5bf toward the lower edges (mid ~#d6cdb6): the siding paint (#eae5d6), deepened.
-const vec3 SWEEP_TOP = vec3(0.812, 0.773, 0.671);
-const vec3 SWEEP_LOW = vec3(0.867, 0.835, 0.749);
+// Neutral studio background with a slight lift toward the foreground.
+const vec3 SWEEP_TOP = vec3(0.805, 0.801, 0.788);
+const vec3 SWEEP_LOW = vec3(0.895, 0.89, 0.875);
 
 void main() {
   vec4 w = texture2D(tWash, vUv); // premultiplied: rgb = pigment x coverage, a = coverage

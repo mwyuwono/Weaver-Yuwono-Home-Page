@@ -6,15 +6,14 @@
  *    with low-frequency pigment-density noise in WORLD space so it never swims while orbiting;
  *  - cast shadows lay a soft cool-grey veil over the wash (weighted per material), they are never drawn as CG shadow;
  *  - edges are NOT drawn here: geometry-derived vector linework (render/lines.ts) draws the ink in the same pass;
- *  - flat washes only: no hatching or stroke textures. The exceptions are a fine clapboard hairline on siding, standing-seam hairlines on roofs and brick coursing on the chimney, analytically
- *    antialiased in world space and faded out completely before they could moire (sub-pixel geometry would break up into dotted lines).
+ *  - surface detail is anchored in world space and fine joints fade with distance.
  * Everything works in sRGB "painting space"; nothing is tone mapped. Explode
  * fades work through the regular material opacity (transparent during tweens).
  */
 import * as THREE from 'three';
 import { NOISE } from './glsl';
 
-export type Detail = 'none' | 'clapboard' | 'seams' | 'brick';
+export type Detail = 'none' | 'clapboard' | 'cedar' | 'seams' | 'brick' | 'glass' | 'oak';
 
 export interface WashSpec {
   /** Pigment multiplier where the surface faces the sun / turns away, hex sRGB. */
@@ -125,9 +124,9 @@ uniform float uInk, uPoche;
 uniform vec4 uParams; // x shade range, y shadow weight, z mottle, w seam period (ft)
 uniform vec4 uFade;   // ground fade: centre xz, start, end
 ${NOISE}
-const vec3 TAUPE_REL = vec3(0.558, 0.506, 0.442); // warm shadow #8a7d6c / model base #f7f7f5
+const vec3 TAUPE_REL = vec3(0.49, 0.48, 0.46); // neutral shadow / model base #f7f7f5
 const vec3 INK_MUL = vec3(0.52, 0.53, 0.55); // a hairline darkens the wash towards graphite
-const vec3 SHADOW_VEIL = vec3(0.87, 0.835, 0.78); // warm taupe full cast shadow, as a multiplier (scaled by the material's shadow weight)
+const vec3 SHADOW_VEIL = vec3(0.82, 0.82, 0.825); // neutral full cast shadow, as a multiplier (scaled by the material's shadow weight)
 
 /** Anti-aliased line through every integer of x, w = width as a fraction of the period. */
 float stripe(float x, float w) {
@@ -154,11 +153,10 @@ const FRAGMENT_MAIN = /* glsl */ `
   // The sun is a PI-intensity light on a white material, so directDiffuse is max(N.L, 0) * shadow.
   float shadow = ndl > 0.04 ? clamp(reflectedLight.directDiffuse.r / ndl, 0.0, 1.0) : 1.0;
   float facing = clamp(ndl, 0.0, 1.0);
-  float t3 = facing * 3.0;
-  float banded = min((floor(t3) + smoothstep(0.3, 0.7, fract(t3))) / 3.0, 1.0); // three soft bands
-  float tone = min((1.0 - mix(facing, banded, 0.6)) * uParams.x * uLook.y, 1.0);
+  // Continuous sky fill and directional light separate the mouldings from the wall.
+  float tone = clamp((1.0 - facing - 0.18 * wn.y) * uParams.x * uLook.y, 0.0, 1.0);
   // Cast shadow: a soft cool-grey veil laid over the wash (never a hard CG shadow), strongest where the surface is lit.
-  float veil = (1.0 - smoothstep(0.15, 0.85, shadow)) * uParams.y * uLook.x;
+  float veil = (1.0 - shadow) * uParams.y * uLook.x;
 
   vec3 col = mix(uLit, uShade, tone) * mix(vec3(1.0), SHADOW_VEIL, veil);
   col = 1.0 - (1.0 - col) * (1.0 + (fbm(p * 0.3) - 0.5) * uParams.z * 2.0); // pigment density
@@ -166,9 +164,44 @@ const FRAGMENT_MAIN = /* glsl */ `
 
   #ifdef DETAIL_CLAPBOARD
   if (abs(wn.y) < 0.5) {
-    // 4.5" laps as one fine, even hairline; fades out completely well before the laps get close enough to moire
+    // A narrow shadow below each lap and a glint at the exposed edge.
     float c = p.y / 0.375;
-    line = stripe(c, 0.05) * smoothstep(5.0, 11.0, 1.0 / max(fwidth(c), 1e-5)) * 0.2;
+    float visible = smoothstep(1.8, 4.5, 1.0 / max(fwidth(c), 1e-5));
+    col *= 1.0 + visible * (0.035 * stripe(c - 0.15, 0.17) - 0.22 * stripe(c, 0.12));
+  }
+  #endif
+
+  #ifdef DETAIL_GLASS
+  // Broad reflected light, with a little variation across the panes.
+  float sky = smoothstep(-0.35, 0.6, reflect(-normalize(vViewPosition), normal).y);
+  col += vec3(0.095, 0.11, 0.12) * sky + (fbm(p * 2.0) - 0.5) * 0.12;
+  #endif
+
+  #ifdef DETAIL_OAK
+  vec2 grain = planeUV(p, wn) * vec2(22.0, 1.4);
+  col *= 1.0 + (vnoise2(grain) - 0.5) * 0.17;
+  #endif
+
+  #ifdef DETAIL_CEDAR
+  if (wn.y > 0.5 && abs(wn.z) > 0.05) {
+    // Rome's six-foot module: twelve courses and ten variable-width shakes.
+    // Project along the pitch so courses stay level on the gable and shed dormer.
+    float row = 2.0 * dot(p.yz, vec2(abs(wn.z), -sign(wn.z) * wn.y));
+    float x = p.x / 0.6;
+    float r = floor(row);
+    float u = x + mod(r, 2.0) * 0.5 + hash12(vec2(r, 1.0)) * 0.18;
+    // Jitter shared boundaries, keeping neighbouring shakes flush.
+    float k = floor(u + 0.5);
+    float joint = k + (hash12(vec2(k, r)) - 0.5) * 0.54;
+    float id = k - step(u, joint);
+    float grain = hash12(vec2(id, r));
+    float fw = max(fwidth(x), 0.001);
+    float gap = 1.0 - smoothstep(0.0, max(0.045, fw), abs(u - joint));
+    float courses = smoothstep(1.6, 3.4, 1.0 / max(fwidth(row), 1e-5));
+    float visible = courses * legible(x);
+    col *= 1.0 + visible * (grain - 0.5) * vec3(0.21, 0.23, 0.26);
+    col *= 1.0 - visible * 0.29 * gap * min(1.0, 0.09 / fw);
+    col *= 1.0 - courses * 0.36 * stripe(row, 0.12);
   }
   #endif
 
@@ -177,7 +210,9 @@ const FRAGMENT_MAIN = /* glsl */ `
     // Standing seams run down the fall line: t counts seam periods across it. Ridge caps and rake edges are steeper than this.
     vec2 h = normalize(wn.xz);
     float t = dot(p.xz, vec2(-h.y, h.x)) / uParams.w;
-    line = stripe(t, 0.03) * smoothstep(7.0, 16.0, 1.0 / max(fwidth(t), 1e-5)) * 0.34;
+    float visible = smoothstep(4.0, 10.0, 1.0 / max(fwidth(t), 1e-5));
+    col *= 1.0 + visible * 0.24 * stripe(t - 0.035, 0.022) + 0.06 * (vnoise2(vec2(t, p.y * 0.3)) - 0.5);
+    line = stripe(t, 0.045) * visible * 0.67;
   }
   #endif
 
@@ -187,14 +222,15 @@ const FRAGMENT_MAIN = /* glsl */ `
     vec2 uv = planeUV(p, wn); // uv.x runs along the face, uv.y up
     float course = uv.y / (2.6667 / 12.0); // one integer per course
     float unit = uv.x / (8.0 / 12.0);      // one integer per brick length
-    // Running bond: a bed joint under every course; head joints every brick, shifted half a brick on alternate courses
-    // and broken by the bed joints. Joints are 3/8" (0.14 of a course, 0.047 of a brick). Each set fades out on its own
-    // before it can moire (the head joints are three times further apart, so they stay legible further away).
-    float seen = smoothstep(6.0, 14.0, 1.0 / max(fwidth(course), 1e-5));
-    float bed = stripe(course, 0.14);
+    // Fade the staggered joints together when courses get too small to resolve.
+    float visible = smoothstep(1.8, 4.0, 1.0 / max(fwidth(course), 1e-5));
     float shift = mod(floor(course), 2.0) * 0.5;
-    float head = stripe(unit + shift, 0.047) * (1.0 - bed) * smoothstep(6.0, 14.0, 1.0 / max(fwidth(unit), 1e-5));
-    line = max(bed * seen, head) * 0.3;
+    float bed = stripe(course, 0.14) * visible;
+    // Offset the distance, not its derivatives, across alternate rows.
+    float head = mix(stripe(unit, 0.047), stripe(unit + 0.5, 0.047), shift * 2.0) * legible(unit) * visible;
+    float variation = hash12(floor(vec2(unit + shift, course))) - 0.5;
+    col *= 1.0 + 0.28 * variation * legible(unit) * visible;
+    col = mix(col, vec3(0.84, 0.77, 0.68), max(bed, head) * 0.68);
   }
   #endif
 
