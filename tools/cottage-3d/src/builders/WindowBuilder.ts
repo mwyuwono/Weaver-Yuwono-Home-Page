@@ -77,8 +77,10 @@ function buildTemplate(op: Opening, m: Materials, c: Trim['casing']): GeometryBa
     const iw = w - 3, ih = h - 3, lites = op.lites ?? [2, 2];
     if (op.style === 'double-hung' || op.style === undefined) {
       const sh = ih / 2 + 0.5; // sashes overlap at the meeting rail
-      addSash(b, m, { cx: 0, y0: y0 + 1.5, w: iw, h: sh, z: 0.8, lites }); // lower sash (inside→outside order is cosmetic)
-      addSash(b, m, { cx: 0, y0: y0 + 1.5 + ih - sh, w: iw, h: sh, z: -0.8, lites });
+      // The upper sash runs in the outer track and the lower sash in the inner one, so the meeting rails overlap with
+      // the upper rail outboard (+z is outside in the opening frame).
+      addSash(b, m, { cx: 0, y0: y0 + 1.5, w: iw, h: sh, z: -0.8, lites }); // lower sash, inner track
+      addSash(b, m, { cx: 0, y0: y0 + 1.5 + ih - sh, w: iw, h: sh, z: 0.8, lites }); // upper sash, outer track
     } else {
       addSash(b, m, { cx: 0, y0: y0 + 1.5, w: iw, h: ih, z: 0, lites });
     }

@@ -4,18 +4,19 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname, join, normalize, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, existsSync } from 'node:fs';
 const here = dirname(fileURLToPath(import.meta.url));
 const require = createRequire(join(here, '../package.json'));
 const { chromium } = require('playwright');
-const dist = resolve(here, '../../../projects/connecticut-cottage/model');
+const dist = resolve(process.env.DIST ?? join(here, '../../../projects/connecticut-cottage/model'));
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json' };
 const server = createServer(async (req, res) => {
   const path = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname));
   try { const body = await readFile(join(dist, path.endsWith('/') ? path + 'index.html' : path)); res.writeHead(200, { 'content-type': types[extname(path)] ?? 'application/octet-stream' }).end(body); } catch { res.writeHead(404).end(); }
 }).listen(0);
 const { port } = server.address();
-const browser = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'; // use the installed Chrome when Playwright's own browser is absent
+const browser = await chromium.launch({ ...(existsSync(CHROME) ? { executablePath: CHROME } : {}), args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 // usage: node qa/shots.mjs <hero|mobile|rear|far|exploded|door|cam> [outDir=qa/out] [prefix=shot] [cam: px,py,pz,tx,ty,tz inches]
 const mode = process.argv[2];
 const out = resolve(process.argv[3] ?? join(here, 'out')) + '/';

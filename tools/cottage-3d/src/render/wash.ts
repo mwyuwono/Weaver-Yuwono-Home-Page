@@ -6,7 +6,7 @@
  *    with low-frequency pigment-density noise in WORLD space so it never swims while orbiting;
  *  - cast shadows lay a soft cool-grey veil over the wash (weighted per material), they are never drawn as CG shadow;
  *  - edges are NOT drawn here: geometry-derived vector linework (render/lines.ts) draws the ink in the same pass;
- *  - flat washes only: no hatching or stroke textures. The exceptions are a fine clapboard hairline on siding and standing-seam hairlines on roofs, analytically
+ *  - flat washes only: no hatching or stroke textures. The exceptions are a fine clapboard hairline on siding, standing-seam hairlines on roofs and brick coursing on the chimney, analytically
  *    antialiased in world space and faded out completely before they could moire (sub-pixel geometry would break up into dotted lines).
  * Everything works in sRGB "painting space"; nothing is tone mapped. Explode
  * fades work through the regular material opacity (transparent during tweens).
@@ -14,7 +14,7 @@
 import * as THREE from 'three';
 import { NOISE } from './glsl';
 
-export type Detail = 'none' | 'clapboard' | 'seams';
+export type Detail = 'none' | 'clapboard' | 'seams' | 'brick';
 
 export interface WashSpec {
   /** Pigment multiplier where the surface faces the sun / turns away, hex sRGB. */
@@ -178,6 +178,23 @@ const FRAGMENT_MAIN = /* glsl */ `
     vec2 h = normalize(wn.xz);
     float t = dot(p.xz, vec2(-h.y, h.x)) / uParams.w;
     line = stripe(t, 0.03) * smoothstep(7.0, 16.0, 1.0 / max(fwidth(t), 1e-5)) * 0.34;
+  }
+  #endif
+
+  #ifdef DETAIL_BRICK
+  if (abs(wn.y) < 0.5) {
+    // Tumbled Portland brick (A-202), modular: 2 2/3" courses, 8" units with 3/8" joints. In feet, as world space is.
+    vec2 uv = planeUV(p, wn); // uv.x runs along the face, uv.y up
+    float course = uv.y / (2.6667 / 12.0); // one integer per course
+    float unit = uv.x / (8.0 / 12.0);      // one integer per brick length
+    // Running bond: a bed joint under every course; head joints every brick, shifted half a brick on alternate courses
+    // and broken by the bed joints. Joints are 3/8" (0.14 of a course, 0.047 of a brick). Each set fades out on its own
+    // before it can moire (the head joints are three times further apart, so they stay legible further away).
+    float seen = smoothstep(6.0, 14.0, 1.0 / max(fwidth(course), 1e-5));
+    float bed = stripe(course, 0.14);
+    float shift = mod(floor(course), 2.0) * 0.5;
+    float head = stripe(unit + shift, 0.047) * (1.0 - bed) * smoothstep(6.0, 14.0, 1.0 / max(fwidth(unit), 1e-5));
+    line = max(bed * seen, head) * 0.3;
   }
   #endif
 

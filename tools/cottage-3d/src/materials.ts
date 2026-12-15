@@ -27,6 +27,7 @@ export interface Materials {
   wood: WashMaterial;
   ground: WashMaterial;
   railing: WashMaterial;
+  metal: WashMaterial;
 }
 
 /** The pass lays washes over a model base of #f7f7f5 (render/composite.ts); this turns a target sRGB colour into the wash that yields it. */
@@ -62,7 +63,7 @@ const SPECS: Record<keyof Materials, WashSpec> = {
   siding: { ...paint('#eae5d6'), ink: 1.0, shadeRange: 0.85, detail: 'clapboard', shadowWeight: 0.7, poche: 0.5 },
   roof: { ...paint('#3e4246'), ink: 0.98, shadowWeight: 0.45, mottle: 0, detail: 'seams', period: 31.25 / 12 },
   concrete: { ...paint('#8c8a86'), ink: 0.93, poche: 0.2 },
-  brick: { ...paint('#9a4e3f'), ink: 0.91, shadowWeight: 0.55, mottle: 0 },
+  brick: { ...paint('#9a4e3f'), ink: 0.91, shadowWeight: 0.55, mottle: 0, detail: 'brick' },
   // Secondary detail: finer, lighter lines.
   trim: { ...paint('#f5f3ed'), ink: 0.56, shadowWeight: 0.7, shadeRange: 0.85 },
   railing: { lit: '#ffffff', shade: '#ebe8e2', ink: 0.54, shadowWeight: 0.5 },
@@ -70,6 +71,8 @@ const SPECS: Record<keyof Materials, WashSpec> = {
   // Front door: unpainted basswood, flat and matte (no grain, no gloss): #d8b894 on lit faces, #c2a07b in the recessed panel fields and shade.
   door: { ...paint('#c89d72'), ink: 0.6, shadeRange: 0.7, shadowWeight: 0.25, mottle: 0 },
   doorRecess: { ...paint('#a98258'), ink: 0.6, shadeRange: 0.7, shadowWeight: 0.25, mottle: 0 },
+  // Wall lanterns: dark painted metal, as in the front rendering.
+  metal: { ...paint('#3b3a37'), ink: 0.62, shadeRange: 0.5, shadowWeight: 0.3, mottle: 0 },
   // Glass: a single soft sage-grey tint (the case page's green accent, much diluted), no strokes.
   glass: { ...paint('#6e7478'), ink: 0.42, shadeRange: 0.25, shadowWeight: 0, mottle: 0, castShadow: false },
   // Interiors (seen when the model is exploded or isolated).

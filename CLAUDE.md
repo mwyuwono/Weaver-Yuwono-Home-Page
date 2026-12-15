@@ -108,6 +108,15 @@ deploying less often and smaller does. When the `vercel-deployment-guardrails` s
   `model/assets/` are immutable. Give a replacement asset a new filename, or returning visitors see the old one for up to a day.
 - **Domain:** the canonical host is `weaver-yuwono.com` (the pages' canonical tags); `www` should redirect to it.
 
+## Friday Cottage 3D model (`tools/cottage-3d/`)
+
+Procedural Three.js model from `src/data/house.json` (DXF extraction; every dimension sourced in `meta.notes`), built into
+`projects/connecticut-cottage/model/` (`npm run build`; that output is what ships). Install deps outside Drive and symlink
+`node_modules` (gitignored). Close-ups: `node qa/shots.mjs cam <outDir> <name> px,py,pz,tx,ty,tz` (house inches; `DIST=` for a
+scratch build). Clay review in the Rome look: `DIST=<dist> node qa/clay.mjs` renders the named cameras in `src/scene/clayView.ts`
+to `.claude/preview/sharon-clay/` with a contact sheet and review PDF, and writes `out/friday-cottage.glb` (metres, gitignored).
+The public palette (dark standing-seam roof, warm wash) is Matt's choice; keep it. Open: A-501 vs A-201 entry surround.
+
 ## Rome rear 3D model (`tools/rome-rear-3d/`)
 
 Editable model of the Rome house rear (existing) with the proposed porch, rear entry and garden. Not served by the site.

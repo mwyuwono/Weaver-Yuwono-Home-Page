@@ -60,7 +60,7 @@ async function start(root: HTMLElement): Promise<void> {
   const [data, baked] = await Promise.all([loadHouseData(), loadBakedLines()]);
   const qa = new URLSearchParams(location.search).get('qa');
   const qaFace = (['front', 'rear', 'left', 'right'].includes(qa ?? '') ? qa : null) as QaFace | null;
-  const renderer = createRenderer(root, qaFace !== null);
+  const renderer = createRenderer(root, qaFace !== null || new URLSearchParams(location.search).has('clay'));
   const scene = new THREE.Scene();
   const camera = createCamera();
   const house = new House(data, { baked });
@@ -78,6 +78,21 @@ async function start(root: HTMLElement): Promise<void> {
     renderer.render(scene, ortho);
     loading?.classList.add('done');
     document.body.dataset.qaReady = '1';
+    return;
+  }
+
+  const clayName = new URLSearchParams(location.search).get('clay');
+  if (clayName) {
+    // Dev-only clay review render for qa/clay.mjs (Rome-rear look, named cameras); window.__cottageGlb exports the GLB.
+    const { applyClayView, exportClayGlb } = await import('./scene/clayView');
+    const { clientWidth: w, clientHeight: h } = root;
+    renderer.setSize(w, h, false);
+    const cam = applyClayView(scene, renderer, house, clayName, { w, h });
+    if (!cam) throw new Error(`unknown clay camera ${clayName}`);
+    renderer.render(scene, cam);
+    (window as unknown as { __cottageGlb: () => Promise<string> }).__cottageGlb = () => exportClayGlb(house);
+    loading?.classList.add('done');
+    document.body.dataset.clayReady = '1';
     return;
   }
 
