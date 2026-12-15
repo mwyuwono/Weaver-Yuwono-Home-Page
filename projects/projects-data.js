@@ -7,21 +7,12 @@
  * grid, variant, and images with caption, label, shape); moves (+ movesHeading, movesFirst); model;
  * sheets + pdf; outcome (string or paragraphs, + outcomeHeading).
  * Entries with `href` instead of a case page (e.g. the art site) link out and need no shell.
- * `category` must match an id in WY_CATEGORIES; categories with no entries are hidden.
  *
  * Public file: never put addresses, owner names, phone numbers or other private detail here.
  */
-window.WY_CATEGORIES = [
-  { id: 'architecture', label: 'Architecture', blurb: 'Houses I have designed, from first sketch to construction drawings.' },
-  { id: 'art', label: 'Artworks', blurb: 'Drawings and paintings.' },
-  { id: 'built', label: 'Built projects', blurb: 'Physical things I have designed and made.' },
-  { id: 'tools', label: 'AI tools', blurb: 'Software tools I have built.' }
-];
-
 window.WY_PROJECTS = [
   {
     slug: 'connecticut-cottage',
-    category: 'architecture',
     title: 'Friday Cottage',
     location: 'Sharon, Connecticut',
     year: '2021',
@@ -78,7 +69,6 @@ window.WY_PROJECTS = [
   },
   {
     slug: 'rome-renovation',
-    category: 'architecture',
     title: 'Historic Renovation',
     location: 'Rome, Georgia',
     year: '',
@@ -322,7 +312,6 @@ window.WY_PROJECTS = [
   },
   {
     slug: 'artwork',
-    category: 'art',
     href: 'https://art.weaver-yuwono.com/',
     title: 'Original Artworks',
     location: 'art.weaver-yuwono.com',
@@ -336,64 +325,7 @@ window.WY_PROJECTS = [
     }
   },
   {
-    slug: 'quick-text',
-    category: 'tools',
-    title: 'Quick Text',
-    location: 'Mac app',
-    year: '2026',
-    type: 'Personal tool',
-    headline: 'A Mac app that turns a few keystrokes into complete instructions.',
-    summary: [
-      'Working with AI tools means giving the same instructions again and again: ask questions first, label the choices, skip the small talk. I kept retyping them, or hunting for them, as I moved from one tool to another.',
-      'In July 2026 I started Quick Text to put a stop to that. It keeps each instruction as a phrase that I can copy from a library or call up with a short code in any app. It has since learned to handle phrases with blanks to fill in, and to take dictation.'
-    ],
-    facts: [
-      { label: 'Role', value: 'Designer, directing AI coding agents' },
-      { label: 'Built with', value: 'Swift and SwiftUI, for the Mac' },
-      { label: 'Reach', value: 'Codes also work on iPhone and iPad' },
-      { label: 'Status', value: 'In use since July 2026; not distributed' }
-    ],
-    card: {
-      src: 'assets/images/quick-text-card-900.webp',
-      srcset: 'assets/images/quick-text-card-900.webp 900w, assets/images/quick-text-card-1536.webp 1536w',
-      alt: 'Four short codes typed on one line above the four paragraphs of instructions they expand into'
-    },
-    // quick-text.js adds each section's figure (see DEMOS there), keyed by `variant`.
-    features: [
-      {
-        heading: 'Assembling a prompt',
-        variant: 'qt-assemble',
-        body: 'Each phrase does one job, and each has a short code. Typed one after another, the codes expand in place, so a request of a few words picks up its working rules in a single line. When I would rather browse or search, a keyboard shortcut opens the library from any app.'
-      },
-      {
-        heading: 'Beyond the app',
-        variant: 'qt-sync',
-        body: [
-          'The codes use the text replacement feature already built into macOS. Quick Text writes its phrases there, and iCloud carries them to my iPhone and iPad, where the same code expands without another app to install. Before it writes anything, Quick Text lists every change. It touches only the codes it created and leaves my other replacements alone.',
-          'One part took some detective work. On macOS 27, the system call that saves a replacement reports success but no longer switches it on. Quick Text therefore writes to both places where the Mac keeps replacements, then checks that they agree.'
-        ]
-      },
-      {
-        heading: 'Variables',
-        variant: 'qt-variables',
-        body: 'Some instructions change a little each time. A phrase can hold a blank to type in, a choice to pick, or a shared variable: a short name that stands in for a longer description. The card stays readable, while the copied text carries the full wording. When I edit a shared variable, the app asks whether to update every phrase that uses it or to start a separate copy.'
-      },
-      {
-        heading: 'Dictation',
-        variant: 'qt-dictate',
-        body: [
-          'Holding the right Option key turns speech into text at the cursor, in any app; releasing it finishes. The words appear in a small panel as I speak, and early guesses are corrected as more of the sentence arrives. A personal dictionary helps with unusual names.',
-          'Speech is rarely ready to use as it comes, so an optional cleanup step follows, with a phrase from the same library as its prompt. One phrase turns a rambling thought into instructions for an AI agent. Others produce an email, a text message or simply a clean transcript.',
-          'It also costs very little. The audio goes to Google’s Gemini API, which charges only for the minutes used, at about $0.009 each. Wispr Flow is a finished commercial product, with notetaking and team features that mine does not have. For dictation alone, however, October cost me less than a tenth of its $15 monthly price.'
-        ]
-      }
-    ],
-    outcomeHeading: 'Reflection',
-    outcome: 'I designed the app and directed AI coding agents to build it in Swift, with automated tests for the sync, variable and dictation code. Several of its rules concern what the app refuses to do. A phrase with an unfilled blank cannot be synced, because the system has no way to ask for the missing word. A shared variable never changes other phrases without asking. A recording without speech is discarded, because the transcription model once turned about a second of silence into a twelve-word sentence.'
-  },
-  {
     slug: 'andover-trask',
-    category: 'built',
     title: 'Andover Trask',
     location: 'Atlanta, Georgia',
     year: '2010–2015',
@@ -407,10 +339,20 @@ window.WY_PROJECTS = [
       { label: 'Products', value: 'Canvas and leather goods, including totes, tool bags, aprons and zip pouches' },
       { label: 'Press', value: 'More than 25 features, 2012–2015, including The Atlanta Journal-Constitution, Southern Living, Atlanta magazine and WABE' }
     ],
+    // The hub shows cardHeadline / cardType in place of headline / type (headline is the case page's h1).
+    cardHeadline: 'An Atlanta brand of canvas and leather goods, sold direct to customers and featured in more than 25 publications.',
+    cardType: 'Founder and designer',
+    // Layered card: hub.js stacks these cutouts (back to front) on a linen ground and moves them gently.
+    // left / top / width / bottom are percentages of the 3:2 card.
     card: {
-      src: 'assets/images/andover-trask-lineup-900.jpg',
-      srcset: 'assets/images/andover-trask-lineup-900.jpg 900w, assets/images/andover-trask-lineup-1536.jpg 1536w',
-      alt: 'Andover Trask canvas totes with leather handles and contrasting bases'
+      alt: 'Five Andover Trask canvas bags with leather handles: totes with grey, dark green and orange bases and an olive tool bag',
+      layers: [
+        { src: 'assets/images/andover-trask-card-grey.webp', left: 15.754, top: 10.243, width: 29.74, bottom: 69.671 },
+        { src: 'assets/images/andover-trask-card-cream.webp', left: 33.05, top: 20.381, width: 29.601, bottom: 70.867 },
+        { src: 'assets/images/andover-trask-card-olive.webp', left: 54.957, top: 36.707, width: 35.321, bottom: 82.565 },
+        { src: 'assets/images/andover-trask-card-green.webp', left: 9.723, top: 36.083, width: 31.75, bottom: 82.617 },
+        { src: 'assets/images/andover-trask-card-orange.webp', left: 32.912, top: 43.362, width: 32.409, bottom: 89.064 }
+      ]
     },
     hero: {
       src: '../assets/images/andover-trask-hero-fallback-1600.webp',
@@ -718,5 +660,60 @@ window.WY_PROJECTS = [
       'It took craft: sewing, patterning and leatherwork, learned by hand. It took product design: drawing each bag for production and refining it through prototypes. It took brand building, from the identity to the photography and website, and business management: purchasing, bookkeeping, managing a team and selling wholesale to a national retailer. The results came in the same range, from West Elm Local and collaborations with Ledbury, The Bitter Southerner and Appointed to an interview on Atlanta’s NPR station and more than 25 features in three years.',
       'Studio and brand photographs by Sawyer Baird; Appointed pouches by Sterling Graves.'
     ]
+  },
+  {
+    slug: 'quick-text',
+    title: 'Quick Text',
+    location: 'Mac app',
+    year: '2026',
+    type: 'Personal tool',
+    headline: 'A Mac app that turns a few keystrokes into complete instructions.',
+    summary: [
+      'Working with AI tools means giving the same instructions again and again: ask questions first, label the choices, skip the small talk. I kept retyping them, or hunting for them, as I moved from one tool to another.',
+      'In July 2026 I started Quick Text to put a stop to that. It keeps each instruction as a phrase that I can copy from a library or call up with a short code in any app. It has since learned to handle phrases with blanks to fill in, and to take dictation.'
+    ],
+    facts: [
+      { label: 'Role', value: 'Designer, directing AI coding agents' },
+      { label: 'Built with', value: 'Swift and SwiftUI, for the Mac' },
+      { label: 'Reach', value: 'Codes also work on iPhone and iPad' },
+      { label: 'Status', value: 'In use since July 2026; not distributed' }
+    ],
+    card: {
+      src: 'assets/images/quick-text-card-v2-900.webp',
+      srcset: 'assets/images/quick-text-card-v2-900.webp 900w, assets/images/quick-text-card-v2-1536.webp 1536w',
+      alt: 'The short code xint typed in a message, with its full instruction offered as the suggestion, beside the Quick Text phrase library'
+    },
+    // quick-text.js adds each section's figure (see DEMOS there), keyed by `variant`.
+    features: [
+      {
+        heading: 'Assembling a prompt',
+        variant: 'qt-assemble',
+        body: 'Each phrase does one job, and each has a short code. Typed one after another, the codes expand in place, so a request of a few words picks up its working rules in a single line. When I would rather browse or search, a keyboard shortcut opens the library from any app.'
+      },
+      {
+        heading: 'Beyond the app',
+        variant: 'qt-sync',
+        body: [
+          'The codes use the text replacement feature already built into macOS. Quick Text writes its phrases there, and iCloud carries them to my iPhone and iPad, where the same code expands without another app to install. Before it writes anything, Quick Text lists every change. It touches only the codes it created and leaves my other replacements alone.',
+          'One part took some detective work. On macOS 27, the system call that saves a replacement reports success but no longer switches it on. Quick Text therefore writes to both places where the Mac keeps replacements, then checks that they agree.'
+        ]
+      },
+      {
+        heading: 'Variables',
+        variant: 'qt-variables',
+        body: 'Some instructions change a little each time. A phrase can hold a blank to type in, a choice to pick, or a shared variable: a short name that stands in for a longer description. The card stays readable, while the copied text carries the full wording. When I edit a shared variable, the app asks whether to update every phrase that uses it or to start a separate copy.'
+      },
+      {
+        heading: 'Dictation',
+        variant: 'qt-dictate',
+        body: [
+          'Holding the right Option key turns speech into text at the cursor, in any app; releasing it finishes. The words appear in a small panel as I speak, and early guesses are corrected as more of the sentence arrives. A personal dictionary helps with unusual names.',
+          'Speech is rarely ready to use as it comes, so an optional cleanup step follows, with a phrase from the same library as its prompt. One phrase turns a rambling thought into instructions for an AI agent. Others produce an email, a text message or simply a clean transcript.',
+          'It also costs very little. The audio goes to Google’s Gemini API, which charges only for the minutes used, at about $0.009 each. Wispr Flow is a finished commercial product, with notetaking and team features that mine does not have. For dictation alone, however, October cost me less than a tenth of its $15 monthly price.'
+        ]
+      }
+    ],
+    outcomeHeading: 'Reflection',
+    outcome: 'I designed the app and directed AI coding agents to build it in Swift, with automated tests for the sync, variable and dictation code. Several of its rules concern what the app refuses to do. A phrase with an unfilled blank cannot be synced, because the system has no way to ask for the missing word. A shared variable never changes other phrases without asking. A recording without speech is discarded, because the transcription model once turned about a second of silence into a twelve-word sentence.'
   }
 ];
