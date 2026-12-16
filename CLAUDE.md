@@ -24,6 +24,9 @@ This repository contains the Weaver-Yuwono family website with two pages:
 1. **Landing** (`/index.html`): static portraits and links for Stanton and Matt. Uses the `projects/case/case.css` tokens and top bar; `styles.css` adds the landing layout only.
 2. **Projects hub** (`/projects/`) and case pages (`/projects/<slug>/`): rendered from `projects/projects-data.js` by `projects/hub.js` and `projects/case/case.js`.
 
+Every public page loads `/analytics.js` (GA4; events are logged to the console instead of sent off the live domain).
+Add `<script src="/analytics.js" defer></script>` to each new page's head, but not to iframe-only demo files.
+
 Static HTML/CSS/JS: no build step, no CDN design system. GitHub: https://github.com/mwyuwono/Weaver-Yuwono-Home-Page.
 The working copy lives on Google Drive, where git is slow (`git diff`/`merge` can exceed 120 s): use long timeouts.
 Preview locally with `python3 -m http.server 8765` from the repo root; in the Claude app, use `preview_start` with
