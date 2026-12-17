@@ -5,7 +5,7 @@
  * case page shell (it only sets data-project="<slug>"), and put images under projects/assets/.
  * Optional fields render only when present: hero; features (sections with heading, body, quote, facts,
  * grid, variant, and images with caption, label, shape); moves (+ movesHeading, movesFirst); model;
- * sheets + pdf; outcome (string or paragraphs, + outcomeHeading).
+ * sheets + pdf; link ({ href, label }, shown after the features); outcome (string or paragraphs, + outcomeHeading).
  * Entries with `href` instead of a case page (e.g. the art site) link out and need no shell.
  *
  * Public file: never put addresses, owner names, phone numbers or other private detail here.
@@ -660,6 +660,66 @@ window.WY_PROJECTS = [
       'It took craft: sewing, patterning and leatherwork, learned by hand. It took product design: drawing each bag for production and refining it through prototypes. It took brand building, from the identity to the photography and website, and business management: purchasing, bookkeeping, managing a team and selling wholesale to a national retailer. The results came in the same range, from West Elm Local and collaborations with Ledbury, The Bitter Southerner and Appointed to an interview on Atlanta’s NPR station and more than 25 features in three years.',
       'Studio and brand photographs by Sawyer Baird; Appointed pouches by Sterling Graves.'
     ]
+  },
+  {
+    slug: 'memoire-du-sol',
+    title: 'Mémoire du Sol',
+    location: 'Fabric collection concept',
+    year: '2026',
+    type: 'Textile design',
+    headline: 'A collection of printed linen fabrics for interior designer Robert Brown.',
+    summary: [
+      'For Atlanta interior designer Robert Brown, I developed a fabric collection that draws on his existing work and inspiration. I designed the patterns, then built an AI workflow that renders the fabrics into Robert Brown’s own interiors while keeping each true to its source. The exercise showed how digital printing and pre-production generative renderings can deliver boutique, artisan-quality fabrics without the waste or overhead of iterative physical sampling.'
+    ],
+    facts: [
+      { label: 'Role', value: 'Concept, patterns, renderings and site' },
+      { label: 'Process', value: 'Hand drawing and drafting, with AI for mock-ups and renderings' },
+      { label: 'Application', value: 'Interior upholstery and drapery fabrics' }
+    ],
+    card: {
+      src: 'assets/images/memoire-du-sol-card-900.webp',
+      srcset: 'assets/images/memoire-du-sol-card-900.webp 900w, assets/images/memoire-du-sol-card-1536.webp 1536w',
+      alt: 'Rendering of a sitting room with full-height curtains printed with interlocking taupe forms'
+    },
+    hero: {
+      src: '../assets/images/memoire-du-sol-hero-1600.webp',
+      srcset: '../assets/images/memoire-du-sol-hero-900.webp 900w, ../assets/images/memoire-du-sol-hero-1600.webp 1600w, ../assets/images/memoire-du-sol-hero-2400.webp 2400w',
+      alt: 'Rendering of a sitting room with full-height curtains in the Carved in Stone pattern, a pale sofa and a rust velvet chair'
+    },
+    features: [
+      {
+        heading: 'Patterns',
+        variant: 'patterns',
+        grid: true,
+        images: [
+          { src: '../assets/images/memoire-du-sol-deep-water.webp', alt: 'Rows of jagged indigo marks forming loose diamonds on natural linen', caption: 'Deep Water' },
+          { src: '../assets/images/memoire-du-sol-palmyra.webp', alt: 'Overlapping rounded charcoal and cinnabar shapes on natural linen', caption: 'Palmyra' },
+          { src: '../assets/images/memoire-du-sol-fall-of-rome.webp', alt: 'Charcoal temples, urns, lyres, figures and olive branches scattered on natural linen', caption: 'Fall of Rome' },
+          { src: '../assets/images/memoire-du-sol-amphora.webp', alt: 'Large black rounded and vessel-like shapes on natural linen', caption: 'Amphora' },
+          { src: '../assets/images/memoire-du-sol-aventine.webp', alt: 'Ochre leaves and dusty pink flowers on pale linen', caption: 'Aventine' },
+          { src: '../assets/images/memoire-du-sol-hieroglyph.webp', alt: 'Dense irregular black rectangles stepping across natural linen', caption: 'Hieroglyph' },
+          { src: '../assets/images/memoire-du-sol-undertow.webp', alt: 'Ink blue horizontal waves interrupted by rounded drops on natural linen', caption: 'Undertow' },
+          { src: '../assets/images/memoire-du-sol-catacomb.webp', alt: 'Heavy black maze-like lines with rounded turns on natural linen', caption: 'Catacomb' },
+          { src: '../assets/images/memoire-du-sol-carved-in-stone.webp', alt: 'Interlocking angular taupe forms on natural linen', caption: 'Carved in Stone' },
+          { src: '../assets/images/memoire-du-sol-aeterna.webp', alt: 'Black branching coral-like forms on softly folded natural linen', caption: 'Aeterna' }
+        ]
+      },
+      {
+        heading: 'In the room',
+        variant: 'rooms',
+        grid: true,
+        images: [
+          { src: '../assets/images/memoire-du-sol-room-amphora.webp', alt: 'Rendering of a living room with a pair of chairs upholstered in the large black Amphora pattern, beside a fireplace', caption: 'Amphora', shape: 'wide' },
+          { src: '../assets/images/memoire-du-sol-room-fall-of-rome.webp', alt: 'Rendering of a skirted chair upholstered in the Fall of Rome pattern', caption: 'Fall of Rome' },
+          { src: '../assets/images/memoire-du-sol-room-undertow.webp', alt: 'Rendering of a dark-framed armchair upholstered in the Undertow pattern, in a charcoal study', caption: 'Undertow' },
+          { src: '../assets/images/memoire-du-sol-room-catacomb.webp', alt: 'Rendering of full-height curtains in the Catacomb pattern beside a steel window', caption: 'Catacomb' },
+          { src: '../assets/images/memoire-du-sol-room-deep-water.webp', alt: 'Rendering of a sitting room with curtains and a round ottoman in the Deep Water pattern', caption: 'Deep Water' },
+          { src: '../assets/images/memoire-du-sol-room-aeterna.webp', alt: 'Rendering of a full-height curtain in the Aeterna pattern behind a sculpture and a low table', caption: 'Aeterna' },
+          { src: '../assets/images/memoire-du-sol-room-hadrians-wall.webp', alt: 'Rendering of a wing chair upholstered in large brown and rust blocks, in a paneled room', caption: 'Hadrian’s Wall' }
+        ]
+      }
+    ],
+    link: { href: 'https://rb.weaver-yuwono.com/', label: 'Full collection' }
   },
   {
     slug: 'quick-text',

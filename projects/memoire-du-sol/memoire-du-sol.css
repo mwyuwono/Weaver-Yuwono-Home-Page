@@ -1,0 +1,13 @@
+/* Memoire du Sol: page-only layer over case.css. Patterns as a swatch wall, renderings in even frames. */
+[data-project="memoire-du-sol"] .case-section--patterns .case-sheets { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 28px 16px; }
+[data-project="memoire-du-sol"] .case-section--rooms .case-sheets { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px 20px; }
+[data-project="memoire-du-sol"] .case-sheet img { display: block; width: 100%; height: auto; border: 0; border-radius: 4px; object-fit: cover; }
+[data-project="memoire-du-sol"] .case-section--patterns .case-sheet img { aspect-ratio: 1; }
+[data-project="memoire-du-sol"] .case-section--rooms .case-sheet img { aspect-ratio: 4 / 5; }
+[data-project="memoire-du-sol"] .case-section--rooms .case-sheet.is-wide { grid-column: 1 / -1; }
+[data-project="memoire-du-sol"] .case-section--rooms .case-sheet.is-wide img { aspect-ratio: 16 / 9; object-position: 50% 62%; }
+[data-project="memoire-du-sol"] .case-sheet figcaption { margin-top: 8px; }
+@media (max-width: 700px) {
+  [data-project="memoire-du-sol"] .case-section--patterns .case-sheets,
+  [data-project="memoire-du-sol"] .case-section--rooms .case-sheets { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 12px; }
+}

@@ -349,6 +349,14 @@
 
   if (!p.movesFirst) renderMoves();
 
+  if (p.link) {
+    const link = el('a', 'case-pdf', p.link.label);
+    link.href = p.link.href;
+    link.target = '_blank';
+    link.rel = 'noopener';
+    root.append(link);
+  }
+
   // 3D model
   if (p.model) {
     const sec = el('section', 'case-section');
