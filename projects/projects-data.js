@@ -739,8 +739,8 @@ window.WY_PROJECTS = [
       { label: 'Status', value: 'In use since July 2026; not distributed' }
     ],
     card: {
-      src: 'assets/images/quick-text-card-v2-900.webp',
-      srcset: 'assets/images/quick-text-card-v2-900.webp 900w, assets/images/quick-text-card-v2-1536.webp 1536w',
+      typing: true,
+      src: 'assets/images/quick-text-type.webp',
       alt: 'The short code xint typed in a message, with its full instruction offered as the suggestion, beside the Quick Text phrase library'
     },
     // quick-text.js adds each section's figure (see DEMOS there), keyed by `variant`.

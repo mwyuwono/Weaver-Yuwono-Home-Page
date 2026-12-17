@@ -87,6 +87,21 @@
     const media = el('div', p.card.layers ? 'hub-item__media hub-item__media--layers' : 'hub-item__media');
     media.append(p.card.layers ? layered(p.card, i < 2) : image(p.card, i < 2));
 
+    if (p.card.typing) {
+      media.classList.add('hub-type');
+      const scene = el('div', 'hub-type__scene');
+      const still = media.firstChild;
+      scene.append(still);
+      // Reuse the same decoded artwork for each moving cutout.
+      for (const part of ['code', 'answer', 'x', 'i', 'n', 't']) {
+        const slice = still.cloneNode();
+        slice.alt = '';
+        slice.className = 'hub-type__' + part;
+        scene.append(slice);
+      }
+      media.append(scene);
+    }
+
     const text = el('div', 'hub-item__text');
     text.append(el('p', 'case-eyebrow', [p.location, p.year].filter(Boolean).join(' · ')));
     text.append(title(p.title));

@@ -68,6 +68,11 @@ Hold every new project to the standard set by Andover Trask (Nov 2026):
 - **Review rounds:** for a new case page, render the full page at 1280 px to a PDF in `.claude/preview/` and open it in
   Preview; Matt annotates there and you read the notes back with pypdf. For a change to an existing page, send the changed
   section at 1280 and 375 px as images instead. Don't ask him to mark up screenshots.
+- **Motion on the Projects hub:** Keep the approved composition as the resting frame for the 3:2 card. For software,
+  use a short sequence that demonstrates one product action. Judge supplied layers over the intended backdrop against
+  the reference, including alpha edges, shadows, color and occlusion. Review motion in a playable local preview and
+  check the actual hub at 1280 and 375 px, including link navigation and the static image on touch and reduced motion.
+  If loopback is blocked, fulfill a virtual local origin from the checkout through Playwright request interception.
 - **Flag low-resolution images** (narrower than the width they're shown at) rather than using them silently.
 - **Project-specific styling** goes in `projects/<slug>/<slug>.css`, loaded only by that shell and scoped to
   `[data-project="<slug>"]`. Leave `case.css` alone so the other case pages are unaffected.
