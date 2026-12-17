@@ -677,9 +677,10 @@ window.WY_PROJECTS = [
       { label: 'Application', value: 'Interior upholstery and drapery fabrics' }
     ],
     card: {
-      src: 'assets/images/memoire-du-sol-card-900.webp',
-      srcset: 'assets/images/memoire-du-sol-card-900.webp 900w, assets/images/memoire-du-sol-card-1536.webp 1536w',
-      alt: 'Rendering of a sitting room with full-height curtains printed with interlocking taupe forms'
+      src: 'assets/images/memoire-du-sol-room-900.webp',
+      srcset: 'assets/images/memoire-du-sol-room-900.webp 900w, assets/images/memoire-du-sol-room-1536.webp 1536w',
+      fabrics: [1, 2, 4, 3, 5].map(i => `assets/images/memoire-du-sol-drape-${i}.webp`),
+      alt: 'Sitting room with full-height patterned linen drapes'
     },
     hero: {
       src: '../assets/images/memoire-du-sol-hero-1600.webp',

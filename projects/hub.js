@@ -78,6 +78,111 @@
     return stage;
   };
 
+  // The room stays fixed. Each transparent layer covers only the four drapes.
+  const animateFabrics = (card, sources) => {
+    card.id = 'fabric';
+    card.style.position = 'relative';
+    card.firstChild.style.transform = 'none';
+    if (!('IntersectionObserver' in window)) return;
+    const count = sources.length + 1;
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+    const layers = document.createElement('div');
+    layers.style.cssText = 'position:absolute;inset:0;pointer-events:none';
+    card.append(layers);
+    let loaded, ready = false, near = false, visible = false, hover = false, played = false;
+    let frame, step = 0, progress = 0, last, exit;
+
+    function load() {
+      if (loaded || reduce.matches) return;
+      loaded = true;
+      const images = sources.map(src => {
+        const img = new Image();
+        img.alt = '';
+        img.style.cssText = 'position:absolute;inset:0;opacity:0;transform:none';
+        img.src = src;
+        layers.append(img);
+        return img;
+      });
+      // Leave the original room visible if an overlay fails to load.
+      Promise.all(images.map(img => img.decode()))
+        .then(() => card.firstChild.decode())
+        .then(() => {
+          ready = true;
+          sync();
+        })
+        .catch(() => layers.replaceChildren());
+    }
+
+    function reset() {
+      cancelAnimationFrame(frame);
+      frame = last = null;
+      step = progress = 0;
+      if (exit) exit.cancel();
+      exit = null;
+      for (const img of layers.children) img.style.opacity = 0;
+    }
+
+    function tick(t) {
+      const hold = hover ? 3000 / count : 1000;
+      const fade = hover ? 2000 / count : 800;
+      const dt = last == null ? 0 : Math.min(250, t - last);
+      last = t;
+      // Count each hold and dissolve separately, preserving the blend on speed changes.
+      progress += dt / (step % 2 ? fade : hold);
+      if (progress >= 1) {
+        const extra = (progress - 1) * (step % 2 ? fade : hold);
+        progress = extra / (step % 2 ? hold : fade);
+        step++;
+        if (step === count * 2) {
+          if (!hover) return reset();
+          step = 0;
+        }
+      }
+      const current = Math.floor(step / 2);
+      const mix = step % 2 ? progress * progress * (3 - 2 * progress) : 0;
+      for (let i = 0; i < sources.length; i++) {
+        const opacity = i === current ? mix : i === current - 1 ? (current === sources.length ? 1 - mix : 1) : 0;
+        layers.children[i].style.opacity = opacity;
+      }
+      frame = requestAnimationFrame(tick);
+    }
+
+    function sync() {
+      if (reduce.matches || document.hidden) return reset();
+      if (near || hover) load();
+      if (!visible && !hover) return reset();
+      if (!ready || frame || (played && !hover)) return;
+      played = true;
+      frame = requestAnimationFrame(tick);
+    }
+
+    new IntersectionObserver(([e]) => {
+      near = e.isIntersecting;
+      sync();
+    }, { rootMargin: '300px' }).observe(card);
+    new IntersectionObserver(([e]) => {
+      visible = e.intersectionRatio >= 0.35;
+      sync();
+    }, { threshold: [0, 0.35] }).observe(card);
+
+    card.addEventListener('pointerenter', e => {
+      if (e.pointerType !== 'mouse') return;
+      hover = true;
+      if (exit) reset();
+      sync();
+    });
+    card.addEventListener('pointerleave', () => {
+      if (!hover) return;
+      hover = false;
+      if (!frame) return;
+      cancelAnimationFrame(frame);
+      exit = layers.animate([{opacity:1},{opacity:0}], {duration:400,easing:'ease-in-out'});
+      exit.onfinish = reset;
+    });
+    reduce.addEventListener('change', sync);
+    document.addEventListener('visibilitychange', sync);
+  };
+
   items.forEach((p, i) => {
     const li = el('li', 'hub-item');
     const a = el('a', 'hub-item__link');
@@ -86,6 +191,8 @@
 
     const media = el('div', p.card.layers ? 'hub-item__media hub-item__media--layers' : 'hub-item__media');
     media.append(p.card.layers ? layered(p.card, i < 2) : image(p.card, i < 2));
+
+    if (p.card.fabrics) animateFabrics(media, p.card.fabrics);
 
     if (p.card.typing) {
       media.classList.add('hub-type');
