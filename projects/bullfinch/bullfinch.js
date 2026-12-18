@@ -12,9 +12,9 @@
  */
 (function () {
   const DEMOS = {
-    consequences: '',
-    learning: '',
-    productivity: ''
+    consequences: 'demos/consequences.html',
+    learning: 'demos/learning.html',
+    productivity: 'demos/productivity.html'
   };
   const POSTERS = {
     consequences: '',
@@ -42,15 +42,22 @@
         ready = true;
         frame.classList.add('is-live');
         send(visible ? 'bf-demo:play' : 'bf-demo:pause');
-      } else if (type === 'bf-demo:size' && e.data.height > 0) {
-        frame.classList.add('is-sized');
-        frame.style.height = `${Math.ceil(e.data.height)}px`;
+      } else if (type === 'bf-demo:size') {
+        const { height, width } = e.data;
+        if (frame.clientWidth > 700) {
+          frame.classList.remove('is-sized');
+          frame.style.removeProperty('height');
+        } else if (Number.isFinite(height) && height > 0 && height <= 1400 &&
+                   Number.isFinite(width) && Math.abs(width - frame.clientWidth) <= 2) {
+          frame.classList.add('is-sized');
+          frame.style.height = `${Math.ceil(height)}px`;
+        }
       }
     });
     new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting;
+      visible = entry.isIntersecting && entry.intersectionRatio >= 0.35;
       if (ready) send(visible ? 'bf-demo:play' : 'bf-demo:pause');
-    }, { threshold: 0.35 }).observe(frame);
+    }, { threshold: [0, 0.35] }).observe(frame);
     live.src = `${src}?embed=1`;
     frame.append(live);
   }
