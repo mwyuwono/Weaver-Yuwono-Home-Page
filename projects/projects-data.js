@@ -776,5 +776,47 @@ window.WY_PROJECTS = [
     ],
     outcomeHeading: 'Reflection',
     outcome: 'I designed the app and directed AI coding agents to build it in Swift, with automated tests for the sync, variable and dictation code. Several of its rules concern what the app refuses to do. A phrase with an unfilled blank cannot be synced, because the system has no way to ask for the missing word. A shared variable never changes other phrases without asking. A recording without speech is discarded, because the transcription model once turned about a second of silence into a twelve-word sentence.'
+  },
+  {
+    slug: 'bullfinch',
+    title: 'Bullfinch',
+    location: '[Where it runs]',
+    year: '[Year]',
+    type: 'Personal system',
+    headline: 'A personal intelligence system that connects what I keep, read and build.',
+    summary: [
+      'Bullfinch works across my email, files, messages and software projects. It keeps context over time and raises what deserves attention before I ask. Three 40-second recordings show it at work.'
+    ],
+    facts: [
+      { label: 'Role', value: '[Role]' },
+      { label: 'Built with', value: '[Tools and models]' },
+      { label: 'Reach', value: '[Apps and devices it works across]' },
+      { label: 'Status', value: '[In use since …]' }
+    ],
+    card: {
+      src: 'assets/images/bullfinch-card-900.webp',
+      srcset: 'assets/images/bullfinch-card-900.webp 900w, assets/images/bullfinch-card-1536.webp 1536w',
+      alt: 'A Bullfinch notification over an inbox: an invoice may repeat a charge already paid'
+    },
+    // bullfinch.js adds each section's recording (see DEMOS there), keyed by `variant`.
+    features: [
+      {
+        heading: 'Anticipating consequences',
+        variant: 'bf-consequences',
+        body: 'A contractor’s invoice for our condominium’s insurance claim repeats a charge that was already paid. Bullfinch finds the match and traces what paying it again would mean for the reserve fund, the claim and the trustees.'
+      },
+      {
+        heading: 'Lifelong learning',
+        variant: 'bf-learning',
+        body: 'Bullfinch draws on places I have been, my oil painting, art history, design and the wines I like, and builds lessons from where they overlap.'
+      },
+      {
+        heading: 'Compounding productivity',
+        variant: 'bf-productivity',
+        body: 'Across my software projects, Bullfinch spots chances to share infrastructure, carry design preferences from one project to the next and use AI models more efficiently.'
+      }
+    ],
+    outcomeHeading: 'Reflection',
+    outcome: '[Reflection, written from the Bullfinch fact record: how it was designed and built, and what it refuses to do.]'
   }
 ];
