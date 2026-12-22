@@ -1,5 +1,5 @@
-// Bullfinch's agent avatar: a small sphere lit from one side, with flat halos.
-// How much of it is lit, which way it faces and how the halos move show what Bullfinch is doing. Color shows only whether there is a problem.
+// Bulfinch's agent avatar: a small sphere lit from one side, with flat halos.
+// How much of it is lit, which way it faces and how the halos move show what Bulfinch is doing. Color shows only whether there is a problem.
 // pose() and sample() are pure functions of time, so the claim demo can be scrubbed; live() drives the same poses from real events.
 const ORB = (function () {
   const R = 20,
@@ -19,7 +19,7 @@ const ORB = (function () {
   const cycle = (t, period, offs) => offs.map((o) => (((t - o) % period) + period) % period).map((d) => (t < 0 ? 0 : d));
 
   // lit: 0 dark, 1 full. face: degrees clockwise from 12 o'clock. o/s: halo strength and scale. ring: a closed ring, only when a person is needed.
-  // still: a resting drawing, used by tools/bullfinch/ for the printed marks.
+  // still: a resting drawing, used by tools/bulfinch/ for the printed marks.
   function pose(e, ms, now, still) {
     const p = { tone: 'calm', lit: 0.5, face: REST, core: 1, s: [1, 1, 1], o: [1, 1, 1], ring: 0, rs: 1, glow: 0.7 };
     const say = (amp, f) => {

@@ -1,4 +1,4 @@
-// Bullfinch claim demo. Pure motion: draw(t) places everything from t (ms) alone, so the demo can be scrubbed. Needs ../orb.js.
+// Bulfinch claim demo. Pure motion: draw(t) places everything from t (ms) alone, so the demo can be scrubbed. Needs ../orb.js.
 function makeMotion(root, W, phone) {
   const els = {};
   root.querySelectorAll('[data-k]').forEach((e) => {
@@ -17,7 +17,7 @@ function makeMotion(root, W, phone) {
   let T = 0;
   const seg = (a, b, e) => (e || out)(clamp((T - a) / (b - a)));
 
-  // Geometry. S = the device's screen, D = the email window, N = the notification, B = Bullfinch's window. [x, y, w, h]
+  // Geometry. S = the device's screen, D = the email window, N = the notification, B = Bulfinch's window. [x, y, w, h]
   const fw = Math.min(W - 28, 316),
     px = (W - fw) / 2 + 7,
     sw = fw - 14,
@@ -121,7 +121,7 @@ function makeMotion(root, W, phone) {
     e.style.transform = `translate(${n(x)}px,${n(y)}px) scale(${n4(s == null ? 1 : s)}) translate(${n(-ax * 100)}%,-50%)`;
   };
   const m = { a: els.b1a.offsetWidth, c: els.b1c.offsetWidth, sp: phone ? 3 : 4, v24: els.v24.offsetWidth };
-  // What Bullfinch is doing, and when. The avatar's look is worked out from this list and the time, nothing else.
+  // What Bulfinch is doing, and when. The avatar's look is worked out from this list and the time, nothing else.
   // Each beat is a real step in the check: a line of the sheet being read, or six more rooms counted.
   const easeAt = (a, b, p) => a + ((b - a) * Math.acos(1 - 2 * p)) / Math.PI,
     ROOMS = 18;
@@ -165,7 +165,7 @@ function makeMotion(root, W, phone) {
       });
     });
 
-    // The draft email. The light leaves Bullfinch's own icon, reads down the sheet, then returns to the wrong line.
+    // The draft email. The light leaves Bulfinch's own icon, reads down the sheet, then returns to the wrong line.
     const go = seg(3000, 3600, io),
       read = seg(3500, 4300, sine),
       back = seg(4300, 4800, io);
@@ -211,7 +211,7 @@ function makeMotion(root, W, phone) {
       ? `translate(${n(L.tap[0])}px,${n(L.tap[1])}px) scale(${n4(lerp(1.5, 1, travel) - 0.22 * press)})`
       : `translate(${n(lerp(L.tap[0] - 60, L.tap[0], travel))}px,${n(lerp(L.tap[1] + 190, L.tap[1], travel) + Math.sin(Math.PI * travel) * 14)}px) scale(${n4(1 - 0.12 * press)})`;
 
-    // Bullfinch's window grows out of the notification; on the phone it rises as a sheet.
+    // Bulfinch's window grows out of the notification; on the phone it rises as a sheet.
     const op = phone ? seg(5880, 6750, io) : seg(5850, 6450, io),
       W0 = L.B,
       N0 = L.N;
@@ -371,15 +371,15 @@ function makeMotion(root, W, phone) {
     }
   }
   let told = '';
-  // The slider always says what Bullfinch is doing. The live region speaks only after someone presses Play, and only when the activity changes.
+  // The slider always says what Bulfinch is doing. The live region speaks only after someone presses Play, and only when the activity changes.
   function render(ms) {
     pos = Math.min(TOTAL, Math.max(0, ms));
     motion.draw(pos);
     const doing = motion.doing(pos);
     if (doing !== told) {
       told = doing;
-      $('scrub').setAttribute('aria-valuetext', 'Bullfinch: ' + doing);
-      if (playing && intent === 'play') $('status').textContent = 'Bullfinch: ' + doing;
+      $('scrub').setAttribute('aria-valuetext', 'Bulfinch: ' + doing);
+      if (playing && intent === 'play') $('status').textContent = 'Bulfinch: ' + doing;
     }
     $('scrub').value = pos;
     $('scrub').style.setProperty('--p', (pos / TOTAL) * 100 + '%');
@@ -456,7 +456,7 @@ function makeMotion(root, W, phone) {
     cancelAnimationFrame(pend);
     pend = requestAnimationFrame(layout);
   });
-  window.bullfinchDemo = {
+  window.bulfinchDemo = {
     renderAt: render,
     seek,
     play,

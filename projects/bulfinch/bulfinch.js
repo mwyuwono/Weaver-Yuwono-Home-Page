@@ -1,4 +1,4 @@
-// Bullfinch case page: light and shadow, the gallery card's button, and the claim demo's frame. Needs orb.js.
+// Bulfinch case page: light and shadow, the gallery card's button, and the claim demo's frame. Needs orb.js.
 // The cursor is the sun: shadows fall away from it. At rest the light is the 45-degree convention of classical shadow drawing. Touch screens use scroll position.
 function light(root) {
   var scenes = [].slice.call(root.querySelectorAll('[data-sun]')),

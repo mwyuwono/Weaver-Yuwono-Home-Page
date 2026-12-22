@@ -12,6 +12,13 @@
   "trailingSlash": true,
   "cleanUrls": true,
   "ignoreCommand": "git diff --quiet ${VERCEL_GIT_PREVIOUS_SHA:-HEAD^} HEAD -- . ':(exclude)*.md' ':(exclude)tools/'",
+  "redirects": [
+    {
+      "source": "/projects/bullfinch/(.*)",
+      "destination": "/projects/bulfinch/$1",
+      "permanent": true
+    }
+  ],
   "headers": [
     {
       "source": "/(projects/assets|landing-assets)/(.*)",

@@ -1,13 +1,13 @@
-// Builds the two HTML files of the Bullfinch case page: node tools/bullfinch/build.mjs
-// Edit words in page.mjs, the demo's drawing in demo.mjs, and everything else directly in projects/bullfinch/.
+// Builds the two HTML files of the Bulfinch case page: node tools/bulfinch/build.mjs
+// Edit words in page.mjs, the demo's drawing in demo.mjs, and everything else directly in projects/bulfinch/.
 import fs from 'fs';
 import { page } from './page.mjs';
 import { stage, CAPS } from './demo.mjs';
-const OUT = new URL('../../projects/bullfinch/', import.meta.url);
-const TITLE = 'Bullfinch',
+const OUT = new URL('../../projects/bulfinch/', import.meta.url);
+const TITLE = 'Bulfinch',
   SITE = 'https://weaver-yuwono.com/projects/';
 const ABOUT =
-  'Bullfinch is the AI chief of staff I designed and built. It draws insights from our messages, email, calendar and files, prepares the next step before we ask, and keeps me learning.';
+  'Bulfinch is the AI chief of staff I designed and built. It draws insights from our messages, email, calendar and files, prepares the next step before we ask, and keeps me learning.';
 const FONTS =
   'https://fonts.googleapis.com/css2?family=Bodoni+Moda:wght@400;500&family=Inter:opsz,wght@14..32,400..700&family=Newsreader:ital,opsz,wght@0,6..72,300..800;1,6..72,300..800&family=Noto+Sans:wght@400&display=swap';
 
@@ -15,8 +15,8 @@ const FONTS =
 const win = {};
 new Function('window', fs.readFileSync(new URL('../projects-data.js', OUT), 'utf8'))(win);
 const pages = win.WY_PROJECTS.filter((p) => !p.href),
-  here = pages.findIndex((p) => p.slug === 'bullfinch');
-if (here < 0) throw new Error('Add bullfinch to projects/projects-data.js first.');
+  here = pages.findIndex((p) => p.slug === 'bulfinch');
+if (here < 0) throw new Error('Add bulfinch to projects/projects-data.js first.');
 
 fs.writeFileSync(
   new URL('index.html', OUT),
@@ -27,12 +27,12 @@ fs.writeFileSync(
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>${TITLE} — Weaver-Yuwono</title>
     <meta name="description" content="${ABOUT}">
-    <link rel="canonical" href="${SITE}bullfinch/">
+    <link rel="canonical" href="${SITE}bulfinch/">
     <meta property="og:type" content="article">
     <meta property="og:title" content="${TITLE}">
     <meta property="og:description" content="${ABOUT}">
-    <meta property="og:url" content="${SITE}bullfinch/">
-    <meta property="og:image" content="${SITE}assets/social/bullfinch.jpg">
+    <meta property="og:url" content="${SITE}bulfinch/">
+    <meta property="og:image" content="${SITE}assets/social/bulfinch.jpg">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta name="twitter:card" content="summary_large_image">
@@ -41,12 +41,12 @@ fs.writeFileSync(
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="${FONTS.replaceAll('&', '&amp;')}" rel="stylesheet">
-    <link rel="stylesheet" href="bullfinch.css">
+    <link rel="stylesheet" href="bulfinch.css">
     <script src="orb.js" defer></script>
-    <script src="bullfinch.js" defer></script>
+    <script src="bulfinch.js" defer></script>
     <script src="/analytics.js" defer></script>
 </head>
-<body data-project="bullfinch">
+<body data-project="bulfinch">
 ${page(pages[(here + 1) % pages.length])}
 </body>
 </html>
@@ -61,14 +61,14 @@ fs.writeFileSync(
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex">
-    <title>Bullfinch checks a claim worksheet</title>
+    <title>Bulfinch checks a claim worksheet</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&amp;family=Newsreader:ital,opsz,wght@0,6..72,300..800;1,6..72,300..800&amp;display=swap" rel="stylesheet">
     <link rel="stylesheet" href="demo.css">
 </head>
 <body>
-<p class="sr-only">A Mac or an iPhone shows an unsent email to an insurance adjuster with a claim worksheet. A Bullfinch notification reads: One line does not add up. It opens over the email and shows the check. ${CAPS.join(' ')}</p>
+<p class="sr-only">A Mac or an iPhone shows an unsent email to an insurance adjuster with a claim worksheet. A Bulfinch notification reads: One line does not add up. It opens over the email and shows the check. ${CAPS.join(' ')}</p>
 <div id="frame">
 <p class="sr-only" id="status" role="status"></p>
 <div class="stage wide" id="wide"><div class="art" aria-hidden="true">

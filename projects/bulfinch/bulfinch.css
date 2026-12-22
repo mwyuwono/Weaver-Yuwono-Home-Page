@@ -1,4 +1,4 @@
-/* Bullfinch case page. It has its own layout and does not load case.css. Edit this file directly; tools/bullfinch/ builds only the HTML. */
+/* Bulfinch case page. It has its own layout and does not load case.css. Edit this file directly; tools/bulfinch/ builds only the HTML. */
 html {
   scroll-behavior: smooth;
 }

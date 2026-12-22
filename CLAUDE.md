@@ -37,10 +37,10 @@ Preview locally with `python3 -m http.server 8765` from the repo root; in the Cl
 Hold every new project to the standard set by Andover Trask (Nov 2026):
 
 - **Save facts, then write.** Before drafting or rewriting copy, follow `Tasks/Weaver-Yuwono Website/WRITING_STANDARD.txt`
-  in the Bullfinch Drive folder. Save every project fact Matt supplies to that task's
+  in the Bullfinch Drive folder (that private folder keeps its old spelling). Save every project fact Matt supplies to that task's
   `Evidence/Notes/<project>-project-facts.txt` in the same turn, and read that record and the documented sources (Drive files, CAD, Matt's photo albums)
   before asking him anything; ask only when they conflict or are silent.
-  Fact records stay in Bullfinch, never in this public repo.
+  Fact records stay in Bulfinch, never in this public repo.
 - **Evidence first.** Inventory the Drive sources and public coverage before writing. Every fact needs a source
   (a Drive file, press, or Matt's word). When sources conflict (dates, names, sale wording), ask Matt rather than
   choosing. Never infer product names, materials or credits from how something looks. Present as Matt's
@@ -174,7 +174,7 @@ Editable model of the Rome house rear (existing) with the proposed porch, rear e
 - **Retaining walls and grade (Nov 2026).** Wall heights are Matt's tape measurements (north wall 9 ft at the gate end to
   14 ft at the east corner, 5 ft board fence above; east wall steps 14 / ~10.5 / 4'7"→2'7" to four steps). A104's 7'-6"
   was wrong. Ground beyond the wall is approximate, from Google Earth 2 m contours (evidence and the album findings are in
-  the Bullfinch Rome fact record). The west wing's roof (asymmetric gable, ridge ~38% of the depth from the rear) is
+  the Bulfinch Rome fact record). The west wing's roof (asymmetric gable, ridge ~38% of the depth from the rear) is
   checked against Matt's photo album.
 - **Courtyard section (Rome page, "The courtyard piazza").** `node section-831.mjs` draws the section through the west wing
   (looking east, wall left) with a true-scale site section to the clock tower below; the served file is
@@ -195,21 +195,21 @@ plan-up, confirmed by Matt Nov 2026). Upstairs, 2022 tags 207/209/210 are stale 
 - Labels: names, line breaks, nudges, hidden-on-phone (`MINOR`) and skipped rooms are constants at the top of export.mjs.
 - `projects/assets/` is cached for a day: give a changed plan a new filename (e.g. `-v2`) and update projects-data.js.
 
-## Bullfinch case page (`projects/bullfinch/`, `tools/bullfinch/`)
+## Bulfinch case page (`projects/bulfinch/`, `tools/bulfinch/`)
 
 This page has its own layout and does not use `case.js` or `case.css`. Its entry in `projects-data.js` feeds only the hub card
 and the other pages' "Next project" links.
 
-- **Edit directly:** `bullfinch.css`, `bullfinch.js`, `orb.js` (the agent avatar, shared by page and demo), `demo/demo.css`, `demo/demo.js`.
-- **Generated:** both `index.html` files. Change the words in `tools/bullfinch/page.mjs` or the demo's drawing in `demo.mjs`, then run
-  `node tools/bullfinch/build.mjs`. Also run it when the order of `projects-data.js` changes, because the footer link follows it.
-- `node tools/bullfinch/images.mjs` remakes the hub card and social image (static server on 8765). Rename them when they change.
-- Red-orange (`--signal`) marks only a problem Bullfinch has found; pale green (`--calm`) marks ordinary activity.
+- **Edit directly:** `bulfinch.css`, `bulfinch.js`, `orb.js` (the agent avatar, shared by page and demo), `demo/demo.css`, `demo/demo.js`.
+- **Generated:** both `index.html` files. Change the words in `tools/bulfinch/page.mjs` or the demo's drawing in `demo.mjs`, then run
+  `node tools/bulfinch/build.mjs`. Also run it when the order of `projects-data.js` changes, because the footer link follows it.
+- `node tools/bulfinch/images.mjs` remakes the hub card and social image (static server on 8765). Rename them when they change.
+- Red-orange (`--signal`) marks only a problem Bulfinch has found; pale green (`--calm`) marks ordinary activity.
 - The desktop composition must hold on tablets and small laptops (Matt, Dec 2026). Below 1280 px, sizes shrink from their 1280 px values; the close-ups
   become two by two at 960 px; stacking starts only at 680 px. The demo switches from laptop to phone at 636 px of its own width.
 - New work doesn't support reduced motion, and buttons show only the green glow on keyboard focus, never a solid ring (Matt, Dec 2026).
 - The claim, check and payment figures are invented. Keep real ones out.
-- Safari can run a deferred script before a slow stylesheet arrives. Code that reads CSS values must wait for it, as `bullfinch.js` does.
+- Safari can run a deferred script before a slow stylesheet arrives. Code that reads CSS values must wait for it, as `bulfinch.js` does.
 
 ## CSS Modification Policy
 
