@@ -67,12 +67,31 @@ function light(root) {
       late = setTimeout(done, 1600);
     last.addEventListener('transitionend', done);
   }
+  // The figures fall with their meters.
+  var figures = store ? [].slice.call(store.parentNode.querySelectorAll('[data-to]')) : [],
+    shown = 0,
+    counting = 0;
+  function count(on) {
+    var a = shown,
+      t0 = performance.now();
+    cancelAnimationFrame(counting);
+    (function tick(now) {
+      var p = Math.min(1, Math.max(0, now - t0) / 940);
+      shown = a + ((on ? 1 : 0) - a) * p * p * (3 - 2 * p);
+      figures.forEach(function (b) {
+        var from = +b.dataset.from;
+        b.textContent = (from + (b.dataset.to - from) * shown).toFixed(1) + ' ' + b.dataset.unit;
+      });
+      if (p < 1) counting = requestAnimationFrame(tick);
+    })(t0);
+  }
   if (store)
     store.onclick = function () {
       var on = store.getAttribute('aria-pressed') !== 'true';
       store.setAttribute('aria-pressed', on);
-      store.textContent = on ? 'Stored once' : 'Store them once';
+      store.textContent = on ? 'Images stored once' : 'Store the images once';
       store.closest('.scene').classList.toggle('stored', on);
+      count(on);
       if (on) clear();
       else if (orb) orb.set('attention', { calls: 1 });
     };
@@ -178,6 +197,36 @@ function light(root) {
     },
     { threshold: [0, 0.35] },
   ).observe(chat);
+  // The player is a simulation without sound: the bars move and the time counts down at the real rate.
+  var button = chat.querySelector('[data-listen]'),
+    time = chat.querySelector('[data-time]'),
+    bars = chat.querySelectorAll('.bars i'),
+    LONG = 1240,
+    PLAY = 'M5 2.5 L13.5 8 L5 13.5 Z',
+    PAUSE = 'M4 2.5 H6.8 V13.5 H4 Z M9.2 2.5 H12 V13.5 H9.2 Z',
+    at = 0,
+    timer = 0;
+  function show() {
+    var left = LONG - at;
+    time.textContent = Math.floor(left / 60) + ':' + ('0' + (left % 60)).slice(-2);
+    bars.forEach(function (b, i) {
+      b.classList.toggle('p', at > 0 && i <= (at / LONG) * bars.length);
+    });
+  }
+  button.onclick = function () {
+    var on = !timer;
+    chat.classList.remove('live');
+    chat.classList.toggle('listening', on);
+    button.setAttribute('aria-pressed', on);
+    button.querySelector('path').setAttribute('d', on ? PAUSE : PLAY);
+    clearInterval(timer);
+    timer = on
+      ? setInterval(function () {
+          at = (at + 1) % LONG;
+          show();
+        }, 1000)
+      : 0;
+  };
 })();
 // The demo reports its height and plays only while it is in view.
 (function () {
