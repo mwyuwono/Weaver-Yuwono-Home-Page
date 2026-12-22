@@ -205,8 +205,10 @@ and the other pages' "Next project" links.
   `node tools/bulfinch/build.mjs`. Also run it when the order of `projects-data.js` changes, because the footer link follows it.
 - `node tools/bulfinch/images.mjs` remakes the hub card and social image (static server on 8765). Rename them when they change.
 - Red-orange (`--signal`) marks only a problem Bulfinch has found; pale green (`--calm`) marks ordinary activity.
+- Everything Bulfinch says has the turning glow (`.halo`; Matt, Dec 2026): red-orange for a problem, green for the rest. To change color it goes out and comes back;
+  the two never mix. The page and the demo each hold a copy of its styles.
 - The desktop composition must hold on tablets and small laptops (Matt, Dec 2026). Below 1280 px, sizes shrink from their 1280 px values; the close-ups
-  become two by two at 960 px; stacking starts only at 680 px. The demo switches from laptop to phone at 636 px of its own width.
+  become two columns at 960 px, with the arch filling the second; stacking starts only at 680 px. The demo switches from laptop to phone at 636 px of its own width.
 - New work doesn't support reduced motion, and buttons show only the green glow on keyboard focus, never a solid ring (Matt, Dec 2026).
 - The claim, check and payment figures are invented. Keep real ones out.
 - Safari can run a deferred script before a slow stylesheet arrives. Code that reads CSS values must wait for it, as `bulfinch.js` does.

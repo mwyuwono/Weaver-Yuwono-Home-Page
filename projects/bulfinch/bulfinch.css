@@ -203,11 +203,19 @@ body {
   left: calc(var(--fl) - var(--nl));
   top: calc(var(--ft) - var(--nt));
 }
+/* The glow around everything Bulfinch says. Its corners sit 2px and 8px outside the card's. */
 .halo {
+  --halo: #ff4a1c;
+  --halo-light: #ffb08f;
   position: absolute !important;
   inset: -2px;
-  border-radius: 30px;
+  border-radius: var(--halo-r, 30px);
   pointer-events: none;
+}
+.halo.calm,
+.stored .halo {
+  --halo: #4fc794;
+  --halo-light: #9af0c8;
 }
 .halo i {
   position: absolute;
@@ -217,9 +225,9 @@ body {
   background: conic-gradient(
     from var(--turn, 210deg),
     transparent 0 18%,
-    var(--signal) 40%,
-    #ffb08f 50%,
-    var(--signal) 60%,
+    var(--halo) 40%,
+    var(--halo-light) 50%,
+    var(--halo) 60%,
     transparent 82%
   );
   -webkit-mask:
@@ -232,7 +240,7 @@ body {
 .halo span {
   position: absolute;
   inset: -6px;
-  border-radius: 36px;
+  border-radius: var(--halo-glow-r, 36px);
   filter: blur(14px);
 }
 .halo span i {
@@ -394,109 +402,125 @@ body {
 .row b {
   font-weight: 600;
 }
-/* three close-ups */
+/* three close-ups. The third drawing is as tall as the heading and the small drawings together, and all three stand on one line. */
 .trio {
   max-width: 1328px;
   margin: 0 auto;
   padding: 90px var(--g) 0;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0 52px;
+  grid-template-columns: minmax(0, 346fr) minmax(0, 346fr) minmax(0, 388fr);
+  grid-template-rows: 1fr auto auto;
+  gap: 0 44px;
 }
 .trio h2 {
-  grid-column: 1/3;
+  grid-area: 1/1/2/3;
   max-width: 10.5em;
+}
+.page .trio h2 {
   font-size: 66px;
 }
 .it {
-  grid-row: 2;
+  display: grid;
+  grid-template-rows: subgrid;
 }
 .it1 {
-  margin-top: 90px;
+  grid-area: 2/1/4/2;
 }
 .it2 {
-  margin-top: 210px;
+  grid-area: 2/2/4/3;
 }
 .it3 {
-  grid-area: 1/3/3/4;
-  margin-top: 24px;
+  grid-area: 1/3/4/4;
+}
+.it3 .view {
+  grid-row: 1/3;
 }
 .view {
   position: relative;
-  height: 400px;
+  align-self: end;
+}
+.said {
+  padding-top: 36px;
 }
 .it h3 {
-  margin: 34px 0 10px;
-  font: 600 28px/1.08 var(--serif);
+  margin: 0 0 10px;
+  font: 600 clamp(22.5px, 2.19vw, 28px)/1.08 var(--serif);
   letter-spacing: -0.02em;
 }
 .it p {
-  max-width: 40ch;
+  max-width: 36ch;
   text-wrap: pretty;
-}
-.it .glass {
-  padding: 16px 19px 19px;
 }
 .it .glass,
 .card .glass {
   background: rgba(252, 249, 242, 0.86);
 }
-.up {
-  position: absolute;
-  inset: 0 0 96px;
+.days {
   display: grid;
-  grid-template-columns: repeat(30, 1fr);
+  grid-template-columns: repeat(24, 1fr);
   gap: 6px;
-  align-items: center;
+  align-items: end;
+  height: 196px;
 }
-.up i {
+.days i {
   height: calc(var(--h) * 1%);
-  border-radius: 9px;
-  background: #fdfaf3;
-}
-.up.cast {
-  background: none;
-}
-.up.cast i {
+  border-radius: 9px 9px 0 0;
   background: var(--shade);
 }
-.up .now {
+.days .now {
   background: var(--calm);
   box-shadow: 0 0 22px 4px var(--calm);
 }
-.face {
-  position: absolute;
-  inset: 0 0 auto;
-  display: grid;
-  grid-template-columns: repeat(6, 1fr);
-  gap: 16px 14px;
+.days .later {
+  background: var(--lit);
 }
-.face .niche {
+.it .arcade {
+  gap: 14px;
+  padding: 0;
+}
+.it .arcade > div {
+  height: 196px;
+}
+.it3 .view > .niche {
   position: relative;
-  height: 134px;
+  width: calc(100% - 44px);
+  height: 584px;
 }
-.it .obj {
-  left: 14px;
-  right: 14px;
-  bottom: 0;
-}
-.it3 .niche {
-  left: 50%;
-  top: 0;
-  width: 260px;
-  height: 330px;
-  margin-left: -130px;
-}
-.it3 .obj.ask {
-  --r: 20px;
-  left: auto;
+/* Messages rise as they do on an iPhone. --push is the height of the reply and the gap above it; bulfinch.js sets it, and plays this only while in view. */
+.chat {
+  position: absolute;
+  left: 28px;
   right: 0;
-  top: 92px;
-  bottom: auto;
+  bottom: 44px;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
 }
-.ask .paper {
+.chat .obj {
+  position: relative;
+}
+.sent {
+  --r: 20px 20px 6px 20px;
+  align-self: flex-end;
+}
+.sent .paper {
   padding: 11px 16px;
   font-size: 15px;
+}
+.reply {
+  --r: 28px 28px 28px 6px;
+  --halo-r: 30px 30px 30px 8px;
+  --halo-glow-r: 36px 36px 36px 14px;
+  width: min(334px, 100%);
+}
+.reply .glass {
+  padding: 20px 26px 22px;
+}
+.reply .big {
+  margin: 14px 0 13px;
+  font-size: 33px;
+  line-height: 1.02;
+  letter-spacing: -0.028em;
 }
 /* gallery */
 .gal {
@@ -916,6 +940,8 @@ body {
   background: rgba(18, 41, 31, 0.3);
 }
 .sheet {
+  --halo-r: 34px;
+  --halo-glow-r: 40px;
   left: 8px;
   right: 8px;
   top: 150px;
@@ -1041,13 +1067,46 @@ body {
   inherits: true;
   initial-value: 210deg;
 }
+@property --halo {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #ff4a1c;
+}
+@property --halo-light {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #ffb08f;
+}
 @keyframes turn {
   to {
     --turn: 570deg;
   }
 }
+/* Red-orange and green never mix: the glow goes out, changes color and comes back. */
+@keyframes dip-hot {
+  50% {
+    opacity: 0;
+  }
+}
+@keyframes dip-calm {
+  50% {
+    opacity: 0;
+  }
+}
 .halo {
-  animation: turn 9s linear infinite;
+  animation:
+    turn 9s linear infinite,
+    dip-hot 0.6s;
+  transition:
+    --halo 0s 0.3s,
+    --halo-light 0s 0.3s;
+}
+.halo.calm,
+.stored .halo {
+  animation-name: turn, dip-calm;
+}
+.halo.away {
+  animation-play-state: paused;
 }
 @keyframes beat {
   50% {
@@ -1067,6 +1126,103 @@ body {
 .find .headline span {
   animation: come 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
   animation-delay: calc(0.5s + var(--n) * 0.11s);
+}
+/* The request comes up from the foot, then up again when the reply arrives. Object and shadow fade apart, or the shadow shows through. */
+.chat.live .sent {
+  animation: sent 10s infinite;
+}
+.chat.live .sent .paper {
+  animation: seen 10s infinite;
+}
+.chat.live .sent .cast {
+  animation: seen-cast 10s infinite;
+}
+.chat.live .reply {
+  animation: reply 10s infinite;
+}
+.chat.live .reply .glass {
+  animation: heard 10s infinite;
+}
+.chat.live .reply .cast {
+  animation: heard-cast 10s infinite;
+}
+.page .chat.live:not(.playing) * {
+  animation-play-state: paused;
+}
+@keyframes sent {
+  0%,
+  4% {
+    translate: 0 calc(var(--push) + 70px);
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  10%,
+  24% {
+    translate: 0 var(--push);
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  30%,
+  100% {
+    translate: 0 0;
+  }
+}
+@keyframes reply {
+  0%,
+  24% {
+    translate: 0 90px;
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  30%,
+  100% {
+    translate: 0 0;
+  }
+}
+@keyframes seen {
+  0%,
+  4%,
+  98%,
+  100% {
+    opacity: 0;
+  }
+  5%,
+  96% {
+    opacity: 1;
+  }
+}
+@keyframes seen-cast {
+  0%,
+  5%,
+  96%,
+  100% {
+    opacity: 0;
+  }
+  7%,
+  94% {
+    opacity: 1;
+  }
+}
+@keyframes heard {
+  0%,
+  24%,
+  98%,
+  100% {
+    opacity: 0;
+  }
+  25%,
+  96% {
+    opacity: 1;
+  }
+}
+@keyframes heard-cast {
+  0%,
+  25%,
+  96%,
+  100% {
+    opacity: 0;
+  }
+  27%,
+  94% {
+    opacity: 1;
+  }
 }
 @keyframes arrive {
   from {
@@ -1135,7 +1291,7 @@ body {
     grid-template-columns: clamp(326px, 44.6vw, 464px) minmax(0, 1fr);
   }
   .trio {
-    column-gap: clamp(28px, 4.06vw, 52px);
+    column-gap: clamp(28px, 3.44vw, 44px);
   }
   .tiles {
     gap: 1.02vw;
@@ -1149,7 +1305,8 @@ body {
     right: 5%;
     width: clamp(330px, 34.4vw, 440px);
   }
-  .brief .big {
+  .brief .big,
+  .reply .big {
     font-size: clamp(26px, 2.58vw, 33px);
   }
   .page pre {
@@ -1168,15 +1325,11 @@ body {
   }
 }
 @media (max-width: 1100px) {
-  .it .obj {
-    left: 0;
-    right: 0;
-  }
   .it .glass {
     padding-inline: 16px;
   }
 }
-/* Tablets: the heading and the three close-ups become a two-by-two group. */
+/* Tablets: the two small close-ups stand under the heading, and the arch fills the second column. */
 @media (max-width: 960px) {
   .page {
     --x: 64px;
@@ -1188,27 +1341,32 @@ body {
   }
   .trio {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 60px clamp(36px, 6vw, 56px);
+    grid-template-rows: auto auto 1fr;
+    gap: 56px clamp(36px, 6vw, 56px);
   }
   .trio h2 {
     grid-area: 1/1;
-    align-self: center;
+  }
+  .it {
+    display: block;
   }
   .it1 {
     grid-area: 2/1;
-    margin-top: 0;
   }
   .it2 {
-    grid-area: 2/2;
-    margin-top: 90px;
+    grid-area: 3/1;
   }
   .it3 {
-    grid-area: 1/2;
-    margin-top: 0;
+    grid-area: 1/2/4/3;
+    display: grid;
+    grid-template-rows: 1fr auto;
   }
-  .it .obj {
-    left: 14px;
-    right: 14px;
+  .it3 .view {
+    grid-row: auto;
+    align-self: stretch;
+  }
+  .it3 .view > .niche {
+    min-height: 100%;
   }
 }
 /* The phones in the arches follow their own width, not the window's. */
@@ -1336,14 +1494,19 @@ body {
   }
   .trio {
     grid-template-columns: minmax(0, 1fr);
-    gap: 80px;
+    grid-template-rows: none;
+    gap: 64px;
     padding-top: 60px;
   }
   .trio h2,
-  .it,
-  .it3 {
+  .it {
     grid-area: auto;
-    margin-top: 0;
+  }
+  .it3 {
+    display: block;
+  }
+  .it h3 {
+    font-size: 28px;
   }
   .gal {
     padding-top: 130px;
@@ -1435,10 +1598,12 @@ body {
     width: min(440px, calc(100% - 12px));
     margin: 34px 0 0;
   }
-  .brief .glass {
+  .brief .glass,
+  .reply .glass {
     padding: 18px 20px 20px;
   }
-  .brief .big {
+  .brief .big,
+  .reply .big {
     font-size: 28px;
   }
   .plan {

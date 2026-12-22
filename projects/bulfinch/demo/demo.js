@@ -302,6 +302,7 @@ function makeMotion(root, W, phone) {
     const now = ORB.sample(TRACK, T),
       signal = now.tone === 'signal';
     ORB.paint(svg('orb'), now);
+    els.win.firstElementChild.classList.toggle('calm', !signal);
     if (els.mk0) ORB.paint(svg('mk0'), ORB.sample(MENU, T));
     ORB.paint(svg('mk1'), ORB.sample(TITLE, T));
     hot.forEach((e) => {
@@ -388,6 +389,7 @@ function makeMotion(root, W, phone) {
     cancelAnimationFrame(raf);
     last = null;
     playing = visible && !document.hidden && pos < TOTAL && (intent === 'play' || intent === 'auto');
+    $('frame').classList.toggle('held', !playing && pos < TOTAL);
     $('icon').setAttribute('d', playing ? PAUSE : pos >= TOTAL ? AGAIN : PLAY);
     $('play').setAttribute('aria-label', playing ? 'Pause' : pos >= TOTAL ? 'Replay' : 'Play');
     if (playing) raf = requestAnimationFrame(tick);

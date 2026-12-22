@@ -44,6 +44,87 @@ body {
   width: 100%;
   height: 768px;
 }
+/* The glow around what Bulfinch says, as in bulfinch.css. It stops when the demo is paused. */
+@property --turn {
+  syntax: '<angle>';
+  inherits: true;
+  initial-value: 210deg;
+}
+@property --halo {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #ff4a1c;
+}
+@property --halo-light {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #ffb08f;
+}
+@keyframes turn {
+  to {
+    --turn: 570deg;
+  }
+}
+/* Red-orange and green never mix: the glow goes out, changes color and comes back. */
+@keyframes dip-hot {
+  50% {
+    opacity: 0;
+  }
+}
+@keyframes dip-calm {
+  50% {
+    opacity: 0;
+  }
+}
+.halo {
+  --halo: #ff4a1c;
+  --halo-light: #ffb08f;
+  position: absolute;
+  inset: -2px;
+  pointer-events: none;
+  animation:
+    turn 9s linear infinite,
+    dip-hot 0.6s;
+  transition:
+    --halo 0s 0.3s,
+    --halo-light 0s 0.3s;
+}
+.halo.calm {
+  --halo: #4fc794;
+  --halo-light: #9af0c8;
+  animation-name: turn, dip-calm;
+}
+.held .halo {
+  animation-play-state: paused, running;
+}
+.halo i {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 2px;
+  background: conic-gradient(
+    from var(--turn, 210deg),
+    transparent 0 18%,
+    var(--halo) 40%,
+    var(--halo-light) 50%,
+    var(--halo) 60%,
+    transparent 82%
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+}
+.halo span {
+  position: absolute;
+  inset: -6px;
+  filter: blur(14px);
+}
+.halo span i {
+  padding: 12px;
+}
 [hidden] {
   display: none !important;
 }

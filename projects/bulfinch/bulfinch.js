@@ -1,4 +1,4 @@
-// Bulfinch case page: light and shadow, the gallery card's button, and the claim demo's frame. Needs orb.js.
+// Bulfinch case page: light and shadow, the gallery card's button, the chat, and the claim demo's frame. Needs orb.js.
 // The cursor is the sun: shadows fall away from it. At rest the light is the 45-degree convention of classical shadow drawing. Touch screens use scroll position.
 function light(root) {
   var scenes = [].slice.call(root.querySelectorAll('[data-sun]')),
@@ -152,6 +152,34 @@ function light(root) {
     addEventListener('load', function () {
       light(page);
     });
+})();
+// A glow turns only while its card is in view.
+(function () {
+  var o = new IntersectionObserver(function (en) {
+    en.forEach(function (e) {
+      e.target.classList.toggle('away', !e.isIntersecting);
+    });
+  });
+  document.querySelectorAll('.halo').forEach(function (h) {
+    o.observe(h);
+  });
+})();
+// The chat plays only while it is in view. The reply's height is how far it pushes the request up. Without this script both messages simply show.
+(function () {
+  var chat = document.querySelector('.chat'),
+    reply = chat.querySelector('.reply');
+  function fit() {
+    chat.style.setProperty('--push', reply.offsetHeight + 28 + 'px');
+  }
+  fit();
+  chat.classList.add('live');
+  new ResizeObserver(fit).observe(reply);
+  new IntersectionObserver(
+    function (en) {
+      chat.classList.toggle('playing', en[en.length - 1].intersectionRatio >= 0.35);
+    },
+    { threshold: [0, 0.35] },
+  ).observe(chat);
 })();
 // The demo reports its height and plays only while it is in view.
 (function () {
