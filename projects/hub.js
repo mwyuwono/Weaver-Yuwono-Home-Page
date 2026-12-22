@@ -1,6 +1,7 @@
 /**
  * Projects hub: one list of window.WY_PROJECTS, in data order.
- * A card is a single image (card.src) or a stack of cutouts (card.layers) that drift gently.
+ * A card is a single image (card.src), a stack of cutouts (card.layers) that drift gently,
+ * or a Bulfinch finding (card.finding), drawn in HTML and lit by the cursor.
  */
 (function () {
   const items = window.WY_PROJECTS || [];
@@ -183,6 +184,92 @@
     document.addEventListener('visibilitychange', sync);
   };
 
+  // Bulfinch: a finding on glass in front of an arch. Its mark comes from bulfinch/orb.js.
+  const finding = (card) => {
+    const f = card.finding;
+    const stage = el('div', 'hub-bf');
+    stage.setAttribute('role', 'img');
+    stage.setAttribute('aria-label', card.alt);
+    const cast = '<div class="hub-bf__cast"></div>';
+    stage.innerHTML = `${cast}<div class="hub-bf__arch"><div class="hub-bf__shade"></div><div class="hub-bf__lit"></div>${cast}</div>
+      <div class="hub-bf__glass"><div class="hub-bf__halo"><span><i></i></span><i></i></div>
+      <div class="hub-bf__who"><span class="hub-bf__mark">${ORB.html('100%', null, { id: 'hub', crop: true, boost: 1.4 })}</span><b>Bulfinch</b><small></small></div>
+      <p class="hub-bf__title"></p><span class="hub-bf__btn"></span></div>`;
+    stage.querySelector('small').textContent = f.where;
+    stage.querySelector('.hub-bf__btn').textContent = f.action;
+    const title = stage.querySelector('.hub-bf__title');
+    f.title.split(' ').forEach((w, i) => {
+      const word = el('span', '', w);
+      word.style.setProperty('--n', i);
+      title.append(i ? ' ' : '', word);
+    });
+    return stage;
+  };
+
+  // The light sweeps in once when the card is first seen. After that the cursor is the sun: shadows fall away from it,
+  // and the glass lifts while the project is under the cursor. Touch screens move the light as the page scrolls.
+  const lightFinding = (link, stage) => {
+    const REACH = 8.5; // shadow length at rest, in hundredths of the card's width
+    const touch = matchMedia('(hover: none)');
+    const glass = stage.querySelector('.hub-bf__glass');
+    const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+    const now = { x: -REACH, y: REACH * 0.35, lift: 0 };
+    const to = { x: REACH, y: REACH, lift: 0 };
+    let raf = 0, seen = false, ease = 0.04;
+
+    new ResizeObserver(() => stage.style.setProperty('--fh', `${glass.offsetHeight}px`)).observe(glass);
+    const put = () => {
+      stage.style.setProperty('--x', now.x.toFixed(3));
+      stage.style.setProperty('--y', now.y.toFixed(3));
+      stage.style.setProperty('--lift', now.lift.toFixed(3));
+    };
+    const step = () => {
+      raf = 0;
+      let go = false;
+      for (const k in now) {
+        now[k] += (to[k] - now[k]) * ease;
+        if (Math.abs(to[k] - now[k]) > 0.01) go = true;
+        else now[k] = to[k];
+      }
+      put();
+      if (go) raf = requestAnimationFrame(step);
+    };
+    const wake = () => { if (seen && !raf) raf = requestAnimationFrame(step); };
+
+    put();
+    stage.classList.add('is-waiting');
+    new IntersectionObserver(([e]) => {
+      stage.classList.toggle('is-away', !e.isIntersecting);
+      if (seen || e.intersectionRatio < 0.35) return;
+      seen = true;
+      stage.classList.remove('is-waiting');
+      wake();
+    }, { threshold: [0, 0.35] }).observe(stage);
+
+    link.addEventListener('pointermove', (e) => {
+      if (e.pointerType === 'touch') return;
+      const r = stage.getBoundingClientRect(), g = glass.getBoundingClientRect();
+      const cx = (e.clientX - r.left) / r.width * 2 - 1, cy = (e.clientY - r.top) / r.height * 2 - 1;
+      to.x = -clamp(cx, -1.15, 1.15) * REACH * 1.15;
+      to.y = clamp(0.85 - cy * 0.45, 0.4, 1.3) * REACH;
+      to.lift = 1;
+      ease = 0.085;
+      glass.style.setProperty('--mx', `${e.clientX - g.left}px`);
+      glass.style.setProperty('--my', `${e.clientY - g.top}px`);
+      wake();
+    }, { passive: true });
+    const rest = () => { to.x = to.y = REACH; to.lift = 0; wake(); };
+    link.addEventListener('pointerleave', (e) => { if (e.pointerType !== 'touch') rest(); });
+    link.addEventListener('focus', () => { if (link.matches(':focus-visible')) { to.lift = 1; wake(); } });
+    link.addEventListener('blur', rest);
+    addEventListener('scroll', () => {
+      if (!touch.matches || !seen) return;
+      const r = stage.getBoundingClientRect();
+      to.x = (clamp((r.top + r.height / 2) / innerHeight, 0, 1) * 2 - 1) * REACH * 1.1;
+      wake();
+    }, { passive: true });
+  };
+
   items.forEach((p, i) => {
     const li = el('li', 'hub-item');
     const a = el('a', 'hub-item__link');
@@ -190,7 +277,12 @@
     if (p.href) a.rel = 'noopener';
 
     const media = el('div', p.card.layers ? 'hub-item__media hub-item__media--layers' : 'hub-item__media');
-    media.append(p.card.layers ? layered(p.card, i < 2) : image(p.card, i < 2));
+    if (p.card.finding) {
+      const stage = finding(p.card);
+      media.classList.add('hub-item__media--finding');
+      media.append(stage);
+      lightFinding(a, stage);
+    } else media.append(p.card.layers ? layered(p.card, i < 2) : image(p.card, i < 2));
 
     if (p.card.fabrics) animateFabrics(media, p.card.fabrics);
 

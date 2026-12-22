@@ -56,9 +56,7 @@ function light(root) {
         busy: 1,
         blend: 260,
         beats: [t0, t0 + 420],
-        face: function (now) {
-          return ORB.REST + 360 * part(now);
-        },
+        progress: part,
       }),
       done = function (e) {
         if (e && e.target !== last) return;

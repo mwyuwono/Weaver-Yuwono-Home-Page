@@ -193,3 +193,138 @@
   73% { transform: scale(1.12); }
   94%, 100% { transform: scale(1); opacity: 1; }
 }
+
+/* Bulfinch: a finding on glass in front of an arch. hub.js moves the light (--x, --y) and lifts the glass (--lift).
+   Drawn at 561px and scaled by --u; the colors are Bulfinch's own (bulfinch/bulfinch.css). */
+.hub-item__media--finding { container-type: inline-size; background: #d5d2c2; }
+.hub-bf {
+  --u: calc(100cqw / 561);
+  --shade: #12291f;
+  --left: calc(36 * var(--u));
+  --top: calc(104 * var(--u));
+  --width: calc(414 * var(--u));
+  --corner: calc(28 * var(--u));
+  --arch: calc(176 * var(--u));
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  color: #14180f;
+  font-family: Inter, -apple-system, 'Helvetica Neue', Arial, sans-serif;
+  letter-spacing: -0.011em;
+}
+.hub-bf__arch, .hub-bf__shade, .hub-bf__lit, .hub-bf__cast { position: absolute; }
+.hub-bf__arch {
+  left: var(--arch);
+  top: calc(20 * var(--u));
+  width: calc(344 * var(--u));
+  height: 110%;
+  border-radius: 999px 999px 0 0;
+  clip-path: inset(0 round 999px 999px 0 0);
+  background: #ece7dd;
+}
+.hub-bf__shade { inset: 0.7px 0.7px 0; border-radius: inherit; background: var(--shade); }
+.hub-bf__lit {
+  inset: 0;
+  border-radius: inherit;
+  background: #ece7dd;
+  transform: translate(calc(var(--x) * 1cqw), calc(var(--y) * 1cqw));
+}
+.hub-bf__cast {
+  --d: calc(0.2 + 0.07 * var(--lift, 0));
+  left: var(--left);
+  top: var(--top);
+  width: var(--width);
+  height: var(--fh, 0);
+  border-radius: var(--corner);
+  background: var(--shade);
+  transform: translate(calc(var(--x) * var(--d) * 1cqw), calc(var(--y) * var(--d) * 1cqw));
+  transition: opacity 0.7s 0.3s;
+}
+.hub-bf__arch .hub-bf__cast {
+  --d: calc(0.42 + 0.1 * var(--lift, 0));
+  left: calc(var(--left) - var(--arch));
+  top: calc(var(--top) - 20 * var(--u));
+}
+.hub-bf__glass {
+  position: absolute;
+  left: var(--left);
+  top: var(--top);
+  width: var(--width);
+  padding: calc(18 * var(--u)) calc(24 * var(--u)) calc(23 * var(--u));
+  border-radius: var(--corner);
+  background: rgba(252, 249, 242, 0.82);
+  -webkit-backdrop-filter: blur(24px) saturate(1.5);
+  backdrop-filter: blur(24px) saturate(1.5);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  transform: translateY(calc(var(--lift, 0) * -0.8cqw));
+  animation: hub-bf-arrive 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.hub-bf__glass::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(240px circle at var(--mx, 20%) var(--my, 0%), rgba(255, 255, 255, 0.65), transparent 70%);
+}
+.hub-bf__glass > * { position: relative; }
+.hub-bf__who { display: flex; align-items: center; gap: calc(10 * var(--u)); }
+.hub-bf__mark { flex: none; width: calc(30 * var(--u)); height: calc(30 * var(--u)); }
+.hub-bf__who b { font: 600 calc(21 * var(--u))/1.2 Newsreader, Georgia, serif; }
+.hub-bf__who small { margin-left: auto; font-size: calc(14.5 * var(--u)); line-height: 1.35; color: #4b4f44; }
+.hub-bf__title {
+  margin: calc(12 * var(--u)) 0 calc(17 * var(--u));
+  font: 600 calc(34.5 * var(--u))/1.03 Newsreader, Georgia, serif;
+  letter-spacing: -0.028em;
+  text-wrap: balance;
+}
+.hub-bf__title span { display: inline-block; animation: hub-bf-come 0.7s calc(0.45s + var(--n) * 0.07s) cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.hub-bf__btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: calc(44 * var(--u));
+  padding: 0 calc(20 * var(--u));
+  border-radius: 999px;
+  background: var(--shade);
+  color: #fff;
+  font-size: calc(15 * var(--u));
+  font-weight: 600;
+  line-height: 1;
+  transition: box-shadow 0.3s;
+}
+.hub-item__link:is(:hover, :focus-visible) .hub-bf__btn {
+  box-shadow: 0 0 0 3px rgba(111, 199, 160, 0.55), 0 0 26px 4px rgba(111, 199, 160, 0.75);
+}
+/* The turning glow around everything Bulfinch says, red-orange because this is a problem. */
+.hub-bf .hub-bf__halo { position: absolute; inset: -2px; border-radius: calc(var(--corner) + 2px); pointer-events: none; }
+.hub-bf__halo i {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 2px;
+  background: conic-gradient(from var(--hub-turn, 210deg), transparent 0 18%, #ff4a1c 40%, #ffb08f 50%, #ff4a1c 60%, transparent 82%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+.hub-bf__halo span { position: absolute; inset: -6px; border-radius: calc(var(--corner) + 8px); filter: blur(14px); }
+.hub-bf__halo span i { padding: 12px; }
+.hub-bf__halo { animation: hub-bf-turn 9s linear infinite; }
+.hub-bf.is-away .hub-bf__halo { animation-play-state: paused; }
+/* Until the card is first seen, the arrival waits at its first frame. */
+.hub-bf.is-waiting :is(.hub-bf__glass, .hub-bf__title span) { animation-play-state: paused; }
+.hub-bf.is-waiting .hub-bf__cast { opacity: 0; }
+@property --hub-turn { syntax: '<angle>'; inherits: true; initial-value: 210deg; }
+@keyframes hub-bf-turn { to { --hub-turn: 570deg; } }
+@keyframes hub-bf-arrive { from { opacity: 0; scale: 0.97; } }
+@keyframes hub-bf-come { from { opacity: 0; filter: blur(12px); } }
+@media (prefers-reduced-transparency: reduce) { .hub-bf__glass { background: #f7f5ee; } }
+/* On a phone the card fills more of the arch, so its small text stays readable. */
+@container (max-width: 440px) {
+  .hub-bf { --left: 5cqw; --top: 12.5cqw; --width: 80cqw; --corner: 20px; --arch: 34cqw; }
+  .hub-bf__glass { padding: 11px 15px 13px; }
+  .hub-bf__who { gap: 7px; }
+  .hub-bf__mark { width: 22px; height: 22px; }
+  .hub-bf__who b { font-size: 17px; }
+  .hub-bf__who small { font-size: 12.5px; }
+  .hub-bf__title { margin: 6px 0 10px; font-size: clamp(19px, 6.4cqw, 27px); }
+  .hub-bf__btn { min-height: 34px; padding: 0 15px; font-size: 13px; }
+}

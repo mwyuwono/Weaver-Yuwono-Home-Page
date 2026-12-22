@@ -1,105 +1,103 @@
-// Bulfinch's agent avatar: a small sphere lit from one side, with flat halos.
-// How much of it is lit, which way it faces and how the halos move show what Bulfinch is doing. Color shows only whether there is a problem.
+// Bulfinch's agent avatar: a flat green disc inside three flat rings.
+// How the rings move shows what Bulfinch is doing. Red-orange at the rim shows only that there is a problem.
 // pose() and sample() are pure functions of time, so the claim demo can be scrubbed; live() drives the same poses from real events.
 const ORB = (function () {
   const R = 20,
-    HALO = [27, 33.5, 39.5],
-    REST = -45; // REST: light from the upper left, the 45-degree convention of the page's shadows
-  const ALPHA = { calm: [0.46, 0.3, 0.18], signal: [0.34, 0.2, 0.11], wash: [0.3, 0.18, 0.1] };
-  const TONE = { calm: ['#C9F0DC', '#6FC7A0'], signal: ['#FF8A5E', '#FF4A1C'], wash: ['#C6D2C8', '#8FA193'] };
+    TIGHT = [1.152, 1.294, 1.42],
+    WIDE = [1.294, 1.588, 1.885], // ring radii as multiples of the disc: tight at rest, wide when a person is needed
+    ARC = 26.6; // the progress arc's radius
+  const GREEN = [18, 76, 43],
+    ON_DARK = [47, 128, 84],
+    WASH = [143, 161, 147],
+    CALM = [111, 199, 160],
+    SIGNAL = [255, 74, 28];
+  // Each ring lies on the ones outside it, so the tints add up toward the disc. The last figure is the soft light against the disc.
+  const TINT = { calm: [0.09, 0.075, 0.055, 0.09], signal: [0.2, 0.1, 0.07, 0.26], dark: [0.13, 0.11, 0.09, 0.04] };
   const clamp = (x) => Math.max(0, Math.min(1, x)),
     mix = (a, b, p) => a + (b - a) * p,
-    r3 = (x) => Math.round(x * 1000) / 1000;
+    mix3 = (a, b, p) => a.map((x, i) => mix(x, b[i], p)),
+    r3 = (x) => Math.round(x * 1000) / 1000,
+    rgb = (c) => `rgb(${c.map(Math.round).join(',')})`;
   const io = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
-  const turn = (a, b, p) => a + (((((b - a) % 360) + 540) % 360) - 180) * p;
-  // One beat: quick out, slow back. Halos answer in order, inside first.
+  // One beat: quick out, slow back. Rings answer in order, inside first.
   const beat = (t) =>
     t <= 0 || t >= 900 ? 0 : t < 150 ? Math.sin(((t / 150) * Math.PI) / 2) : Math.pow(1 - (t - 150) / 750, 2.2);
   const beats = (list, t, lag) => list.reduce((m, at) => Math.max(m, beat(t - at - lag)), 0);
   const cycle = (t, period, offs) => offs.map((o) => (((t - o) % period) + period) % period).map((d) => (t < 0 ? 0 : d));
 
-  // lit: 0 dark, 1 full. face: degrees clockwise from 12 o'clock. o/s: halo strength and scale. ring: a closed ring, only when a person is needed.
-  // still: a resting drawing, used by tools/bulfinch/ for the printed marks.
+  // heat: 0 green, 1 red-orange at the rim and in the rings. wide: 0 tight rings, 1 wide. o/s: ring strength and scale.
+  // arc/done: the progress arc's strength and how much of it is drawn. still: a resting drawing, for marks.
   function pose(e, ms, now, still) {
-    const p = { tone: 'calm', lit: 0.5, face: REST, core: 1, s: [1, 1, 1], o: [1, 1, 1], ring: 0, rs: 1, glow: 0.7 };
+    const p = { tone: 'calm', heat: 0, wide: 0, wash: e.tone === 'wash' ? 1 : 0, core: 1, s: [1, 1, 1], o: [1, 1, 1], arc: 0, done: 0, glow: 0.7 };
     const say = (amp, f) => {
       p.s = [0, 1, 2].map((i) => 1 + amp[i] * f(i * 75));
       p.core = 1 + 0.035 * f(0);
     };
-    if (e.face != null) p.face = typeof e.face === 'function' ? e.face(now) : e.face;
+    const hot = () => {
+      p.tone = 'signal';
+      p.heat = 1;
+      p.wash = 0;
+    };
     switch (e.state) {
-      case 'standby':
-        p.tone = e.tone || 'calm';
-        p.lit = 0.36;
-        p.o = [0, 0, 0];
-        p.s = [0.76, 0.62, 0.52];
+      case 'standby': // the neutral drawing, still. Mark is this drawing
+        if (e.tone === 'signal') hot();
         p.glow = 0;
         break;
-      case 'reading': // half lit, facing the page; one ripple for each line read
-        p.lit = 0.5;
-        p.o = [1, 0.8, 0.55];
+      case 'reading': // one ripple for each line read
+        p.wide = 0.15;
         if (!still) say([0.08, 0.13, 0.17], (l) => beats(e.beats || [], now, l));
         break;
-      case 'thinking': // mostly lit; a slow ripple travels outward
-        p.lit = 0.68;
+      case 'thinking': // rings open; a slow ripple travels outward
+        p.wide = 0.5;
         if (!still) {
           const f = (l) => Math.max(...cycle(ms, 2000, [150 + l * 2.6]).map(beat));
           say([0.06, 0.1, 0.14], f);
-          p.o = [0, 1, 2].map((i) => 0.75 + 0.35 * f(i * 75));
+          p.o = [0, 1, 2].map((i) => 0.85 + 0.5 * f(i * 75));
         }
         break;
-      case 'working': // half lit; the light turns as far as the work has gone, and the halos draw in
-        p.lit = 0.5;
-        p.o = [1.25, 1, 0];
-        p.s = [0.95, 0.9, 0.7];
+      case 'working': { // a thin arc closes as the work goes from start to finish
+        const done = typeof e.progress === 'function' ? e.progress(now) : e.progress;
+        p.arc = 1;
+        p.done = clamp(done || 0);
+        p.wide = 0.2;
         p.glow = 0.85;
-        if (!still) p.s = [0, 1, 2].map((i) => p.s[i] + [0.09, 0.12, 0][i] * beats(e.beats || [], now, i * 55));
+        if (!still) p.s = [0, 1, 2].map((i) => 1 + [0.05, 0.08, 0.1][i] * beats(e.beats || [], now, i * 55));
         break;
-      case 'attention': // full, ringed, two beats and a rest
-        p.tone = 'signal';
-        p.lit = 1;
-        p.ring = 1;
+      }
+      case 'attention': // red-orange, wide rings, two beats and a rest
+        hot();
+        p.wide = 1;
         p.glow = 1;
-        p.o = [1.15, 1, 0.9];
         // calls: ask this many times, then wait quietly.
         if (!still && !(e.calls && ms - (e.after || 0) > e.calls * 2400)) {
           const f = (l) => Math.max(...cycle(ms - (e.after || 0), 2400, [l, 330 + l]).map(beat));
           say([0.1, 0.15, 0.2], f);
-          p.rs = 1 + 0.05 * f(0);
         }
         break;
-      case 'settled':
-        p.tone = e.tone || 'calm';
-        p.lit = 1;
-        p.o = [0.8, 0, 0];
+      case 'settled': // one ripple, then still
+        if (e.tone === 'signal') hot();
         p.glow = 0.35;
-        if (!still) {
-          const f = (l) => beat(ms - 120 - l);
-          say([0.1, 0.2, 0.3], f);
-          p.o = [0.8, 0.9 * f(75), 0.7 * f(150)];
-        }
+        if (!still) say([0.1, 0.2, 0.3], (l) => beat(ms - 120 - l));
         break;
     }
     return p;
   }
   function blend(a, b, v) {
     if (v >= 1) return b;
-    const swap = a.tone !== b.tone,
-      k = io(v),
-      g = swap ? Math.abs(2 * k - 1) : 1,
-      near = k < 0.5 ? a : b;
+    const k = io(v),
+      swap = a.tone !== b.tone;
     const n3 = (x, y) => x.map((q, i) => mix(q, y[i], k));
-    // A change of color passes through dark: the light goes out and comes back, so green and red never mix into brown.
     return {
-      tone: near.tone,
-      lit: swap ? near.lit * g : mix(a.lit, b.lit, k),
-      face: turn(a.face, b.face, k),
+      tone: (k < 0.5 ? a : b).tone,
+      heat: mix(a.heat, b.heat, k),
+      wide: mix(a.wide, b.wide, k),
+      wash: mix(a.wash, b.wash, k),
       core: mix(a.core, b.core, k),
       s: n3(a.s, b.s),
-      o: n3(a.o, b.o).map((x) => x * g),
-      ring: mix(a.ring, b.ring, swap ? clamp(2 * k - 1) : k),
-      rs: mix(a.rs, b.rs, k),
-      glow: mix(a.glow, b.glow, k) * g,
+      o: n3(a.o, b.o),
+      arc: mix(a.arc, b.arc, k),
+      done: !b.arc ? a.done : !a.arc ? b.done : mix(a.done, b.done, k), // the arc keeps its length while it fades
+      glow: mix(a.glow, b.glow, k) * (swap ? Math.abs(2 * k - 1) : 1), // a pool of light goes out before it changes color
     };
   }
   // track: [{ at, state, ... }] in time order. Each state blends from whatever was showing, so an interruption never jumps.
@@ -114,68 +112,53 @@ const ORB = (function () {
       p = blend(p, pose(track[j], now - track[j].at, now), clamp((now - track[j].at) / (track[j].blend || 420)));
     return p;
   }
-  // The lit part of a sphere: half its outline, closed by an elliptical edge between light and shade.
-  function lit(f, r) {
-    if (f <= 0.004) return '';
-    if (f >= 0.996) return `M${-r} 0A${r} ${r} 0 0 1 ${r} 0A${r} ${r} 0 0 1 ${-r} 0Z`;
-    return `M${-r} 0A${r} ${r} 0 0 1 ${r} 0A${r} ${r3(Math.max(0.01, r * Math.abs(1 - 2 * f)))} 0 0 ${f > 0.5 ? 1 : 0} ${-r} 0Z`;
+  // Every attribute that a pose changes, as [part, attribute, value]. html() and paint() both draw from this list.
+  function attrs(q, dark, boost) {
+    const disc = mix3(dark ? ON_DARK : GREEN, WASH, q.wash),
+      tint = rgb(mix3(dark ? CALM : disc, SIGNAL, q.heat)),
+      a = mix3(TINT[dark ? 'dark' : 'calm'], TINT.signal, q.heat),
+      r = [0, 1, 2].map((i) => R * mix(TIGHT[i], WIDE[i], q.wide) * q.s[i]),
+      edge = (R * q.core) / r[0];
+    const out = [];
+    [0, 1, 2].forEach((i) => out.push(['h' + i, 'r', r3(r[i])], ['h' + i, 'fill', tint], ['h' + i, 'opacity', r3(clamp(a[i] * q.o[i] * boost))]));
+    out.push(['g', 'r', r3(r[0])], ['g', 'opacity', r3(clamp(a[3] * q.o[0] * boost))], ['g0', 'offset', r3(clamp(edge))], ['g0', 'stop-color', tint], ['g1', 'stop-color', tint]);
+    out.push(['b', 'r', r3(r[2] + 1.5)], ['c', 'r', r3(R * q.core)], ['c', 'fill', rgb(disc)], ['e', 'r', r3(R * q.core)]);
+    // The red-orange starts outside the disc and closes in on it, so it grows from the rim.
+    out.push(['eg', 'gradientTransform', `scale(${r3(q.core * (1 + 0.95 * (1 - q.heat)))})`], ['e', 'opacity', q.heat > 0.002 ? 1 : 0]);
+    out.push(['a', 'opacity', r3(q.arc)], ['a', 'stroke', rgb(dark ? CALM : disc)], ['a', 'stroke-dasharray', `${r3(q.done)} 2`]);
+    return out;
   }
+  const RIM = [[0.55, 0], [0.63, 0.08], [0.71, 0.18], [0.78, 0.3], [0.86, 0.44], [0.94, 0.59], [1, 0.68]];
   let uid = 0;
-  // size: the box in px; the sphere is 40% of it. rim: a light edge that keeps the sphere clear of what it passes over.
+  // size: the box in px; the disc is 40% of it. rim: a paper disc behind the rings that keeps them clear of what they pass over.
+  // crop: draw only as far as the resting rings, so they fill the box. boost: stronger rings, for very small sizes.
   function html(size, p, opts) {
     const o = opts || {},
       id = (o.id || 'bo') + ++uid,
-      q = p || pose({ state: 'standby' }, 0, 0, true),
-      c = TONE[q.tone],
-      a = ALPHA[q.tone];
-    const grad = (t) =>
-      `<radialGradient id="${id}${t}" gradientUnits="userSpaceOnUse" cx="0" cy="-11" r="27"><stop offset="0" stop-color="${TONE[t][0]}"></stop><stop offset=".72" stop-color="${TONE[t][1]}"></stop></radialGradient>`;
+      boost = o.boost || 1,
+      v = o.crop ? R * TIGHT[2] : 50,
+      by = {};
+    attrs(p || pose({ state: 'standby' }, 0, 0, true), o.dark, boost).forEach(([k, n, x]) => (by[k] = (by[k] || '') + ` ${n}="${x}"`));
+    const part = (k) => ` data-k="${k}"${by[k] || ''}`;
     return (
-      `<svg class="orb" data-orb="${id}"${o.dark ? ' data-dark' : ''} width="${size}" height="${size}" viewBox="-50 -50 100 100" aria-hidden="true" focusable="false" style="display:block; overflow:visible"><defs>${Object.keys(TONE).map(grad).join('')}<radialGradient id="${id}b" gradientUnits="userSpaceOnUse" cx="0" cy="${R + 3}" r="24"><stop offset="0" stop-color="${o.dark ? '#365A4B' : '#2C5443'}"></stop><stop offset="1" stop-color="${o.dark ? '#1E3A2F' : '#12291F'}"></stop></radialGradient></defs>` +
-      [2, 1, 'p', 0]
-        .map((i) =>
-          i === 'p'
-            ? `<circle data-p r="31" fill="#FCF9F2" opacity="${r3(o.dark ? 0 : q.ring)}"></circle>`
-            : `<circle data-h="${i}" r="${HALO[i]}" fill="${c[1]}" opacity="${r3(clamp(a[i] * q.o[i]))}" transform="scale(${r3(q.s[i])})"></circle>`,
-        )
-        .join('') +
-      `<circle data-r r="31" fill="none" stroke="${TONE.signal[1]}" stroke-width="2.6" opacity="${r3(q.ring)}"></circle>` +
-      `<g data-c transform="rotate(${r3(q.face)}) scale(${r3(q.core)})">${o.rim ? `<circle r="${R + 2.6}" fill="#FCF9F2"></circle>` : ''}<circle r="${R}" fill="url(#${id}b)"></circle><path data-l d="${lit(q.lit, R)}" fill="url(#${id}${q.tone})"></path></g></svg>`
+      `<svg class="orb" data-orb="${id}" data-boost="${boost}"${o.dark ? ' data-dark' : ''} width="${size}" height="${size}" viewBox="${-v} ${-v} ${2 * v} ${2 * v}" aria-hidden="true" focusable="false" style="display:block; overflow:visible"><defs>` +
+      `<radialGradient id="${id}g"><stop${part('g0')}></stop><stop offset="1" stop-opacity="0"${part('g1')}></stop></radialGradient>` +
+      `<radialGradient id="${id}e" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="${R}"${part('eg')}>${RIM.map(([at, x]) => `<stop offset="${at}" stop-color="${rgb(SIGNAL)}" stop-opacity="${x}"></stop>`).join('')}</radialGradient></defs>` +
+      (o.rim ? `<circle fill="#FCF9F2"${part('b')}></circle>` : '') +
+      `<circle${part('h2')}></circle><circle${part('h1')}></circle><circle${part('h0')}></circle><circle fill="url(#${id}g)"${part('g')}></circle>` +
+      `<circle r="${ARC}" fill="none" stroke-width="1.7" pathLength="1" transform="rotate(-90)"${part('a')}></circle>` +
+      `<circle${part('c')}></circle><circle fill="url(#${id}e)"${part('e')}></circle></svg>`
     );
   }
   function paint(svg, q) {
-    const k =
-      svg.__orb ||
-      (svg.__orb = {
-        h: [0, 1, 2].map((i) => svg.querySelector(`[data-h="${i}"]`)),
-        r: svg.querySelector('[data-r]'),
-        p: svg.querySelector('[data-p]'),
-        c: svg.querySelector('[data-c]'),
-        l: svg.querySelector('[data-l]'),
-        id: svg.dataset.orb,
-        dark: svg.hasAttribute('data-dark'),
-        v: {},
-      });
-    const set = (e, key, name, val) => {
-      if (k.v[key] !== val) {
-        k.v[key] = val;
-        e.setAttribute(name, val);
-      }
-    };
-    k.h.forEach((e, i) => {
-      set(e, 'f' + i, 'fill', TONE[q.tone][1]);
-      set(e, 'o' + i, 'opacity', r3(clamp(ALPHA[q.tone][i] * q.o[i])));
-      set(e, 's' + i, 'transform', `scale(${r3(q.s[i])})`);
+    const k = svg.__orb || (svg.__orb = { el: {}, v: {} });
+    attrs(q, svg.hasAttribute('data-dark'), +svg.dataset.boost || 1).forEach(([part, name, val]) => {
+      const key = part + name;
+      if (k.v[key] === val) return;
+      k.v[key] = val;
+      const e = part in k.el ? k.el[part] : (k.el[part] = svg.querySelector(`[data-k="${part}"]`));
+      if (e) e.setAttribute(name, val);
     });
-    if (!k.dark) {
-      set(k.p, 'po', 'opacity', r3(q.ring));
-      set(k.p, 'ps', 'transform', `scale(${r3(q.rs)})`);
-    }
-    set(k.r, 'ro', 'opacity', r3(q.ring));
-    set(k.r, 'rs', 'transform', `scale(${r3(q.rs)})`);
-    set(k.c, 'ct', 'transform', `rotate(${r3(q.face)}) scale(${r3(q.core)})`);
-    set(k.l, 'ld', 'd', lit(q.lit, R));
-    set(k.l, 'lf', 'fill', `url(#${k.id}${q.tone})`);
   }
   // For interfaces that run in real time: set(state) from the event itself. It draws only while something moves and is in view.
   function live(svg, first) {
@@ -229,5 +212,5 @@ const ORB = (function () {
       },
     };
   }
-  return { pose, sample, html, paint, live, REST };
+  return { pose, sample, html, paint, live };
 })();

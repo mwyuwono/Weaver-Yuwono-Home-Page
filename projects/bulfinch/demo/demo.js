@@ -128,23 +128,15 @@ function makeMotion(root, W, phone) {
   const rowsRead = [...L.r, L.tot].map((y) => easeAt(3500, 4300, (y - L.r[0]) / (L.tot - L.r[0]))),
     counted = [6, 12, 18].map((c) => easeAt(7250, 8600, c / ROOMS));
   const roomsDone = (t) => ROOMS * (0.5 - Math.cos(Math.PI * clamp((t - 7250) / 1350)) / 2);
-  const three = (t) => ORB.REST + 270 * (roomsDone(t) / ROOMS); // 18 of 24 rooms is three quarters of a turn
+  const part = (t) => roomsDone(t) / 24; // 18 of 24 rooms closes three quarters of the arc
   const TRACK = [
     { at: -1e4, state: 'standby', label: 'Standing by' },
-    { at: 3050, state: 'reading', face: 90, beats: rowsRead, label: 'Reading the worksheet' },
+    { at: 3050, state: 'reading', beats: rowsRead, label: 'Reading the worksheet' },
     { at: 4430, state: 'attention', after: 370, label: 'Found a problem and is waiting for me' },
     { at: 5860, state: 'thinking', blend: 520, label: 'Opening the check' },
-    { at: 7250, state: 'working', face: three, beats: counted, label: 'Counting 18 of 24 rooms' },
-    { at: 8800, state: 'thinking', face: three, blend: 520, label: 'Comparing $24,000 with the $22,500 listed' },
+    { at: 7250, state: 'working', progress: part, beats: counted, label: 'Counting 18 of 24 rooms' },
+    { at: 8800, state: 'thinking', blend: 520, label: 'Comparing $24,000 with the $22,500 listed' },
     { at: 10350, state: 'settled', tone: 'signal', label: 'Found the line is $1,500 too low' },
-  ];
-  const MENU = [
-    { at: -1e4, state: 'standby' },
-    { at: 3050, state: 'standby', tone: 'wash' },
-  ];
-  const TITLE = [
-    { at: -1e4, state: 'standby', tone: 'wash' },
-    { at: 11250, state: 'settled', tone: 'signal' },
   ];
   const svg = (k) => els[k] && els[k].firstElementChild;
   const doing = (t) => TRACK.reduce((m, e) => (e.at <= t ? e : m));
@@ -303,8 +295,6 @@ function makeMotion(root, W, phone) {
       signal = now.tone === 'signal';
     ORB.paint(svg('orb'), now);
     els.win.firstElementChild.classList.toggle('calm', !signal);
-    if (els.mk0) ORB.paint(svg('mk0'), ORB.sample(MENU, T));
-    ORB.paint(svg('mk1'), ORB.sample(TITLE, T));
     hot.forEach((e) => {
       e.style.opacity = n(signal ? now.glow : 0);
     });

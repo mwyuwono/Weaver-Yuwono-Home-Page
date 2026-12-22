@@ -784,11 +784,15 @@ window.WY_PROJECTS = [
     location: 'AI assistant',
     year: '2026',
     type: 'Personal tool',
-    headline: 'It connects what is in our messages, email and files, and prepares the next step before we ask.',
+    headline: 'Bulfinch is my private AI chief of staff, offering expert guidance, handling day-to-day complexity in the background, and flagging when I need to step in.',
     card: {
-      src: 'assets/images/bulfinch-card-840.webp',
-      srcset: 'assets/images/bulfinch-card-840.webp 840w, assets/images/bulfinch-card-1680.webp 1680w',
-      alt: 'A Bulfinch card reading “One line is $1,500 too low,” in front of an arch with a hard-edged shadow'
+      // Drawn live by hub.js. images.mjs uses the same words for the social image.
+      finding: {
+        where: 'Insurance claim',
+        title: 'Your claim worksheet lists flooring $1,500 too low.',
+        action: 'Review worksheet'
+      },
+      alt: 'A Bulfinch card about an insurance claim, in front of an arch: “Your claim worksheet lists flooring $1,500 too low,” with a Review worksheet button'
     }
   }
 ];

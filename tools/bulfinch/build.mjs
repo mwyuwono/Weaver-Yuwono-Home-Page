@@ -32,7 +32,7 @@ fs.writeFileSync(
     <meta property="og:title" content="${TITLE}">
     <meta property="og:description" content="${ABOUT}">
     <meta property="og:url" content="${SITE}bulfinch/">
-    <meta property="og:image" content="${SITE}assets/social/bulfinch.jpg">
+    <meta property="og:image" content="${SITE}assets/social/bulfinch-v2.jpg">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta name="twitter:card" content="summary_large_image">
