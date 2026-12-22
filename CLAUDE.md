@@ -119,8 +119,8 @@ deploying less often and smaller does. When the `vercel-deployment-guardrails` s
 ## Friday Cottage 3D model (`tools/cottage-3d/`)
 
 Procedural Three.js model from `src/data/house.json` (DXF extraction; every dimension sourced in `meta.notes`), built into
-`projects/connecticut-cottage/model/` (`npm run build`; that output is what ships). Install deps outside Drive and symlink
-`node_modules` (gitignored). Close-ups: `node qa/shots.mjs cam <outDir> <name> px,py,pz,tx,ty,tz` (house inches; `DIST=` for a
+`projects/connecticut-cottage/model/` (`npm run build`; that output is what ships). Install deps outside Drive, in a lasting
+folder (a link into a temp or scratch folder empties itself; broken this way as of Dec 2026), and symlink `node_modules` (gitignored). Close-ups: `node qa/shots.mjs cam <outDir> <name> px,py,pz,tx,ty,tz` (house inches; `DIST=` for a
 scratch build). Clay review in the Rome look: `DIST=<dist> node qa/clay.mjs` renders the named cameras in `src/scene/clayView.ts`
 to `.claude/preview/sharon-clay/` with a contact sheet and review PDF, and writes `out/friday-cottage.glb` (metres, gitignored).
 Match the rendered elevations for paint. Cedar shakes cover the main roof and dormer, standing-seam metal only the rear extension (Matt, Dec 2026). Open: A-501 vs A-201 entry surround.
@@ -192,6 +192,21 @@ plan-up, confirmed by Matt Nov 2026). Upstairs, 2022 tags 207/209/210 are stale 
   export. Fixture blocks need their hidden views filtered out.
 - Labels: names, line breaks, nudges, hidden-on-phone (`MINOR`) and skipped rooms are constants at the top of export.mjs.
 - `projects/assets/` is cached for a day: give a changed plan a new filename (e.g. `-v2`) and update projects-data.js.
+
+## Bullfinch case page (`projects/bullfinch/`, `tools/bullfinch/`)
+
+This page has its own layout and does not use `case.js` or `case.css`. Its entry in `projects-data.js` feeds only the hub card
+and the other pages' "Next project" links.
+
+- **Edit directly:** `bullfinch.css`, `bullfinch.js`, `orb.js` (the agent avatar, shared by page and demo), `demo/demo.css`, `demo/demo.js`.
+- **Generated:** both `index.html` files. Change the words in `tools/bullfinch/page.mjs` or the demo's drawing in `demo.mjs`, then run
+  `node tools/bullfinch/build.mjs`. Also run it when the order of `projects-data.js` changes, because the footer link follows it.
+- `node tools/bullfinch/images.mjs` remakes the hub card and social image (static server on 8765). Rename them when they change.
+- Red-orange (`--signal`) marks only a problem Bullfinch has found; pale green (`--calm`) marks ordinary activity.
+- The desktop composition must hold on tablets and small laptops (Matt, Dec 2026). Below 1280 px, sizes shrink from their 1280 px values; the close-ups
+  become two by two at 960 px; stacking starts only at 680 px. The demo switches from laptop to phone at 636 px of its own width.
+- The claim, check and payment figures are invented. Keep real ones out.
+- Safari can run a deferred script before a slow stylesheet arrives. Code that reads CSS values must wait for it, as `bullfinch.js` does.
 
 ## CSS Modification Policy
 

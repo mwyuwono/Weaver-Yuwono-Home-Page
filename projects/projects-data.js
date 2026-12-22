@@ -776,5 +776,19 @@ window.WY_PROJECTS = [
     ],
     outcomeHeading: 'Reflection',
     outcome: 'I designed the app and directed AI coding agents to build it in Swift, with automated tests for the sync, variable and dictation code. Several of its rules concern what the app refuses to do. A phrase with an unfilled blank cannot be synced, because the system has no way to ask for the missing word. A shared variable never changes other phrases without asking. A recording without speech is discarded, because the transcription model once turned about a second of silence into a twelve-word sentence.'
+  },
+  // Bullfinch's page has its own layout and holds its own words (tools/bullfinch/page.mjs); only the hub card comes from here.
+  {
+    slug: 'bullfinch',
+    title: 'Bullfinch',
+    location: 'AI assistant',
+    year: '2026',
+    type: 'Personal tool',
+    headline: 'It connects what is in our messages, email and files, and prepares the next step before we ask.',
+    card: {
+      src: 'assets/images/bullfinch-card-840.webp',
+      srcset: 'assets/images/bullfinch-card-840.webp 840w, assets/images/bullfinch-card-1680.webp 1680w',
+      alt: 'A Bullfinch card reading “One line is $1,500 too low,” in front of an arch with a hard-edged shadow'
+    }
   }
 ];
