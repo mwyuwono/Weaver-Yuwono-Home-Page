@@ -90,7 +90,7 @@ Hold every new project to the standard set by Andover Trask (Nov 2026):
 ## Deploying (Vercel): few, small deployments
 
 Vercel team `weaver-yuwono` is on Hobby: 10 GB of Deployment Storage shared by every project. Each deployment stores
-the whole committed tree (about 38 MB here, Nov 2026) from creation until about 30 days after it is deleted
+the whole committed tree (about 35 MB here, Dec 2026) from creation until about 30 days after it is deleted
 (retention is 7 days), so storage ≈ deploys per month × 1.25 × tree size. Deleting deployments gives no quick relief;
 deploying less often and smaller does. When the `vercel-deployment-guardrails` skill is available, invoke it before any Vercel work.
 
@@ -111,7 +111,9 @@ deploying less often and smaller does. When the `vercel-deployment-guardrails` s
   unused renders, working/source files (PSD, CAD, raw scans) or build intermediates. Only the built 3D model in
   `projects/connecticut-cottage/model/` ships; its `tools/cottage-3d` source stays small.
 - **Size check:** `git ls-files -z | xargs -0 du -ck | tail -1`. If the tree passes about 60 MB, move
-  `projects/assets/sheets/` and `projects/assets/pdfs/` (most of the bytes) to the object store rather than growing the repo.
+  `projects/assets/images/` and `projects/assets/pdfs/` (most of the bytes) to the object store rather than growing the repo.
+- **Vector sheets are committed gzipped** (`sheets/*.svg.gz`, made with `gzip -9n`; Dec 2026, 64 MB to about 35 MB). `case.js` unpacks one
+  when the viewer opens it and falls back to the `.jpg`. Never commit the plain `.svg`; edit with `gunzip -k`, then compress again.
 - **Browser caching:** `vercel.json` caches `projects/assets/` and `landing-assets/` for a day; the hashed files in
   `model/assets/` are immutable. Give a replacement asset a new filename, or returning visitors see the old one for up to a day.
 - **Domain:** the canonical host is `weaver-yuwono.com` (the pages' canonical tags); `www` should redirect to it.
@@ -241,7 +243,7 @@ Only modify CSS when:
 │   ├── connecticut-cottage/model/  # Built 3D model (from tools/cottage-3d)
 │   └── assets/            # Projects-specific assets
 │       ├── images/        # Project images and logo
-│       ├── sheets/        # Selected sheets: .jpg thumbnails + .svg (vector) for the zoom viewer
+│       ├── sheets/        # Selected sheets: .jpg thumbnails + .svg.gz (gzipped vector) for the zoom viewer
 │       ├── plans/         # Interactive plan SVGs (from tools/rome-plans)
 │       ├── social/        # 1200x630 Open Graph images
 │       └── pdfs/          # Project PDFs (title blocks redacted: no names, addresses or phone)

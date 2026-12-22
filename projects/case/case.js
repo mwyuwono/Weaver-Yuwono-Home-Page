@@ -366,6 +366,29 @@
     root.append(sec);
   }
 
+  // Vector drawings are stored gzipped (.svg.gz), about a tenth of the size, because every deployment stores the committed
+  // files as they are. The viewer unpacks one when it is opened, and again only after a failure.
+  const PACKED = /\.svg\.gz$/;
+  const unpacked = new Map();
+  function unpack(url) {
+    if (!unpacked.has(url)) {
+      const job = (async () => {
+        const res = await fetch(url);
+        if (!res.ok) throw new Error(`${res.status} ${url}`);
+        let data = await res.arrayBuffer();
+        // A server may send Content-Encoding: gzip, in which case the browser has unpacked it already.
+        const [a, b] = new Uint8Array(data, 0, 2);
+        if (a === 0x1f && b === 0x8b) {
+          data = await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+        }
+        return URL.createObjectURL(new Blob([data], { type: 'image/svg+xml' }));
+      })();
+      job.catch(() => unpacked.delete(url));
+      unpacked.set(url, job);
+    }
+    return unpacked.get(url);
+  }
+
   // Drawings
   if (p.sheets && p.sheets.length) {
     const sec = el('section', 'case-section');
@@ -374,7 +397,7 @@
     p.sheets.forEach((s, i) => {
       const fig = el('figure', 'case-sheet');
       const a = el('a');
-      a.href = s.full || s.src;
+      a.href = PACKED.test(s.full) ? s.src : s.full || s.src; // a packed drawing opens only in the viewer
       a.setAttribute('aria-label', `Open ${s.label}: ${s.title} full size`);
       a.addEventListener('click', (e) => {
         if (e.metaKey || e.ctrlKey || e.shiftKey) return;
@@ -499,7 +522,13 @@
         natural = { w: pic.naturalWidth || 1600, h: pic.naturalHeight || 1000 };
         setZoom(1);
       };
-      pic.src = s.full || s.src;
+      const full = s.full || s.src;
+      if (!PACKED.test(full)) {
+        pic.src = full;
+        return;
+      }
+      const use = (url) => { if (sheets[i] === s) pic.src = url; };
+      unpack(full).then(use, () => use(s.src)); // the preview image if the drawing cannot be unpacked
     }
     function go(d) { i = (i + d + sheets.length) % sheets.length; show(); }
     function close() {

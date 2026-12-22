@@ -1,5 +1,5 @@
 // Rome 2022 second-floor sheet: the plan from rome-second-floor-v3.svg (drawn from the 2022 CAD file) set on a 36x24 in
-// sheet like the plotted 2021 ones (projects/assets/sheets/rome-renovation-NN.svg + .jpg). There is no plotted 2022 sheet, so the
+// sheet like the plotted 2021 ones (projects/assets/sheets/rome-renovation-NN.svg.gz + .jpg). There is no plotted 2022 sheet, so the
 // sheet says it is redrawn from the CAD file. Existing and new walls are both black, as on the plotted sheets.
 //   node tools/rome-plans/sheet2022.mjs   (needs rsvg-convert and magick)
 import fs from 'node:fs';
@@ -32,4 +32,5 @@ fs.writeFileSync(`${OUT}.svg`, svg);
 run('rsvg-convert', ['-w', '2000', '-b', 'white', `${OUT}.svg`, '-o', `${OUT}.png`]);
 run('magick', [`${OUT}.png`, '-strip', '-quality', '82', `${OUT}.jpg`]);
 fs.rmSync(`${OUT}.png`);
+run('gzip', ['-9nf', `${OUT}.svg`]); // the site serves the drawing as .svg.gz
 console.log(path.relative(process.cwd(), OUT), `${(svg.length / 1024).toFixed(0)} KB svg,`, `${(fs.statSync(`${OUT}.jpg`).size / 1024).toFixed(0)} KB jpg`);

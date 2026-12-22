@@ -59,11 +59,11 @@ window.WY_PROJECTS = [
     ],
     sheets: [
       { src: '../assets/sheets/connecticut-cottage-renderings.jpg', full: '../assets/sheets/connecticut-cottage-renderings.jpg', label: 'Renderings', title: 'Four elevations, rendered' },
-      { src: '../assets/sheets/connecticut-cottage-04.jpg', full: '../assets/sheets/connecticut-cottage-04.svg', label: 'A-201', title: 'Front and right elevations' },
-      { src: '../assets/sheets/connecticut-cottage-02.jpg', full: '../assets/sheets/connecticut-cottage-02.svg', label: 'A-102', title: 'First floor plan' },
-      { src: '../assets/sheets/connecticut-cottage-06.jpg', full: '../assets/sheets/connecticut-cottage-06.svg', label: 'A-203', title: 'Trim detail' },
-      { src: '../assets/sheets/connecticut-cottage-08.jpg', full: '../assets/sheets/connecticut-cottage-08.svg', label: 'A-401', title: 'Kitchen plan and elevations' },
-      { src: '../assets/sheets/connecticut-cottage-11.jpg', full: '../assets/sheets/connecticut-cottage-11.svg', label: 'A-601', title: 'Window and door schedule' }
+      { src: '../assets/sheets/connecticut-cottage-04.jpg', full: '../assets/sheets/connecticut-cottage-04.svg.gz', label: 'A-201', title: 'Front and right elevations' },
+      { src: '../assets/sheets/connecticut-cottage-02.jpg', full: '../assets/sheets/connecticut-cottage-02.svg.gz', label: 'A-102', title: 'First floor plan' },
+      { src: '../assets/sheets/connecticut-cottage-06.jpg', full: '../assets/sheets/connecticut-cottage-06.svg.gz', label: 'A-203', title: 'Trim detail' },
+      { src: '../assets/sheets/connecticut-cottage-08.jpg', full: '../assets/sheets/connecticut-cottage-08.svg.gz', label: 'A-401', title: 'Kitchen plan and elevations' },
+      { src: '../assets/sheets/connecticut-cottage-11.jpg', full: '../assets/sheets/connecticut-cottage-11.svg.gz', label: 'A-601', title: 'Window and door schedule' }
     ],
     pdf: { href: '../assets/pdfs/connecticut-cottage.pdf', label: 'Full drawing set', meta: '14 sheets · PDF · 5.8 MB' }
   },
@@ -294,18 +294,18 @@ window.WY_PROJECTS = [
       }
     ],
     sheets: [
-      { src: '../assets/sheets/rome-renovation-01.jpg', full: '../assets/sheets/rome-renovation-01.svg', label: 'A101', title: 'Existing conditions, as built' },
-      { src: '../assets/sheets/rome-renovation-02.jpg', full: '../assets/sheets/rome-renovation-02.svg', label: 'A102', title: 'First floor demolition and new work (v1)' },
-      { src: '../assets/sheets/rome-renovation-03.jpg', full: '../assets/sheets/rome-renovation-03.svg', label: 'A102', title: 'Second floor demolition and new work (v2)' },
-      { src: '../assets/sheets/rome-renovation-04.jpg', full: '../assets/sheets/rome-renovation-04.svg', label: 'A104', title: 'First floor plan' },
-      { src: '../assets/sheets/rome-renovation-05.jpg', full: '../assets/sheets/rome-renovation-05.svg', label: 'A105', title: 'Second floor plan' },
-      { src: '../assets/sheets/rome-renovation-11.jpg', full: '../assets/sheets/rome-renovation-11.svg', label: '2022', title: 'Second floor plan, 2022 revision' },
-      { src: '../assets/sheets/rome-renovation-06.jpg', full: '../assets/sheets/rome-renovation-06.svg', label: 'A201', title: 'Rear porch addition, elevations' },
-      { src: '../assets/sheets/rome-renovation-07.jpg', full: '../assets/sheets/rome-renovation-07.svg', label: 'A202', title: 'Kitchen elevations and details (v1, 2021)' },
-      { src: '../assets/sheets/rome-renovation-12.jpg', full: '../assets/sheets/rome-renovation-12.svg', label: 'A202', title: 'Kitchen elevations and details (v2, 2022)' },
-      { src: '../assets/sheets/rome-renovation-08.jpg', full: '../assets/sheets/rome-renovation-08.svg', label: 'A203', title: 'Primary bath' },
-      { src: '../assets/sheets/rome-renovation-09.jpg', full: '../assets/sheets/rome-renovation-09.svg', label: 'A204', title: 'Guest bath' },
-      { src: '../assets/sheets/rome-renovation-10.jpg', full: '../assets/sheets/rome-renovation-10.svg', label: 'V101', title: 'Site plan' }
+      { src: '../assets/sheets/rome-renovation-01.jpg', full: '../assets/sheets/rome-renovation-01.svg.gz', label: 'A101', title: 'Existing conditions, as built' },
+      { src: '../assets/sheets/rome-renovation-02.jpg', full: '../assets/sheets/rome-renovation-02.svg.gz', label: 'A102', title: 'First floor demolition and new work (v1)' },
+      { src: '../assets/sheets/rome-renovation-03.jpg', full: '../assets/sheets/rome-renovation-03.svg.gz', label: 'A102', title: 'Second floor demolition and new work (v2)' },
+      { src: '../assets/sheets/rome-renovation-04.jpg', full: '../assets/sheets/rome-renovation-04.svg.gz', label: 'A104', title: 'First floor plan' },
+      { src: '../assets/sheets/rome-renovation-05.jpg', full: '../assets/sheets/rome-renovation-05.svg.gz', label: 'A105', title: 'Second floor plan' },
+      { src: '../assets/sheets/rome-renovation-11.jpg', full: '../assets/sheets/rome-renovation-11.svg.gz', label: '2022', title: 'Second floor plan, 2022 revision' },
+      { src: '../assets/sheets/rome-renovation-06.jpg', full: '../assets/sheets/rome-renovation-06.svg.gz', label: 'A201', title: 'Rear porch addition, elevations' },
+      { src: '../assets/sheets/rome-renovation-07.jpg', full: '../assets/sheets/rome-renovation-07.svg.gz', label: 'A202', title: 'Kitchen elevations and details (v1, 2021)' },
+      { src: '../assets/sheets/rome-renovation-12.jpg', full: '../assets/sheets/rome-renovation-12.svg.gz', label: 'A202', title: 'Kitchen elevations and details (v2, 2022)' },
+      { src: '../assets/sheets/rome-renovation-08.jpg', full: '../assets/sheets/rome-renovation-08.svg.gz', label: 'A203', title: 'Primary bath' },
+      { src: '../assets/sheets/rome-renovation-09.jpg', full: '../assets/sheets/rome-renovation-09.svg.gz', label: 'A204', title: 'Guest bath' },
+      { src: '../assets/sheets/rome-renovation-10.jpg', full: '../assets/sheets/rome-renovation-10.svg.gz', label: 'V101', title: 'Site plan' }
     ],
     outcomeHeading: 'Reflection',
     outcome: 'I completed the design as a full AutoCAD set: survey, demolition and proposed plans, elevations and details, drawn to standard conventions. Much of the work was replanning, as an 1890s layout organized around a staff kitchen is reworked for a family kitchen, a laundry room and full-size bathrooms. The detailing stays traditional, from the kitchen casework and marble to the piazza’s Doric columns and Roman-lattice rail and the cedar shake roof. Outside, the design turns a fully paved yard below the high retaining wall into an outdoor room.'
