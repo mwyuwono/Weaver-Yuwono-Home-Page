@@ -19,6 +19,7 @@ const ORB = (function () {
   const cycle = (t, period, offs) => offs.map((o) => (((t - o) % period) + period) % period).map((d) => (t < 0 ? 0 : d));
 
   // lit: 0 dark, 1 full. face: degrees clockwise from 12 o'clock. o/s: halo strength and scale. ring: a closed ring, only when a person is needed.
+  // still: a resting drawing, used by tools/bullfinch/ for the printed marks.
   function pose(e, ms, now, still) {
     const p = { tone: 'calm', lit: 0.5, face: REST, core: 1, s: [1, 1, 1], o: [1, 1, 1], ring: 0, rs: 1, glow: 0.7 };
     const say = (amp, f) => {
@@ -102,15 +103,15 @@ const ORB = (function () {
     };
   }
   // track: [{ at, state, ... }] in time order. Each state blends from whatever was showing, so an interruption never jumps.
-  function sample(track, now, still) {
+  function sample(track, now) {
     let i = 0,
       p;
     while (i < track.length - 1 && track[i + 1].at <= now) i++;
     let j = i;
     while (j > 0 && now - track[j].at < (track[j].blend || 420)) j--;
-    p = pose(track[j], now - track[j].at, now, still);
+    p = pose(track[j], now - track[j].at, now);
     for (j++; j <= i; j++)
-      p = blend(p, pose(track[j], now - track[j].at, now, still), clamp((now - track[j].at) / (track[j].blend || 420)));
+      p = blend(p, pose(track[j], now - track[j].at, now), clamp((now - track[j].at) / (track[j].blend || 420)));
     return p;
   }
   // The lit part of a sphere: half its outline, closed by an elliptical edge between light and shade.
@@ -176,22 +177,21 @@ const ORB = (function () {
     set(k.l, 'ld', 'd', lit(q.lit, R));
     set(k.l, 'lf', 'fill', `url(#${k.id}${q.tone})`);
   }
-  // For interfaces that run in real time: set(state) from the event itself. It draws only while something moves, is in view and motion is allowed.
+  // For interfaces that run in real time: set(state) from the event itself. It draws only while something moves and is in view.
   function live(svg, first) {
-    const still = matchMedia('(prefers-reduced-motion: reduce)'),
-      RUN = { reading: 1, thinking: 1, attention: 1 };
+    const RUN = { reading: 1, thinking: 1, attention: 1 };
     let track = [{ at: -1e4, state: 'standby', ...first }],
       raf = 0,
       seen = true,
       token = 0;
     const draw = (now) => {
       raf = 0;
-      paint(svg, still.matches ? pose(track[track.length - 1], 0, now, true) : sample(track, now, false));
+      paint(svg, sample(track, now));
       wake(now);
     };
     const busy = (now) => {
       const e = track[track.length - 1];
-      return !still.matches && ((RUN[e.state] && !(e.calls && now - e.at > e.calls * 2400 + 600)) || e.busy || now - e.at < 1600);
+      return (RUN[e.state] && !(e.calls && now - e.at > e.calls * 2400 + 600)) || e.busy || now - e.at < 1600;
     };
     const wake = (now) => {
       if (!raf && seen && !document.hidden && busy(now)) raf = requestAnimationFrame(draw);
@@ -205,7 +205,6 @@ const ORB = (function () {
     });
     see.observe(svg);
     document.addEventListener('visibilitychange', show);
-    still.addEventListener('change', show);
     show();
     // set() returns a ticket. finish(ticket, state) does nothing if a newer event has come since, so a late result cannot overwrite a newer one.
     const set = (state, more) => {
@@ -227,7 +226,6 @@ const ORB = (function () {
         cancelAnimationFrame(raf);
         see.disconnect();
         document.removeEventListener('visibilitychange', show);
-        still.removeEventListener('change', show);
       },
     };
   }

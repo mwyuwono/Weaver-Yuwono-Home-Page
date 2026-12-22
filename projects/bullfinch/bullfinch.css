@@ -2,11 +2,6 @@
 html {
   scroll-behavior: smooth;
 }
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-}
 body {
   margin: 0;
   background: #ece7dd;
@@ -1041,48 +1036,46 @@ body {
   font: 600 18px/1.12 var(--serif);
   letter-spacing: -0.012em;
 }
-@media (prefers-reduced-motion: no-preference) {
-  @property --turn {
-    syntax: '<angle>';
-    inherits: true;
-    initial-value: 210deg;
+@property --turn {
+  syntax: '<angle>';
+  inherits: true;
+  initial-value: 210deg;
+}
+@keyframes turn {
+  to {
+    --turn: 570deg;
   }
-  @keyframes turn {
-    to {
-      --turn: 570deg;
-    }
+}
+.halo {
+  animation: turn 9s linear infinite;
+}
+@keyframes beat {
+  50% {
+    height: 22px;
+    opacity: 0.75;
   }
-  .halo {
-    animation: turn 9s linear infinite;
+}
+.wave i.now {
+  animation: beat 1.6s ease-in-out infinite;
+}
+@keyframes come {
+  from {
+    opacity: 0;
+    filter: blur(12px);
   }
-  @keyframes beat {
-    50% {
-      height: 22px;
-      opacity: 0.75;
-    }
+}
+.find .headline span {
+  animation: come 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation-delay: calc(0.5s + var(--n) * 0.11s);
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+    scale: 0.97;
   }
-  .wave i.now {
-    animation: beat 1.6s ease-in-out infinite;
-  }
-  @keyframes come {
-    from {
-      opacity: 0;
-      filter: blur(12px);
-    }
-  }
-  .find .headline span {
-    animation: come 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
-    animation-delay: calc(0.5s + var(--n) * 0.11s);
-  }
-  @keyframes arrive {
-    from {
-      opacity: 0;
-      scale: 0.97;
-    }
-  }
-  .hero .glass {
-    animation: arrive 0.9s 0.2s cubic-bezier(0.2, 0.7, 0.2, 1) both;
-  }
+}
+.hero .glass {
+  animation: arrive 0.9s 0.2s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 @media (prefers-reduced-transparency: reduce) {
   .glass {

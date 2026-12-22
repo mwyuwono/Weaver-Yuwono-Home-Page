@@ -129,7 +129,11 @@ body {
     0 0 0 3px #ece7dd,
     0 0 14px 5px #6fc7a0;
 }
-button:focus-visible,
+/* The glow stays inside the button, because the page's frame would cut off anything wider. */
+#play:focus-visible {
+  outline: 0;
+  background: radial-gradient(closest-side, rgba(111, 199, 160, 0.95) 30%, rgba(111, 199, 160, 0.55) 62%, rgba(111, 199, 160, 0));
+}
 input:focus-visible {
   outline: 2px solid #12291f;
   outline-offset: 2px;

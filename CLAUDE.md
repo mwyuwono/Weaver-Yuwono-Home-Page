@@ -71,7 +71,7 @@ Hold every new project to the standard set by Andover Trask (Nov 2026):
 - **Motion on the Projects hub:** Keep the approved composition as the resting frame for the 3:2 card. For software,
   use a short sequence that demonstrates one product action. Judge supplied layers over the intended backdrop against
   the reference, including alpha edges, shadows, color and occlusion. Review motion in a playable local preview and
-  check the actual hub at 1280 and 375 px, including link navigation and the static image on touch and reduced motion.
+  check the actual hub at 1280 and 375 px, including link navigation and the static image on touch.
   If loopback is blocked, fulfill a virtual local origin from the checkout through Playwright request interception.
 - **Flag low-resolution images** (narrower than the width they're shown at) rather than using them silently.
 - **Project-specific styling** goes in `projects/<slug>/<slug>.css`, loaded only by that shell and scoped to
@@ -207,6 +207,7 @@ and the other pages' "Next project" links.
 - Red-orange (`--signal`) marks only a problem Bullfinch has found; pale green (`--calm`) marks ordinary activity.
 - The desktop composition must hold on tablets and small laptops (Matt, Dec 2026). Below 1280 px, sizes shrink from their 1280 px values; the close-ups
   become two by two at 960 px; stacking starts only at 680 px. The demo switches from laptop to phone at 636 px of its own width.
+- New work doesn't support reduced motion, and buttons show only the green glow on keyboard focus, never a solid ring (Matt, Dec 2026).
 - The claim, check and payment figures are invented. Keep real ones out.
 - Safari can run a deferred script before a slow stylesheet arrives. Code that reads CSS values must wait for it, as `bullfinch.js` does.
 

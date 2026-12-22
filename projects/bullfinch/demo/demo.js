@@ -1,5 +1,5 @@
 // Bullfinch claim demo. Pure motion: draw(t) places everything from t (ms) alone, so the demo can be scrubbed. Needs ../orb.js.
-function makeMotion(root, W, phone, still) {
+function makeMotion(root, W, phone) {
   const els = {};
   root.querySelectorAll('[data-k]').forEach((e) => {
     els[e.dataset.k] = e;
@@ -299,11 +299,11 @@ function makeMotion(root, W, phone, still) {
       Math.sin(Math.PI * toBar) * (phone ? 8 : 20);
     if (T > 7200) ox = X(T < 10450 ? sweep : from);
     // Green for ordinary work. Red-orange only while a problem is in front of me: at the wrong line, and again when its size is known.
-    const now = ORB.sample(TRACK, T, still),
+    const now = ORB.sample(TRACK, T),
       signal = now.tone === 'signal';
     ORB.paint(svg('orb'), now);
-    if (els.mk0) ORB.paint(svg('mk0'), ORB.sample(MENU, T, still));
-    ORB.paint(svg('mk1'), ORB.sample(TITLE, T, still));
+    if (els.mk0) ORB.paint(svg('mk0'), ORB.sample(MENU, T));
+    ORB.paint(svg('mk1'), ORB.sample(TITLE, T));
     hot.forEach((e) => {
       e.style.opacity = n(signal ? now.glow : 0);
     });
@@ -336,11 +336,10 @@ function makeMotion(root, W, phone, still) {
   const params = new URLSearchParams(location.search),
     at = params.get('t');
   const embedded = params.get('embed') === '1' && window.parent !== window;
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const PLAY = 'M4.5 2.5 L13 8 L4.5 13.5 Z',
     PAUSE = 'M4 2.5 H6.6 V13.5 H4 Z M9.4 2.5 H12 V13.5 H9.4 Z',
     AGAIN = 'M8 2.2 V0 L12 3.2 L8 6.4 V4 A4.3 4.3 0 1 0 12.3 8.3 H14.1 A6.1 6.1 0 1 1 8 2.2 Z';
-  let pos = at !== null ? Math.min(TOTAL, Math.max(0, +at || 0)) : reduced.matches ? TOTAL : 0;
+  let pos = at !== null ? Math.min(TOTAL, Math.max(0, +at || 0)) : 0;
   let motion = null,
     visible = !embedded,
     intent = at !== null ? 'hold' : 'auto',
@@ -361,7 +360,7 @@ function makeMotion(root, W, phone, still) {
     $('frame').classList.toggle('is-phone', phone);
     $('frame').style.cssText = phone ? 'height:' + H + 'px' : 'width:' + 992 * scale + 'px;height:' + tall + 'px;margin:0 auto';
     $('wide').style.transform = 'scale(' + scale + ')';
-    motion = makeMotion(stage.firstElementChild, phone ? w : 992, phone, reduced.matches);
+    motion = makeMotion(stage.firstElementChild, phone ? w : 992, phone);
     render(pos);
     if (embedded) {
       const sig = w + ':' + tall;
@@ -388,7 +387,7 @@ function makeMotion(root, W, phone, still) {
   function restart() {
     cancelAnimationFrame(raf);
     last = null;
-    playing = visible && !document.hidden && pos < TOTAL && (intent === 'play' || (intent === 'auto' && !reduced.matches));
+    playing = visible && !document.hidden && pos < TOTAL && (intent === 'play' || intent === 'auto');
     $('icon').setAttribute('d', playing ? PAUSE : pos >= TOTAL ? AGAIN : PLAY);
     $('play').setAttribute('aria-label', playing ? 'Pause' : pos >= TOTAL ? 'Replay' : 'Play');
     if (playing) raf = requestAnimationFrame(tick);
@@ -425,11 +424,6 @@ function makeMotion(root, W, phone, still) {
     }
   });
   document.addEventListener('visibilitychange', restart);
-  reduced.addEventListener('change', () => {
-    layout();
-    if (reduced.matches && intent === 'auto') render(TOTAL);
-    restart();
-  });
   if (embedded)
     window.addEventListener('message', (e) => {
       if (e.origin !== location.origin || e.source !== parent || !e.data) return;

@@ -3,8 +3,7 @@
 function light(root) {
   var scenes = [].slice.call(root.querySelectorAll('[data-sun]')),
     near = [].slice.call(root.querySelectorAll('[data-near]'));
-  var still = matchMedia('(prefers-reduced-motion: reduce)'),
-    touch = matchMedia('(hover: none)'),
+  var touch = matchMedia('(hover: none)'),
     raf = 0;
   function reach(el) {
     return (parseFloat(getComputedStyle(root).getPropertyValue('--x')) / 96) * el.getAttribute('data-sun');
@@ -108,7 +107,7 @@ function light(root) {
     wake();
   }
   function move(e) {
-    if (still.matches || e.pointerType === 'touch') return;
+    if (e.pointerType === 'touch') return;
     s.forEach(function (o) {
       var r = o.el.getBoundingClientRect();
       if (r.bottom < 0 || r.top > innerHeight) return;
@@ -125,7 +124,7 @@ function light(root) {
     wake();
   }
   function roll() {
-    if (still.matches || !touch.matches) return;
+    if (!touch.matches) return;
     s.forEach(function (o) {
       var r = o.el.getBoundingClientRect(),
         t = clamp((r.top + r.height / 2) / innerHeight, 0, 1);
@@ -134,20 +133,15 @@ function light(root) {
     });
     wake();
   }
-  function calm() {
-    if (still.matches) rest();
-  }
   addEventListener('pointermove', move, { passive: true });
   document.documentElement.addEventListener('pointerleave', rest);
   addEventListener('scroll', roll, { passive: true });
-  still.addEventListener('change', calm);
   return function () {
     cancelAnimationFrame(raf);
     removeEventListener('resize', resize);
     removeEventListener('pointermove', move);
     document.documentElement.removeEventListener('pointerleave', rest);
     removeEventListener('scroll', roll);
-    still.removeEventListener('change', calm);
   };
 }
 // light() reads the shadow distance from the stylesheet. Safari can run this script before a slow stylesheet arrives, so wait for it.
