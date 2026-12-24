@@ -19,7 +19,7 @@
     caption: { index: '03', title: 'See how fast your prompts flow' } // false for none; the line under it is worked out
   };
   // Wall-clock milliseconds, not affected by playbackSpeed
-  const IDLE = 500, WASH = 550, HOLD = 2500, FADE = 300, MAX_FRAME = 100;
+  const IDLE = 500, WASH = 550, POUR = 300, HOLD = 2500, FADE = 250, CLOSE = 400, MAX_FRAME = 100;
   const CHARS_PER_WORD = 5, JITTER = 0.15;
 
   const settings = (options) => {
@@ -60,19 +60,22 @@
     const quick = m.quickTextDurationSec, all = Math.max(m.typingDurationSec, quick);
     const simEnd = c.finishMode === 'runToEnd' ? all : Math.min(all, quick + c.contrastExtraSec);
     const run = IDLE + (simEnd / c.playbackSpeed) * 1000;
-    return { simEnd, run, hold: run + HOLD, total: run + HOLD + FADE };
+    return { simEnd, run, hold: run + HOLD, total: run + HOLD + FADE + CLOSE };
   }
 
+  const ease = (x) => x * x * (3 - 2 * x), part = (x) => Math.min(1, Math.max(0, x));
   // Everything on screen at wall time t
   function frame(t, c, m, line) {
     const sim = Math.min(line.simEnd, Math.max(0, ((t - IDLE) / 1000) * c.playbackSpeed)), quick = m.quickTextDurationSec, typed = quick - c.triggerPauseMs / 1000;
     const done = t >= IDLE && sim >= quick - 1e-9, since = done ? t - IDLE - (quick / c.playbackSpeed) * 1000 : 0;
-    const typing = Math.min(m.characters, keysBy(sim, m)), typedKeys = Math.min(m.quickTextTypedChars, keysBy(sim, m)), wash = done ? Math.max(0, 1 - since / WASH) : 0;
+    const typing = Math.min(m.characters, keysBy(sim, m)), typedKeys = Math.min(m.quickTextTypedChars, keysBy(sim, m)), wash = done ? Math.max(0, 1 - since / WASH) : 0, pour = done ? part(since / POUR) : 0;
     return {
       phase: t < IDLE ? 'idle' : !done ? (sim >= typed - 1e-9 ? 'beat' : 'type') : t < line.run ? 'contrast' : t < line.hold ? 'hold' : 'fade',
       typing, quick: typedKeys, done,
-      // characters in each window; Quick Text's climbs while the phrase pours in (--pour in race.css)
-      typingCount: typing, quickCount: done ? Math.round(typedKeys + (m.characters - typedKeys) * Math.min(1, (1 - wash) * 2.8)) : typedKeys,
+      // How far the Quick Text window has opened. It leads the phrase pouring in, so the words never pass its edge, and closes once they have faded.
+      open: t > line.hold ? 1 - ease(part((t - line.hold - FADE) / CLOSE)) : 1 - Math.pow(1 - pour, 3), pour: done ? pour : 1,
+      // characters in each window; Quick Text's climbs while the phrase pours in
+      typingCount: typing, quickCount: done ? Math.round(typedKeys + (m.characters - typedKeys) * pour) : typedKeys,
       beat: done || !c.triggerPauseMs ? 0 : Math.min(1, Math.max(0, (sim - typed) / (c.triggerPauseMs / 1000))),
       wash,
       opacity: t < IDLE ? Math.min(1, t / 200) : t > line.hold ? Math.max(0, 1 - (t - line.hold) / FADE) : 1,
@@ -96,13 +99,14 @@
     `The same ${num(m.characters)}-character prompt written two ways. Typed by hand: ${num(c.baselineWpm)} words per minute. With the Quick Text shortcut ${c.shortcutTrigger}: ${num(m.quickTextWpm)} words per minute, ${m.speedMultiplier} times faster.`;
 
   function markup(c, m, f) {
-    // Two unseen layers hold the pane's full height from the first frame: the whole prompt, and the shortcut before it expands
-    const clock = c.showTimers ? '<span class="qtr-room"></span>' : '';
-    const ghost = `<div class="qtr-ghost">${esc(c.fullPrompt)}${clock}</div><div class="qtr-ghost">${esc(c.typedPrefix + c.shortcutTrigger)}</div>`;
-    const row = (kind, name, count, wpm, pill, live, sec, tag) => `<div class="qtr-row qtr-${kind}">${kind === 'quick' ? '<span class="qtr-halo"><i></i><span><i></i></span></span>' : ''}
+    // Unseen words hold each row's height from the first frame, so nothing on the page moves: for typing, what it will have typed when the round ends
+    // (to the end of its last word); for Quick Text, the whole prompt. Quick Text's window starts at the typing window's height and opens inside its row.
+    const clock = c.showTimers ? '<span class="qtr-room"></span>' : '', last = finished(c, m).typing, word = c.fullPrompt.slice(last).search(/\s|$/);
+    const ghost = (words) => `<div class="qtr-hold"><div>${esc(words)}${clock}</div><div>${esc(c.typedPrefix + c.shortcutTrigger)}</div></div>`;
+    const row = (kind, name, count, wpm, pill, live, sec, tag) => `<div class="qtr-row qtr-${kind}">${ghost(kind === 'quick' ? c.fullPrompt : c.fullPrompt.slice(0, last + word))}<div class="qtr-win">${kind === 'quick' ? '<span class="qtr-halo"><i></i><span><i></i></span></span>' : ''}
 <div class="qtr-tile"><span class="qtr-who">${name}</span><span class="qtr-count"><b data-r="${kind}Count">${num(count)}</b> <span>characters</span></span><span class="qtr-rate">${num(wpm)} wpm</span>${pill}</div>
-<div class="qtr-pane">${ghost}<div class="qtr-live">${live}</div>${c.showTimers ? `<span class="qtr-clock">${tag}<span data-r="${kind}Sec">${secs(sec)}</span></span>` : ''}</div>
-</div>`;
+<div class="qtr-pane"><div class="qtr-live">${live}</div>${c.showTimers ? `<span class="qtr-clock">${tag}<span data-r="${kind}Sec">${secs(sec)}</span></span>` : ''}</div>
+</div></div>`;
     const caret = '<span class="qtr-caret"></span>', p = c.fullPrompt, cap = c.caption;
     return `<div class="qtr-in">
 <div class="qtr-card" aria-hidden="true">
@@ -138,7 +142,7 @@ ${cap || c.showControls ? `<div class="qtr-foot">${cap ? `<div class="qtr-cap">$
       write('new', f.done ? p.slice(c.typedPrefix.length) : '', (v) => { parts.new.innerHTML = lines(v); });
       text('typingCount', num(f.typingCount)); text('quickCount', num(f.quickCount));
       text('typingSec', secs(f.typingSec)); text('quickSec', secs(f.quickSec));
-      [['beat', Math.sin(f.beat * Math.PI)], ['heat', f.beat], ['wash', f.wash], ['opacity', f.opacity]].forEach(([k, v]) => write(k, v.toFixed(3), (x) => el.style.setProperty(`--qtr-${k}`, x)));
+      [['beat', Math.sin(f.beat * Math.PI)], ['heat', f.beat], ['wash', f.wash], ['pour', f.pour], ['open', f.open], ['opacity', f.opacity]].forEach(([k, v]) => write(k, v.toFixed(3), (x) => el.style.setProperty(`--qtr-${k}`, x)));
     }
     const running = () => !!raf;
     function label() {
@@ -161,16 +165,17 @@ ${cap || c.showControls ? `<div class="qtr-foot">${cap ? `<div class="qtr-cap">$
     const api = {
       play() { paused = false; if (calm.matches && t >= line.run) t = 0; go(); },
       pause() { paused = true; stop(); label(); },
-      replay() { t = 0; draw(); paused = false; go(); },
+      replay() { t = frame(t, c, m, line).open ? Math.max(t, line.hold) : 0; draw(); paused = false; go(); },   // an open window closes first
       seek(ms) { t = Math.max(0, Math.min(line.total, ms)); draw(); },
       update(next) { given = { ...given, ...next }; build(); t = 0; draw(); label(); return api.metrics; },
-      destroy() { stop(); eye.disconnect(); calm.removeEventListener('change', still); el.removeEventListener('click', press); el.innerHTML = ''; },
+      destroy() { stop(); eye.disconnect(); sized.disconnect(); calm.removeEventListener('change', still); el.removeEventListener('click', press); el.innerHTML = ''; },
       get metrics() { return { ...m }; }, get timeline() { return { idle: IDLE, ...line }; }, get time() { return t; }, get running() { return running(); }
     };
     function build() {
       c = settings(given); m = metrics(c); line = timeline(c, m); last = {};
       el.classList.add('qtr'); el.setAttribute('role', 'group'); el.setAttribute('aria-label', summary(c, m));
       el.innerHTML = markup(c, m, finished(c, m));
+      sized.disconnect(); sized.observe(el.querySelector('.qtr-typing'));
       parts = {}; el.querySelectorAll('[data-r]').forEach((n) => { parts[n.getAttribute('data-r')] = n; });
     }
     function press(e) {
@@ -179,6 +184,7 @@ ${cap || c.showControls ? `<div class="qtr-foot">${cap ? `<div class="qtr-cap">$
     }
     function still() { if (calm.matches) { stop(); t = line.run; paused = true; } else { paused = false; if (seen) go(); } draw(); label(); }
 
+    const sized = new ResizeObserver((list) => { el.style.setProperty('--qtr-low', `${list[0].target.offsetHeight}px`); });
     build(); t = calm.matches ? line.run : line.hold; paused = calm.matches; draw(); label();
     el.addEventListener('click', press); calm.addEventListener('change', still);
     const eye = new IntersectionObserver((list) => { seen = list[list.length - 1].intersectionRatio >= 0.45; if (seen) go(); }, { threshold: [0, 0.45] });

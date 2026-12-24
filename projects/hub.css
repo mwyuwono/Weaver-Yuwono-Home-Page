@@ -286,11 +286,11 @@ body { margin: 0; background: var(--wall); }
 }
 /* Quick Text's opening: the typing race (quick-text/race.css) in the lit part of the opening, clear of the columns and their shade */
 .rl-pic { background: #33563f url(assets/images/quick-text-room-2200.webp) 50% 100% / cover; }   /* the room; room.js lights it and shifts the view */
-.qt-room { position: absolute; inset: 0; width: 100%; height: 100%; }
+.bf-room-view { position: absolute; inset: 0; width: 100%; height: 100%; }
 .rl-pic .qtr-foot { justify-content: center; margin-top: 1.5em; padding-right: var(--q-cast); }
 .rl-pic .qtr-ctl { margin: 0; }
 @media (min-width: 681px) { .rl-pic .qtr-ctl button { background: var(--paper); color: var(--shade); } }
-.rl-pic .qtr { position: absolute; inset: var(--cast) var(--post) 0 calc(var(--post) + var(--cast)); display: grid; align-content: center; padding: 0 2% 0 3%; --race-size: clamp(11px, 2.35cqw, 15px); --race-pad: 0.5em; --race-tile: 8.8em; --race-radius: 1.4em; --race-cast: 0.8em; --race-gap: 1.7em; }
+.rl-pic .qtr { position: absolute; inset: var(--cast) var(--post) 0 calc(var(--post) + var(--cast)); display: grid; align-content: center; padding: 0 2% 0 3%; --race-size: clamp(11px, 2.35cqw, 15px); --race-pad: 0.5em; --race-tile: 13.4em; --race-radius: 1.4em; --race-cast: 0.8em; --race-gap: 1.7em; }
 @media (max-width: 680px) {
   .rl-pic .qtr { padding: 0 2px 0 7px; --race-size: clamp(11px, 5.1cqw, 13px); --race-pad: 4px; --race-radius: 14px; --race-cast: 7px; --race-gap: 15px; }
 }

@@ -230,9 +230,19 @@ Designed in Claude Design with the Bulfinch design system and approved by Matt, 
   Two paper windows, told apart by the tile (stone for typing, ink green for Quick Text); their shadows follow the temple's light through `--race-x` and `--race-y`.
   The large figure is the live number of characters in each window; words per minute is secondary (Matt, Dec 2026).
   `build()` in `hub.js` lengthens the columns until the race fits. The card's link lies under the building because the race holds buttons.
-  The opening is a window into a room (Matt, Dec 2026). `projects/quick-text/room.js` finds each pixel's place on a wall, floor or ceiling, shifts the view with scroll and cursor, and
-  casts sunlight through the opening in step with the temple's light. Its geometry is measured from Matt's drawing, so a new drawing needs new numbers. Without WebGL the still room shows, unlit.
+  Both windows start at the same small height (Matt, Dec 2026: no empty space at the start). Typing's stays; Quick Text's opens downward once, when the shortcut expands, and closes before
+  the next round. Each row reserves its final height, so nothing on the page moves.
+  The opening is a window into a room (Matt, Dec 2026), drawn by the shared `projects/rooms/room.js`; see "Rooms" below.
   `tools/quick-text-race/room-picture.py` prepares the picture. No caption or words-per-minute line under the race (Matt, Dec 2026).
+
+## Rooms (`projects/rooms/room.js`)
+
+A moving room seen through an opening: a key part of the Bulfinch design system (Matt, Dec 2026), used here behind Quick Text. The engine finds each pixel's place on a wall, floor or
+ceiling, shifts the view with scroll and cursor, and casts sunlight through the opening in step with the page's light. Without WebGL the still picture shows, unlit.
+
+- **Each room is a picture in even shade plus its geometry** (`ROOMS`). The numbers belong to that picture, so a new picture needs new numbers.
+- The design system's build copies `room.js`. Its Rooms guideline, the other pictures and the drawing kit for new rooms are in the design system's `src/room/` on Drive.
+- Commit only pictures a page uses, in `projects/assets/images/`.
 
 ## Bulfinch case page (`projects/bulfinch/`, `tools/bulfinch/`)
 

@@ -48,6 +48,13 @@ test('beat, expansion, contrast and the two endings', () => {
   near(race.timeline().simEnd, 14.85); near(race.timeline({ finishMode: 'runToEnd' }).simEnd, 69.0667, 1e-3);
   assert.equal(race.frameAt(race.timeline({ finishMode: 'runToEnd' }).run, { finishMode: 'runToEnd' }).typing, 259);
 });
+test('the Quick Text window starts closed, opens once with the phrase, and closes after the words have faded', () => {
+  const line = race.timeline(), at = (t) => race.frameAt(t);
+  assert.equal(at(0).open, 0); assert.equal(at(4430).open, 0); assert.equal(at(line.run).open, 1); assert.equal(at(line.hold).open, 1);
+  for (let t = 4400, last = 0; t < line.hold; t += 8) { const f = at(t); assert.ok(f.open >= last && (!f.done || f.open >= f.pour)); last = f.open; }
+  for (let t = line.hold, last = 1; t <= line.total; t += 8) { const f = at(t); assert.ok(f.open <= last && (f.open === 1 || f.opacity === 0)); last = f.open; }
+  near(at(line.total).open, 0);
+});
 test('the counts are the characters in each window', () => {
   const line = race.timeline(), at = (t) => { const f = race.frameAt(t); return [f.typingCount, f.quickCount]; };
   assert.deepEqual(at(0), [0, 0]);

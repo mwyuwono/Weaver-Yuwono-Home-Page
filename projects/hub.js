@@ -221,7 +221,7 @@
 
   // Quick Text's front, on its wall
   function temple(el) {
-    var q = function (s) { return el.querySelector(s); }, a, b, sun = 0, room = window.QuickTextRoom && window.QuickTextRoom.mount(q('.rl-pic'), 'assets/images/quick-text-room-2200.webp'), now = sunlit(el, function (l, m) {
+    var q = function (s) { return el.querySelector(s); }, a, b, sun = 0, room = window.BulfinchRoom && window.BulfinchRoom.mount(q('.rl-pic'), { room: 'panelled', src: 'assets/images/quick-text-room-2200.webp' }), now = sunlit(el, function (l, m) {
       sun = m; if (a) { a(l, m); b(l, m); }
       var r = q('.qtr').style; r.setProperty('--race-x', n2(l[0] / m)); r.setProperty('--race-y', n2(l[1] / m));   // the race's windows stand in the same light
       if (room) room.light(l[0] / m, l[1] / m);
