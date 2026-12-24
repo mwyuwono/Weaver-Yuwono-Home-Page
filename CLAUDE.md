@@ -22,11 +22,22 @@ This repository contains the Weaver-Yuwono family website with two pages:
 ## Pages
 
 1. **Landing** (`/index.html`): portraits and links for Stanton and Matt, then the two houses on green. `styles.css` is self-contained (Bulfinch tokens and arch parts copied from
-   `projects/hub.css`); `landing.js` moves the light and has the same light and arch code as `projects/hub.js`, so change both. Portraits are cutouts and cast no shadow of their own; only the arches do (Matt, Dec 2026);
+   `projects/hub.css`); `landing.js` moves the light. Its resting light and arch shape match `projects/hub.js`, so keep those in step; the motion differs (see "Landing motion"). Portraits are cutouts and cast no shadow of their own; only the arches do (Matt, Dec 2026);
    `--k`, `--cx` and `--hair` on each `.ld-who` place them by hairline, so measure those again for a new photo. Design: Matt, Dec 2026.
 2. **Projects page, Personal tab** (`/projects/`): written from `projects/projects-data.js` by `tools/projects-page/build.mjs`; see "Projects page" below.
    The Professional tab is the separate `matt-portfolio` repository (work.weaver-yuwono.com).
 3. **Case pages** (`/projects/<slug>/`): rendered from `projects/projects-data.js` by `projects/case/case.js`.
+
+### Landing motion and page transitions (Matt chose full choreography, Dec 2026)
+
+- **Arrival:** a script in `index.html`'s head adds `dawn` and `staged` to `<html>` before the first paint; `landing.js` adds `rise` once the typeface and portraits are ready,
+  and `in` as things scroll into view. Hidden starting states exist only under those classes, and a 3 s timer clears them, so the page still shows if a script fails.
+  Skipped when arriving through a page transition or with Back.
+- **Rules:** the light passes before the portraits appear, so shade never crosses a face. The three copies of the name animate together. One light direction, no bounce (`--arrive`).
+- **Between pages:** `transitions.css` and `transitions.js` (cross-document view transitions) load on the landing page, the Projects page and the two house pages. A page opens through
+  an arch and closes back into it; Rome's photo grows into its opening picture. A new page needs both files in its head, and `blocking="render"` on any script that builds it.
+  Browsers without support follow the link as usual. The Projects page has no entrance animations.
+- **Checking:** record frames of the arrival, both scrolls and each transition forward and Back at 1280 and 375 px, and compare the settled page with the previous version.
 
 Every public page loads `/analytics.js` (GA4; events are logged to the console instead of sent off the live domain).
 Add `<script src="/analytics.js" defer></script>` to each new page's head, but not to iframe-only demo files.
@@ -255,7 +266,8 @@ Only modify CSS when:
 /
 ├── index.html              # Main landing page
 ├── styles.css              # Landing styles (self-contained)
-├── landing.js              # Landing light and house arches
+├── landing.js              # Landing light, arrival and house arches
+├── transitions.css / .js   # Moving between pages
 ├── landing-assets/         # Landing page assets
 │   ├── logo.svg           # Main logo
 │   └── <name>-portrait-{720,1320}.webp
@@ -300,7 +312,7 @@ paths, and keys; keep such paths in a gitignored `*.local.json`. Scan the staged
 - **Projects portfolio**: `/projects/` directory with self-contained `assets/` subdirectory
 - **components/**: legacy; no page loads `card-base` or `profile-card` any more
 - **CSS separation**:
-  - Landing: `styles.css` only
+  - Landing: `styles.css` + `transitions.css`
   - Projects: `projects/case/case.css` (shared tokens, case pages) + `projects/hub.css` (Projects page); no CDN dependency
 - **Asset ownership**: Clear separation between landing and projects assets
 - **File naming**: Consistent kebab-case for all new/renamed files

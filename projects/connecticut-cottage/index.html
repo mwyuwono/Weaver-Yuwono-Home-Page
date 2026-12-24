@@ -20,8 +20,11 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:wght@400;500&family=Noto+Sans:wght@400&family=Noto+Serif:wght@400;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="../case/case.css">
-    <script src="../projects-data.js" defer></script>
-    <script src="../case/case.js" defer></script>
+    <link rel="stylesheet" href="/transitions.css">
+    <script src="/transitions.js"></script>
+    <!-- The first paint waits for the page itself, so a transition never opens on an empty page -->
+    <script src="../projects-data.js" defer blocking="render"></script>
+    <script src="../case/case.js" defer blocking="render"></script>
     <script src="/analytics.js" defer></script>
 </head>
 <body class="case-page" data-project="connecticut-cottage">

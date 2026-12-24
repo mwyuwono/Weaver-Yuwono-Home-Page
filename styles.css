@@ -9,6 +9,7 @@
   --font-serif: Newsreader, 'Iowan Old Style', Georgia, serif;
   --font-sans: Inter, -apple-system, 'Helvetica Neue', Arial, sans-serif;
   --glow-active: 0 0 0 3px rgba(111, 199, 160, 0.55), 0 0 26px 4px rgba(111, 199, 160, 0.75);
+  --arrive: cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 body { margin: 0; background: var(--wall); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .bf { --x: 96px; --y: 96px; --g: 56px; overflow: clip; background: var(--wall); color: var(--ink); font: 400 16.5px/1.62 var(--font-sans); letter-spacing: -0.006em; -webkit-font-smoothing: antialiased; }
@@ -21,8 +22,9 @@ body { margin: 0; background: var(--wall); -webkit-text-size-adjust: 100%; text-
 .bf-niche { position: absolute; clip-path: inset(0 round 999px 999px 0 0); border-radius: 999px 999px 0 0; background: var(--lit); }
 .bf-sh { position: absolute; inset: 0.7px 0.7px 0; border-radius: inherit; background: var(--shade); }
 .bf-lit { position: absolute; inset: 0; clip-path: inset(0 round 999px 999px 0 0); border-radius: inherit; background: var(--lit); transform: translate3d(calc(var(--x) * var(--deep)), calc(var(--y) * var(--deep)), 0); }
-.bf-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 20px; border-radius: 22px; background: var(--wall); color: var(--shade); font: 600 14.5px/1 var(--font-sans); letter-spacing: -0.011em; text-decoration: none; transition: box-shadow 0.3s; }
+.bf-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 20px; border-radius: 22px; background: var(--wall); color: var(--shade); font: 600 14.5px/1 var(--font-sans); letter-spacing: -0.011em; text-decoration: none; transition: box-shadow 0.3s, scale 0.35s var(--arrive); }
 .bf-btn:hover, .bf-btn:focus-visible { outline: 0; box-shadow: var(--glow-active); }
+.bf-btn:active { scale: 0.96; transition-duration: 0.3s, 0.1s; }
 
 /* --col, --l1 and --l2: the two arches' width and left edges. --nt and --nh: their top and height. --name: the top of the name. */
 .ld { --col: 35cqw; --l1: 8.2cqw; --l2: 56.8cqw; --nt: 8px; --nh: round(53.4cqw, 1px); --name: 5.9cqw; --deep: 1; position: relative; container-type: inline-size; max-width: 1440px; margin: 0 auto; }
@@ -53,7 +55,20 @@ body { margin: 0; background: var(--wall); -webkit-text-size-adjust: 100%; text-
 .ld-links b > span { display: inline-flex; align-items: center; gap: 9px; white-space: nowrap; }
 .ld-links svg { flex: none; width: 17px; height: 17px; }
 .ld-links small { display: block; margin-top: 3px; font: 400 15px/1.4 var(--font-sans); letter-spacing: -0.006em; color: var(--soft); text-wrap: balance; }
-.ld-links a:hover b, .ld-end a:hover b { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.bf a { -webkit-tap-highlight-color: transparent; }
+/* A line draws itself under the words, and the arrow moves the way it points */
+.ld-links b, .ld-end b { transition: opacity 0.25s; }
+.ld-links svg { transition: translate 0.45s var(--arrive); }
+.ld-u { background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; transition: background-size 0.45s var(--arrive); }
+/* Two-word links: the first line runs on across the space, and the second takes over from it */
+.ld-links b > .ld-u { margin-right: -0.24em; padding-right: 0.24em; }
+.ld-links a:hover b > .ld-u + span .ld-u { transition-delay: 0.1s; }
+.ld-links a:active b, .ld-end a:active b { opacity: 0.6; transition-duration: 0.08s; }
+@media (hover: hover) {
+  a:hover .ld-u { background-size: 100% 1px; }
+  .ld-links a:hover svg { translate: var(--go, 2.5px -2.5px); }
+  .ld-links a[href^="/"]:hover svg { --go: 4px 0; }
+}
 
 /* The houses, on green */
 .ld-green, .ld-foot { background: var(--shade); color: var(--wall); }
@@ -121,3 +136,31 @@ body { margin: 0; background: var(--wall); -webkit-text-size-adjust: 100%; text-
   .ld-right > a { order: -1; }
   .ld-end { grid-template-columns: 1fr; gap: 30px; padding-top: 64px; }
 }
+
+/* Arrival. index.html adds .dawn and .staged before the first paint, and landing.js adds .rise when the typeface is ready and .in as things scroll into view.
+   Without a script everything simply shows. The three copies of the name always move together. */
+@media screen {
+  .dawn .bf-lit { visibility: hidden; }
+  .dawn.rise .bf-lit { visibility: visible; }
+  .dawn :is(.bf-name, .ld-who, .ld-people h2, .ld-role, .ld-people li) { opacity: 0; }
+  .dawn.rise .bf-name { animation: ld-focus 1.05s 0.1s var(--arrive) both; }
+  /* The men appear once the light has passed their faces */
+  .dawn.rise .ld-who { animation: ld-rise 1s var(--late, 0.62s) var(--arrive) both; }
+  .ld-n2 { --late: 0.74s; }
+  .dawn.rise .ld-people h2 { animation: ld-focus 0.8s var(--late) var(--arrive) both; }
+  .dawn.rise .ld-people :is(.ld-role, li) { animation: ld-up 0.7s calc(var(--late) + 0.12s + var(--n, 0) * 0.06s) var(--arrive) both; }
+  .ld-people section { --late: 0.22s; }
+  .ld-people section + section { --late: 0.32s; }
+
+  .ld-houses .w { display: inline-block; }
+  .staged :is(.ld-houses > h2:not(.in) .w, .ld-lede:not(.in), .ld-house > div:not(.in) > *) { opacity: 0; }
+  .staged .in .w { animation: ld-focus 0.9s calc(var(--n) * 0.11s) var(--arrive) backwards; }
+  .staged .ld-lede.in { animation: ld-up 0.9s 0.1s var(--arrive) backwards; }
+  .staged .ld-house > .in > :not(h3) { animation: ld-up 0.8s calc(0.1s + var(--n) * 0.09s) var(--arrive) backwards; }
+  .ld-people li, .ld-house > div > :nth-child(2) { --n: 1; }
+  .ld-people li:nth-child(2), .ld-house > div > :nth-child(3) { --n: 2; }
+  .ld-people li:nth-child(3), .ld-house > div > :nth-child(4) { --n: 3; }
+}
+@keyframes ld-focus { from { opacity: 0; filter: blur(12px); } to { opacity: 1; filter: blur(0); } }
+@keyframes ld-rise { from { opacity: 0; translate: 0 16%; } 45% { opacity: 1; } to { opacity: 1; translate: 0 0; } }
+@keyframes ld-up { from { opacity: 0; translate: 0 18px; } to { opacity: 1; translate: 0 0; } }

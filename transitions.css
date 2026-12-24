@@ -1,0 +1,45 @@
+/* Moving between the landing page, the Projects page and the two house pages. Only pages that load this file take part.
+   Pages open through an arch and close back into it; transitions.js finds the arch and says which way to play.
+   Browsers without page transitions simply open the page. */
+@view-transition { navigation: auto; }
+:root { --vt-ease: cubic-bezier(0.45, 0, 0.15, 1); }
+
+/* The page underneath can be used at once */
+::view-transition { pointer-events: none; background: #ece7dd; }
+
+/* With no arch in view, one page leaves before the other arrives, so two large titles never show through each other */
+::view-transition-image-pair(root) { isolation: auto; }
+::view-transition-old(root) { animation: vt-out 0.2s ease-in both; mix-blend-mode: normal; }
+::view-transition-new(root) { animation: vt-in 0.4s 0.14s ease-out both; mix-blend-mode: normal; }
+@keyframes vt-in { from { opacity: 0; } }
+@keyframes vt-out { to { opacity: 0; } }
+
+/* Open: the arch grows until it is the page. --vt-box is the arch's place in the window, --vt-arc its radius. */
+[data-move="open"]::view-transition-old(root) { animation: none; }
+[data-move="open"]::view-transition-new(root) { animation: vt-open 0.85s var(--vt-ease) both; }
+[data-move="open"]::view-transition-old(wy-arch) { transform-origin: 50% 100%; animation: vt-pass 0.5s var(--vt-ease) both; }
+@keyframes vt-open {
+  from { clip-path: inset(var(--vt-box) round var(--vt-arc) var(--vt-arc) 0 0); }
+  to { clip-path: inset(-100vmax -20vmax -20vmax round 70vmax 70vmax 0 0); }
+}
+@keyframes vt-pass { 25% { opacity: 1; } to { opacity: 0; scale: 1.3; } }
+
+/* Close: the page shrinks into the arch it came from */
+[data-move="close"]::view-transition-old(root) { z-index: 1; animation: vt-close 0.7s var(--vt-ease) both; }
+[data-move="close"]::view-transition-new(root) { animation: none; }
+@keyframes vt-close {
+  from { clip-path: inset(-100vmax -20vmax -20vmax round 70vmax 70vmax 0 0); }
+  45% { opacity: 1; }
+  to { clip-path: inset(var(--vt-box) round var(--vt-arc) var(--vt-arc) 0 0); opacity: 0; }
+}
+
+/* A page that opens on its picture: the arch widens into the picture, and narrows again on the way back.
+   The two pictures inside take their timing from the pair around them. */
+[data-move="grow"]::view-transition-group(wy-arch) { animation-duration: 0.8s; animation-timing-function: var(--vt-ease); }
+[data-move="shrink"]::view-transition-group(wy-arch) { animation-duration: 0.7s; animation-timing-function: var(--vt-ease); }
+[data-move="grow"]::view-transition-image-pair(wy-arch) { overflow: clip; animation: vt-widen 0.8s var(--vt-ease) both; }
+[data-move="shrink"]::view-transition-image-pair(wy-arch) { overflow: clip; animation: vt-narrow 0.7s var(--vt-ease) both; }
+[data-move="grow"]::view-transition-old(wy-arch), [data-move="grow"]::view-transition-new(wy-arch),
+[data-move="shrink"]::view-transition-old(wy-arch), [data-move="shrink"]::view-transition-new(wy-arch) { width: 100%; height: 100%; object-fit: cover; }
+@keyframes vt-widen { from { clip-path: inset(0 round var(--vt-arc) var(--vt-arc) 0 0); } to { clip-path: inset(0 round 0 0 0 0); } }
+@keyframes vt-narrow { from { clip-path: inset(0 round 0 0 0 0); } to { clip-path: inset(0 round var(--vt-arc) var(--vt-arc) 0 0); } }

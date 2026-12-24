@@ -96,6 +96,8 @@ fs.writeFileSync(
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="${esc(FONTS)}" rel="stylesheet">
     <link rel="stylesheet" href="hub.css">
+    <link rel="stylesheet" href="/transitions.css">
+    <script src="/transitions.js"></script>
     <script src="hub.js" defer></script>
     <script src="/analytics.js" defer></script>
 </head>

@@ -17,6 +17,18 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&amp;family=Newsreader:ital,opsz,wght@0,6..72,300..800;1,6..72,300..800&amp;display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/styles.css">
+    <link rel="stylesheet" href="/transitions.css">
+    <script src="/transitions.js"></script>
+    <!-- The page arrives with the light, except when a visitor comes back to it. If landing.js never runs, everything shows after three seconds. -->
+    <script>
+        (function (c) {
+            var n = performance.getEntriesByType('navigation')[0], move;
+            try { move = sessionStorage.getItem('wy-move'); } catch (e) {}
+            if (move || (n && n.type === 'back_forward')) return;
+            c.add('dawn', 'staged');
+            window.wyFinish = setTimeout(function () { c.remove('dawn', 'staged'); }, 3000);
+        })(document.documentElement.classList);
+    </script>
     <script src="/landing.js" defer></script>
     <script src="/analytics.js" defer></script>
 </head>
@@ -52,16 +64,16 @@
                     <h2 id="p-stanton">Stanton</h2>
                     <p class="ld-role">Marsh McLennan (Mercer)</p>
                     <ul class="ld-links">
-                        <li><a href="https://www.linkedin.com/in/stantonyuwono/" target="_blank" rel="noopener noreferrer"><b><span>LinkedIn<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M6 14L14 6M7.5 6H14v6.5"/></svg></span></b><small>linkedin.com/in/<wbr>stantonyuwono</small></a></li>
+                        <li><a href="https://www.linkedin.com/in/stantonyuwono/" target="_blank" rel="noopener noreferrer"><b><span><span class="ld-u">LinkedIn</span><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M6 14L14 6M7.5 6H14v6.5"/></svg></span></b><small>linkedin.com/in/<wbr>stantonyuwono</small></a></li>
                     </ul>
                 </section>
                 <section aria-labelledby="p-matt">
                     <h2 id="p-matt">Matt</h2>
                     <p class="ld-role">Principal Product Designer, ex&#8209;McKinsey</p>
                     <ul class="ld-links">
-                        <li><a href="https://work.weaver-yuwono.com/"><b>Professional <span>portfolio<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M6 14L14 6M7.5 6H14v6.5"/></svg></span></b><small>Product design, global banking and finance</small></a></li>
-                        <li><a href="/projects/"><b>Personal <span>projects<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3.5 10h13M11.5 5l5 5-5 5"/></svg></span></b><small>Architecture, art and software</small></a></li>
-                        <li><a href="https://www.linkedin.com/in/mattweaveryuwono/" target="_blank" rel="noopener noreferrer"><b><span>LinkedIn<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M6 14L14 6M7.5 6H14v6.5"/></svg></span></b><small>linkedin.com/in/<wbr>mattweaveryuwono</small></a></li>
+                        <li><a href="https://work.weaver-yuwono.com/"><b><span class="ld-u">Professional</span> <span><span class="ld-u">portfolio</span><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M6 14L14 6M7.5 6H14v6.5"/></svg></span></b><small>Product design, global banking and finance</small></a></li>
+                        <li><a href="/projects/"><b><span class="ld-u">Personal</span> <span><span class="ld-u">projects</span><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3.5 10h13M11.5 5l5 5-5 5"/></svg></span></b><small>Architecture, art and software</small></a></li>
+                        <li><a href="https://www.linkedin.com/in/mattweaveryuwono/" target="_blank" rel="noopener noreferrer"><b><span><span class="ld-u">LinkedIn</span><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M6 14L14 6M7.5 6H14v6.5"/></svg></span></b><small>linkedin.com/in/<wbr>mattweaveryuwono</small></a></li>
                     </ul>
                 </section>
             </div>
@@ -103,8 +115,8 @@
 
     <footer class="ld-foot">
         <nav class="ld-end" aria-label="Matt’s projects">
-            <a href="https://work.weaver-yuwono.com/"><small>Matt</small><b>Professional portfolio</b></a>
-            <a href="/projects/"><small>Matt</small><b>Personal projects</b></a>
+            <a href="https://work.weaver-yuwono.com/"><small>Matt</small><b><span class="ld-u">Professional portfolio</span></b></a>
+            <a href="/projects/"><small>Matt</small><b><span class="ld-u">Personal projects</span></b></a>
         </nav>
     </footer>
 </div>
