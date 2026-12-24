@@ -3,7 +3,7 @@
 This repository contains the Weaver-Yuwono family website with two pages:
 
 1. **Main Landing Page** ([weaver-yuwono.com](https://weaver-yuwono.com))
-   - Static page: portraits and links, sharing `projects/case/case.css`
+   - Static page: portraits, links and two houses (`index.html`, `styles.css`, `landing.js`)
 
 2. **Projects Portfolio** ([weaver-yuwono.com/projects/](https://weaver-yuwono.com/projects/))
    - Portfolio page showcasing architectural drawings and renderings
@@ -20,11 +20,12 @@ This project is deployed to Vercel with **auto-deployment enabled**. Every push 
 ```
 /
 ├── index.html              # Main landing page
-├── styles.css              # Landing page layout
+├── styles.css              # Landing page styles
+├── landing.js              # Landing page light
 ├── landing-assets/         # Landing page assets
 │   ├── logo.svg           # Main logo
-│   ├── stanton-headshot.jpg
-│   └── matt-headshot.jpg
+│   ├── <name>-portrait-{720,1320}.webp
+│   └── <name>-silhouette.webp
 ├── projects/              # Portfolio page directory
 │   ├── index.html         # Portfolio page
 │   ├── projects.css       # Portfolio page layout styles
@@ -46,7 +47,7 @@ All assets are organized by page ownership:
 
 **Landing Page** (`landing-assets/`):
 - Logo: `logo.svg`
-- Headshots: `stanton-headshot.jpg`, `matt-headshot.jpg`
+- Portraits: `<name>-portrait-720.webp`, `<name>-portrait-1320.webp`, and `<name>-silhouette.webp` for the shadow
 
 **Projects Portfolio** (`projects/assets/`):
 - Logo: `images/wy-logo.svg`

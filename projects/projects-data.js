@@ -147,11 +147,11 @@ window.WY_PROJECTS = [
   },
   {
     slug: 'rome-renovation',
-    title: 'Historic Renovation',
+    title: 'House on Clocktower Hill',
     location: 'Rome, Georgia',
     year: '',
     type: 'Renovation & expansion',
-    headline: 'Reviving Our 1890 Georgia Cottage',
+    headline: 'Reviving Our 1890s Georgia Cottage',
     summary: [
       'In 2021, Stanton and I were living in New York City, but spending most of our time upstate, waiting for the endless waves of COVID-19 to pass. Feeling restless and cut off, we decided to look for an outpost near my family in Rome, Georgia, a mid-sized town in the foothills of the Appalachian Mountains.',
       'Even without family ties, I could make a strong case for Rome and its uniquely beautiful downtown. Sitting at the confluence of two rivers and surrounded by tall hills, the town pairs late 19th-century architecture with mountain views. Broad Street—Rome’s Main Street—is squeezed between the Oostanaula River and steep hills crowned by a historic neighborhood. The steepest, Neely Hill, serves as the pedestal for a post-Civil War water tower later fitted with massive clocks; over the other side lies the Etowah River. Perched between the two is the appropriately named “Between the Rivers” historic district—the real basis for my argument.',

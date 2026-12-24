@@ -21,7 +21,9 @@ This repository contains the Weaver-Yuwono family website with two pages:
 
 ## Pages
 
-1. **Landing** (`/index.html`): static portraits and links for Stanton and Matt. Uses the `projects/case/case.css` tokens and top bar; `styles.css` adds the landing layout only.
+1. **Landing** (`/index.html`): portraits and links for Stanton and Matt, then the two houses on green. `styles.css` is self-contained (Bulfinch tokens and arch parts copied from
+   `projects/hub.css`); `landing.js` moves the light and has the same light and arch code as `projects/hub.js`, so change both. Portraits are cutouts with a matching silhouette for the shadow;
+   `--k`, `--cx` and `--hair` on each `.ld-who` place them by hairline, so measure those again for a new photo. Design: Matt, Dec 2026.
 2. **Projects page, Personal tab** (`/projects/`): written from `projects/projects-data.js` by `tools/projects-page/build.mjs`; see "Projects page" below.
    The Professional tab is the separate `matt-portfolio` repository (work.weaver-yuwono.com).
 3. **Case pages** (`/projects/<slug>/`): rendered from `projects/projects-data.js` by `projects/case/case.js`.
@@ -252,11 +254,12 @@ Only modify CSS when:
 ```
 /
 ├── index.html              # Main landing page
-├── styles.css              # Landing layout (on top of projects/case/case.css)
+├── styles.css              # Landing styles (self-contained)
+├── landing.js              # Landing light and house arches
 ├── landing-assets/         # Landing page assets
 │   ├── logo.svg           # Main logo
-│   ├── stanton-headshot.jpg
-│   └── matt-headshot.jpg
+│   ├── <name>-portrait-{720,1320}.webp
+│   └── <name>-silhouette.webp
 ├── projects/              # Portfolio page
 │   ├── index.html         # Projects page, Personal tab (generated)
 │   ├── hub.js / hub.css   # Projects page: light, drawn buildings, Quick Text simulation; styles
@@ -298,7 +301,7 @@ paths, and keys; keep such paths in a gitignored `*.local.json`. Scan the staged
 - **Projects portfolio**: `/projects/` directory with self-contained `assets/` subdirectory
 - **components/**: legacy; no page loads `card-base` or `profile-card` any more
 - **CSS separation**:
-  - Landing: `projects/case/case.css` + `styles.css`
+  - Landing: `styles.css` only
   - Projects: `projects/case/case.css` (shared tokens, case pages) + `projects/hub.css` (Projects page); no CDN dependency
 - **Asset ownership**: Clear separation between landing and projects assets
 - **File naming**: Consistent kebab-case for all new/renamed files
