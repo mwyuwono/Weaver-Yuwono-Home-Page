@@ -8,9 +8,86 @@
  * sheets + pdf; link ({ href, label }, shown after the features); outcome (string or paragraphs, + outcomeHeading).
  * Entries with `href` instead of a case page (e.g. the art site) link out and need no shell.
  *
+ * The order here is the order of the Projects page. After changing it, or a title, headline, location, year, type or card,
+ * run: node tools/projects-page/build.mjs && node tools/bulfinch/build.mjs
+ * card: { src, srcset, position, alt } is the picture on the Projects page; typing and finding are drawn in HTML instead.
+ *
  * Public file: never put addresses, owner names, phone numbers or other private detail here.
  */
 window.WY_PROJECTS = [
+  // Bulfinch's page has its own layout and holds its own words (tools/bulfinch/page.mjs); only the hub card comes from here.
+  {
+    slug: 'bulfinch',
+    title: 'Bulfinch',
+    location: 'AI assistant',
+    year: '2026',
+    type: 'Personal tool',
+    headline: 'Bulfinch is my private AI chief of staff, offering expert guidance, handling day-to-day complexity in the background, and flagging when I need to step in.',
+    card: {
+      // Drawn in HTML by tools/projects-page/build.mjs. tools/bulfinch/images.mjs uses the same words for the social image.
+      finding: {
+        where: 'Insurance claim',
+        title: 'Your claim worksheet lists flooring $1,500 too low.',
+        action: 'Review worksheet'
+      },
+      alt: 'A Bulfinch card about an insurance claim, in front of an arch: “Your claim worksheet lists flooring $1,500 too low,” with a Review worksheet button'
+    }
+  },
+  {
+    slug: 'quick-text',
+    title: 'Quick Text',
+    location: 'Mac app',
+    year: '2026',
+    type: 'Personal tool',
+    headline: 'A Mac app that turns a few keystrokes into complete instructions.',
+    summary: [
+      'Working with AI tools means giving the same instructions again and again: ask questions first, label the choices, skip the small talk. I kept retyping them, or hunting for them, as I moved from one tool to another.',
+      'In July 2026 I started Quick Text to put a stop to that. It keeps each instruction as a phrase that I can copy from a library or call up with a short code in any app. It has since learned to handle phrases with blanks to fill in, and to take dictation.'
+    ],
+    facts: [
+      { label: 'Role', value: 'Designer, directing AI coding agents' },
+      { label: 'Built with', value: 'Swift and SwiftUI, for the Mac' },
+      { label: 'Reach', value: 'Codes also work on iPhone and iPad' },
+      { label: 'Status', value: 'In use since July 2026; not distributed' }
+    ],
+    card: {
+      // The typing simulation: a code typed after a prompt, and the phrase it becomes. "ask" was written for the demo.
+      typing: { ask: 'Plan a small kitchen garden.', code: 'xint', phrase: 'Ask any questions needed for clarification.' },
+      alt: 'The code xint is typed at the end of a prompt. Quick Text suggests the full phrase, the space bar accepts it, and the code becomes “Ask any questions needed for clarification.”'
+    },
+    // quick-text.js adds each section's figure (see DEMOS there), keyed by `variant`.
+    features: [
+      {
+        heading: 'Assembling a prompt',
+        variant: 'qt-assemble',
+        body: 'Each phrase does one job, and each has a short code. Typed one after another, the codes expand in place, so a request of a few words picks up its working rules in a single line. When I would rather browse or search, a keyboard shortcut opens the library from any app.'
+      },
+      {
+        heading: 'Beyond the app',
+        variant: 'qt-sync',
+        body: [
+          'The codes use the text replacement feature already built into macOS. Quick Text writes its phrases there, and iCloud carries them to my iPhone and iPad, where the same code expands without another app to install. Before it writes anything, Quick Text lists every change. It touches only the codes it created and leaves my other replacements alone.',
+          'One part took some detective work. On macOS 27, the system call that saves a replacement reports success but no longer switches it on. Quick Text therefore writes to both places where the Mac keeps replacements, then checks that they agree.'
+        ]
+      },
+      {
+        heading: 'Variables',
+        variant: 'qt-variables',
+        body: 'Some instructions change a little each time. A phrase can hold a blank to type in, a choice to pick, or a shared variable: a short name that stands in for a longer description. The card stays readable, while the copied text carries the full wording. When I edit a shared variable, the app asks whether to update every phrase that uses it or to start a separate copy.'
+      },
+      {
+        heading: 'Dictation',
+        variant: 'qt-dictate',
+        body: [
+          'Holding the right Option key turns speech into text at the cursor, in any app; releasing it finishes. The words appear in a small panel as I speak, and early guesses are corrected as more of the sentence arrives. A personal dictionary helps with unusual names.',
+          'Speech is rarely ready to use as it comes, so an optional cleanup step follows, with a phrase from the same library as its prompt. One phrase turns a rambling thought into instructions for an AI agent. Others produce an email, a text message or simply a clean transcript.',
+          'It also costs very little. The audio goes to Google’s Gemini API, which charges only for the minutes used, at about $0.009 each. Wispr Flow is a finished commercial product, with notetaking and team features that mine does not have. For dictation alone, however, October cost me less than a tenth of its $15 monthly price.'
+        ]
+      }
+    ],
+    outcomeHeading: 'Reflection',
+    outcome: 'I designed the app and directed AI coding agents to build it in Swift, with automated tests for the sync, variable and dictation code. Several of its rules concern what the app refuses to do. A phrase with an unfilled blank cannot be synced, because the system has no way to ask for the missing word. A shared variable never changes other phrases without asking. A recording without speech is discarded, because the transcription model once turned about a second of silence into a twelve-word sentence.'
+  },
   {
     slug: 'connecticut-cottage',
     title: 'Friday Cottage',
@@ -35,8 +112,9 @@ window.WY_PROJECTS = [
       { label: 'Drawings', value: '14-sheet set, renderings, 3D model' }
     ],
     card: {
-      src: '../projects/assets/images/sharon-thumb-900.jpg',
-      srcset: '../projects/assets/images/sharon-thumb-900.jpg 900w, ../projects/assets/images/sharon-thumb-1536.jpg 1536w',
+      src: 'assets/images/sharon-thumb-1536.jpg',
+      srcset: 'assets/images/sharon-thumb-900.jpg 900w, assets/images/sharon-thumb-1536.jpg 1536w',
+      position: '50% 60%',
       alt: 'The Sharon house: white clapboard Greek Revival with a brick chimney, set in a meadow'
     },
     hero: {
@@ -98,8 +176,8 @@ window.WY_PROJECTS = [
       { label: 'Documentation', value: 'Floor plans and elevations, detail drawings, renderings' }
     ],
     card: {
-      src: '../projects/assets/images/rome-house-card-900.webp',
-      srcset: '../projects/assets/images/rome-house-card-900.webp 900w, ../projects/assets/images/rome-house-card-1536.webp 1536w',
+      src: 'assets/images/rome-thumb-1536.jpg',
+      srcset: 'assets/images/rome-thumb-900.jpg 900w, assets/images/rome-thumb-1536.jpg 1536w',
       alt: 'The Rome house: gray shingle with steep gables, below the city clock tower'
     },
     hero: {
@@ -311,20 +389,6 @@ window.WY_PROJECTS = [
     outcome: 'I completed the design as a full AutoCAD set: survey, demolition and proposed plans, elevations and details, drawn to standard conventions. Much of the work was replanning, as an 1890s layout organized around a staff kitchen is reworked for a family kitchen, a laundry room and full-size bathrooms. The detailing stays traditional, from the kitchen casework and marble to the piazza’s Doric columns and Roman-lattice rail and the cedar shake roof. Outside, the design turns a fully paved yard below the high retaining wall into an outdoor room.'
   },
   {
-    slug: 'artwork',
-    href: 'https://art.weaver-yuwono.com/',
-    title: 'Original Artworks',
-    location: 'art.weaver-yuwono.com',
-    year: '',
-    type: 'Online gallery',
-    headline: 'A gallery of my drawings and paintings.',
-    card: {
-      src: '../projects/assets/images/art-ionic-capital-800.jpg',
-      srcset: '../projects/assets/images/art-ionic-capital-800.jpg 800w, ../projects/assets/images/art-ionic-capital-1370.jpg 1370w',
-      alt: 'Framed ink and wash drawing of an Ionic capital with its volute and egg-and-dart moulding'
-    }
-  },
-  {
     slug: 'andover-trask',
     title: 'Andover Trask',
     location: 'Atlanta, Georgia',
@@ -342,17 +406,9 @@ window.WY_PROJECTS = [
     // The hub shows cardHeadline / cardType in place of headline / type (headline is the case page's h1).
     cardHeadline: 'An Atlanta brand of canvas and leather goods, sold direct to customers and featured in more than 25 publications.',
     cardType: 'Founder and designer',
-    // Layered card: hub.js stacks these cutouts (back to front) on a linen ground and moves them gently.
-    // left / top / width / bottom are percentages of the 3:2 card.
     card: {
-      alt: 'Five Andover Trask canvas bags with leather handles: totes with grey, dark green and orange bases and an olive tool bag',
-      layers: [
-        { src: 'assets/images/andover-trask-card-grey.webp', left: 15.754, top: 10.243, width: 29.74, bottom: 69.671 },
-        { src: 'assets/images/andover-trask-card-cream.webp', left: 33.05, top: 20.381, width: 29.601, bottom: 70.867 },
-        { src: 'assets/images/andover-trask-card-olive.webp', left: 54.957, top: 36.707, width: 35.321, bottom: 82.565 },
-        { src: 'assets/images/andover-trask-card-green.webp', left: 9.723, top: 36.083, width: 31.75, bottom: 82.617 },
-        { src: 'assets/images/andover-trask-card-orange.webp', left: 32.912, top: 43.362, width: 32.409, bottom: 89.064 }
-      ]
+      src: 'assets/images/hub-andover-trask.webp',
+      alt: 'Cream canvas Andover Trask tote with leather handles'
     },
     hero: {
       src: '../assets/images/andover-trask-hero-fallback-1600.webp',
@@ -677,10 +733,8 @@ window.WY_PROJECTS = [
       { label: 'Application', value: 'Interior upholstery and drapery fabrics' }
     ],
     card: {
-      src: 'assets/images/memoire-du-sol-room-900.webp',
-      srcset: 'assets/images/memoire-du-sol-room-900.webp 900w, assets/images/memoire-du-sol-room-1536.webp 1536w',
-      fabrics: [1, 2, 4, 3, 5].map(i => `assets/images/memoire-du-sol-drape-${i}.webp`),
-      alt: 'Sitting room with full-height patterned linen drapes'
+      src: 'assets/images/hub-memoire-du-sol.webp',
+      alt: 'Rendering of a skirted armchair in linen printed with Roman temples, urns and columns'
     },
     hero: {
       src: '../assets/images/memoire-du-sol-hero-1600.webp',
@@ -723,76 +777,16 @@ window.WY_PROJECTS = [
     link: { href: 'https://rb.weaver-yuwono.com/', label: 'Full collection' }
   },
   {
-    slug: 'quick-text',
-    title: 'Quick Text',
-    location: 'Mac app',
-    year: '2026',
-    type: 'Personal tool',
-    headline: 'A Mac app that turns a few keystrokes into complete instructions.',
-    summary: [
-      'Working with AI tools means giving the same instructions again and again: ask questions first, label the choices, skip the small talk. I kept retyping them, or hunting for them, as I moved from one tool to another.',
-      'In July 2026 I started Quick Text to put a stop to that. It keeps each instruction as a phrase that I can copy from a library or call up with a short code in any app. It has since learned to handle phrases with blanks to fill in, and to take dictation.'
-    ],
-    facts: [
-      { label: 'Role', value: 'Designer, directing AI coding agents' },
-      { label: 'Built with', value: 'Swift and SwiftUI, for the Mac' },
-      { label: 'Reach', value: 'Codes also work on iPhone and iPad' },
-      { label: 'Status', value: 'In use since July 2026; not distributed' }
-    ],
+    slug: 'artwork',
+    href: 'https://art.weaver-yuwono.com/',
+    title: 'Original Artworks',
+    location: 'art.weaver-yuwono.com',
+    year: '',
+    type: 'Online gallery',
+    headline: 'A gallery of my drawings and paintings.',
     card: {
-      typing: true,
-      src: 'assets/images/quick-text-type.webp',
-      alt: 'The short code xint typed in a message, with its full instruction offered as the suggestion, beside the Quick Text phrase library'
-    },
-    // quick-text.js adds each section's figure (see DEMOS there), keyed by `variant`.
-    features: [
-      {
-        heading: 'Assembling a prompt',
-        variant: 'qt-assemble',
-        body: 'Each phrase does one job, and each has a short code. Typed one after another, the codes expand in place, so a request of a few words picks up its working rules in a single line. When I would rather browse or search, a keyboard shortcut opens the library from any app.'
-      },
-      {
-        heading: 'Beyond the app',
-        variant: 'qt-sync',
-        body: [
-          'The codes use the text replacement feature already built into macOS. Quick Text writes its phrases there, and iCloud carries them to my iPhone and iPad, where the same code expands without another app to install. Before it writes anything, Quick Text lists every change. It touches only the codes it created and leaves my other replacements alone.',
-          'One part took some detective work. On macOS 27, the system call that saves a replacement reports success but no longer switches it on. Quick Text therefore writes to both places where the Mac keeps replacements, then checks that they agree.'
-        ]
-      },
-      {
-        heading: 'Variables',
-        variant: 'qt-variables',
-        body: 'Some instructions change a little each time. A phrase can hold a blank to type in, a choice to pick, or a shared variable: a short name that stands in for a longer description. The card stays readable, while the copied text carries the full wording. When I edit a shared variable, the app asks whether to update every phrase that uses it or to start a separate copy.'
-      },
-      {
-        heading: 'Dictation',
-        variant: 'qt-dictate',
-        body: [
-          'Holding the right Option key turns speech into text at the cursor, in any app; releasing it finishes. The words appear in a small panel as I speak, and early guesses are corrected as more of the sentence arrives. A personal dictionary helps with unusual names.',
-          'Speech is rarely ready to use as it comes, so an optional cleanup step follows, with a phrase from the same library as its prompt. One phrase turns a rambling thought into instructions for an AI agent. Others produce an email, a text message or simply a clean transcript.',
-          'It also costs very little. The audio goes to Google’s Gemini API, which charges only for the minutes used, at about $0.009 each. Wispr Flow is a finished commercial product, with notetaking and team features that mine does not have. For dictation alone, however, October cost me less than a tenth of its $15 monthly price.'
-        ]
-      }
-    ],
-    outcomeHeading: 'Reflection',
-    outcome: 'I designed the app and directed AI coding agents to build it in Swift, with automated tests for the sync, variable and dictation code. Several of its rules concern what the app refuses to do. A phrase with an unfilled blank cannot be synced, because the system has no way to ask for the missing word. A shared variable never changes other phrases without asking. A recording without speech is discarded, because the transcription model once turned about a second of silence into a twelve-word sentence.'
-  },
-  // Bulfinch's page has its own layout and holds its own words (tools/bulfinch/page.mjs); only the hub card comes from here.
-  {
-    slug: 'bulfinch',
-    title: 'Bulfinch',
-    location: 'AI assistant',
-    year: '2026',
-    type: 'Personal tool',
-    headline: 'Bulfinch is my private AI chief of staff, offering expert guidance, handling day-to-day complexity in the background, and flagging when I need to step in.',
-    card: {
-      // Drawn live by hub.js. images.mjs uses the same words for the social image.
-      finding: {
-        where: 'Insurance claim',
-        title: 'Your claim worksheet lists flooring $1,500 too low.',
-        action: 'Review worksheet'
-      },
-      alt: 'A Bulfinch card about an insurance claim, in front of an arch: “Your claim worksheet lists flooring $1,500 too low,” with a Review worksheet button'
+      src: 'assets/images/hub-original-artworks.webp',
+      alt: 'Tonal drawing of a curly-haired man looking up over his shoulder'
     }
   }
 ];

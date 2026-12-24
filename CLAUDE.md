@@ -22,7 +22,9 @@ This repository contains the Weaver-Yuwono family website with two pages:
 ## Pages
 
 1. **Landing** (`/index.html`): static portraits and links for Stanton and Matt. Uses the `projects/case/case.css` tokens and top bar; `styles.css` adds the landing layout only.
-2. **Projects hub** (`/projects/`) and case pages (`/projects/<slug>/`): rendered from `projects/projects-data.js` by `projects/hub.js` and `projects/case/case.js`.
+2. **Projects page, Personal tab** (`/projects/`): written from `projects/projects-data.js` by `tools/projects-page/build.mjs`; see "Projects page" below.
+   The Professional tab is the separate `matt-portfolio` repository (work.weaver-yuwono.com).
+3. **Case pages** (`/projects/<slug>/`): rendered from `projects/projects-data.js` by `projects/case/case.js`.
 
 Every public page loads `/analytics.js` (GA4; events are logged to the console instead of sent off the live domain).
 Add `<script src="/analytics.js" defer></script>` to each new page's head, but not to iframe-only demo files.
@@ -68,11 +70,9 @@ Hold every new project to the standard set by Andover Trask (Nov 2026):
 - **Review rounds:** for a new case page, render the full page at 1280 px to a PDF in `.claude/preview/` and open it in
   Preview; Matt annotates there and you read the notes back with pypdf. For a change to an existing page, send the changed
   section at 1280 and 375 px as images instead. Don't ask him to mark up screenshots.
-- **Motion on the Projects hub:** Keep the approved composition as the resting frame for the 3:2 card. For software,
-  use a short sequence that demonstrates one product action. Judge supplied layers over the intended backdrop against
-  the reference, including alpha edges, shadows, color and occlusion. Review motion in a playable local preview and
-  check the actual hub at 1280 and 375 px, including link navigation and the static image on touch.
-  If loopback is blocked, fulfill a virtual local origin from the checkout through Playwright request interception.
+- **Motion on the Projects page:** show the user's action, then its result; carry one element through the change; loop only in view and rest on a
+  finished frame. Judge supplied layers over the intended backdrop against the reference, including alpha edges, shadows and color. Check the actual
+  page at 1280 and 375 px. If loopback is blocked, fulfill a virtual local origin from the checkout through Playwright request interception.
 - **Flag low-resolution images** (narrower than the width they're shown at) rather than using them silently.
 - **Project-specific styling** goes in `projects/<slug>/<slug>.css`, loaded only by that shell and scoped to
   `[data-project="<slug>"]`. Leave `case.css` alone so the other case pages are unaffected.
@@ -195,6 +195,22 @@ plan-up, confirmed by Matt Nov 2026). Upstairs, 2022 tags 207/209/210 are stale 
 - Labels: names, line breaks, nudges, hidden-on-phone (`MINOR`) and skipped rooms are constants at the top of export.mjs.
 - `projects/assets/` is cached for a day: give a changed plan a new filename (e.g. `-v2`) and update projects-data.js.
 
+## Projects page (`projects/index.html`, `tools/projects-page/`)
+
+Designed in Claude Design with the Bulfinch design system and approved by Matt, Dec 2026.
+
+- **Generated:** `projects/index.html`. Words, pictures and order come from `projects-data.js`; the layout is in `build.mjs`. After a change to either, run
+  `node tools/projects-page/build.mjs && node tools/bulfinch/build.mjs` (the second because the case pages' "Next project" follows the order).
+- **Edit directly:** `projects/hub.css`, `projects/hub.js`.
+- **Two tabs, two repositories.** The header ("Projects", name, tabs) must stay identical to the Professional tab in `matt-portfolio`
+  (`index.html`, `assets/projects.css`, `assets/projects.js`), which has its own copy. Change both together.
+- **Buildings are drawn in the browser** at the page's width: flat shapes with depths, and shadows worked out from one light. No images, no 3D model.
+  Bulfinch, Quick Text and the two houses have fixed settings; the arcade takes the other three projects, and the build stops if there are not three.
+- **Matt's rules:** a picture fills its opening and sits behind the columns; one shadow depth and one light direction; shadows run on at 45 degrees and are never
+  cut square; identical space on both sides of every baluster; the houses use the design system's plain arch.
+- **Light:** full movement in the header only. Quick Text and the houses drift about a third as far; the arcade, words and pictures stay still.
+- **Pictures:** arcade 12:13 with the subject low and right of center, because shade covers the top and left; houses 8:7; Quick Text 8:5 (5:4 on phones).
+
 ## Bulfinch case page (`projects/bulfinch/`, `tools/bulfinch/`)
 
 This page has its own layout and does not use `case.js` or `case.css`. Its entry in `projects-data.js` feeds only the hub card
@@ -204,12 +220,12 @@ and the other pages' "Next project" links.
 - **Generated:** both `index.html` files. Change the words in `tools/bulfinch/page.mjs` or the demo's drawing in `demo.mjs`, then run
   `node tools/bulfinch/build.mjs`. Also run it when the order of `projects-data.js` changes, because the footer link follows it.
 - `node tools/bulfinch/images.mjs` remakes the social image (static server on 8765) from the hub card's words. Rename it when it changes.
-- The hub card is live HTML, not an image: words in `projects-data.js` (`card.finding`), drawing and light in `hub.js` and `hub.css`.
+- The Projects page opens with the same finding: words in `projects-data.js` (`card.finding`), drawing in `tools/projects-page/build.mjs` and `hub.css`.
 - **The agent avatar** is a flat green disc in three rings (Matt, Dec 2026): the rings show what it is doing, and red-orange grows in from the rim for a
   problem. The mark beside its name is the same drawing, always neutral, still and without a ground. `orb.js` follows the Bulfinch design system.
 - Red-orange (`--signal`) marks only a problem Bulfinch has found; pale green (`--calm`) marks ordinary activity.
 - Everything Bulfinch says has the turning glow (`.halo`; Matt, Dec 2026): red-orange for a problem, green for the rest. To change color it goes out and comes back;
-  in the glow the two never mix. The page, the demo and the hub card each hold a copy of its styles.
+  in the glow the two never mix. The page, the demo and the Projects page each hold a copy of its styles.
 - The desktop composition must hold on tablets and small laptops (Matt, Dec 2026). Below 1280 px, sizes shrink from their 1280 px values; the close-ups
   become two columns at 960 px, with the arch filling the second; stacking starts only at 680 px. The demo switches from laptop to phone at 636 px of its own width.
 - New work doesn't support reduced motion, and buttons show only the green glow on keyboard focus, never a solid ring (Matt, Dec 2026).
@@ -241,9 +257,9 @@ Only modify CSS when:
 │   ├── stanton-headshot.jpg
 │   └── matt-headshot.jpg
 ├── projects/              # Portfolio page
-│   ├── index.html         # Projects hub (all personal work, grouped by category)
-│   ├── hub.js / hub.css   # Hub renderer and styles
-│   ├── projects-data.js   # Content model: WY_CATEGORIES + WY_PROJECTS, used by hub AND case pages
+│   ├── index.html         # Projects page, Personal tab (generated)
+│   ├── hub.js / hub.css   # Projects page: light, drawn buildings, Quick Text simulation; styles
+│   ├── projects-data.js   # Content model: WY_PROJECTS, used by the Projects page AND case pages
 │   ├── case/              # Shared case-page renderer (case.js) and styles (case.css)
 │   ├── <slug>/index.html  # One thin shell per case page (sets data-project="<slug>"); optional <slug>.css
 │   ├── connecticut-cottage/model/  # Built 3D model (from tools/cottage-3d)
@@ -282,7 +298,7 @@ paths, and keys; keep such paths in a gitignored `*.local.json`. Scan the staged
 - **components/**: legacy; no page loads `card-base` or `profile-card` any more
 - **CSS separation**:
   - Landing: `projects/case/case.css` + `styles.css`
-  - Projects: `projects/case/case.css` (shared tokens, case pages) + `projects/hub.css` (hub); no CDN dependency
+  - Projects: `projects/case/case.css` (shared tokens, case pages) + `projects/hub.css` (Projects page); no CDN dependency
 - **Asset ownership**: Clear separation between landing and projects assets
 - **File naming**: Consistent kebab-case for all new/renamed files
 - **iCloud safe**: .gitignore excludes `.icloud` and `.DS_Store*` files
