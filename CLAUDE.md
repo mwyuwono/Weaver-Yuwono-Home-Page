@@ -208,7 +208,8 @@ Designed in Claude Design with the Bulfinch design system and approved by Matt, 
   Bulfinch, Quick Text and the two houses have fixed settings; the arcade takes the other three projects, and the build stops if there are not three.
 - **Matt's rules:** a picture fills its opening and sits behind the columns; one shadow depth and one light direction; shadows run on at 45 degrees and are never
   cut square; identical space on both sides of every baluster; the houses use the design system's plain arch.
-- **Light:** full movement in the header only. Quick Text and the houses drift about a third as far; the arcade, words and pictures stay still.
+- **Light:** full movement in the header only. Quick Text, the houses and the arcade drift about a third as far. Hovering anywhere on the two houses moves both, and
+  anywhere on the arcade moves all three bays (Matt, Dec 2026). Words and pictures stay still.
 - **Pictures:** arcade 12:13 with the subject low and right of center, because shade covers the top and left; houses 8:7; Quick Text 8:5 (5:4 on phones).
 
 ## Bulfinch case page (`projects/bulfinch/`, `tools/bulfinch/`)

@@ -123,7 +123,7 @@ ${front(second)}
 <div class="pn-list hl-list">
 ${houses.map(house).join('\n')}
 </div>
-<div class="ra-row">
+<div class="ra-row" data-sun="42">
 ${bays.map(bay).join('\n')}
 </div>
 </main>

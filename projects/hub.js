@@ -195,7 +195,7 @@
   }
 
   // Below the header the light only drifts: about a third of the header's range, so shade always falls to the lower right.
-  // It answers the cursor in the section it is over, and the scroll on touch screens; otherwise it rests at 45 degrees.
+  // It answers the cursor in the section it is over (the two houses answer together), and the scroll on touch screens; otherwise it rests at 45 degrees.
   function sunlit(el, paint) {
     var cur = [1, 1], goal = [1, 1], over = false, raf = 0, touch = window.matchMedia('(hover: none)').matches, m = 1;
     function rest() { return (parseFloat(getComputedStyle(el.closest('.bf') || el).getPropertyValue('--x')) || 82) / 96 * el.getAttribute('data-sun'); }
@@ -212,7 +212,8 @@
     }
     var into = function () { over = true; aim(); }, out = function () { over = false; aim(); }, mo = new MutationObserver(aim);
     mo.observe(el, { attributes: true, attributeFilter: ['style'] });
-    el.addEventListener('pointerenter', into); el.addEventListener('pointerleave', out);
+    var zone = el.closest('.hl-list') || el;   // the two houses share one hover area
+    zone.addEventListener('pointerenter', into); zone.addEventListener('pointerleave', out);
     return now;
   }
 
@@ -254,7 +255,7 @@
     keep(function () { W = el.clientWidth; H = el.clientHeight; if (!W) return; el.style.clipPath = 'path("' + arc(0, 0, W, H, 0, 0, 0) + '")'; now(); });
   }
 
-  /* The last three projects: an arcade on rusticated piers. It stands still. */
+  /* The last three projects: an arcade on rusticated piers. One light moves the shade of all three bays. */
   function smooth(p) {
     for (var o = [], i = 0; i < p.length - 1; i++) for (var a = p[Math.max(i - 1, 0)], b = p[i], c = p[i + 1], d = p[Math.min(i + 2, p.length - 1)], t = 0; t < 1; t += 0.125)
       o.push([0, 1].map(function (k) { return 0.5 * (2 * b[k] + (c[k] - a[k]) * t + (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * t * t + (3 * b[k] - a[k] - 3 * c[k] + d[k]) * t * t * t); }));
@@ -346,8 +347,8 @@
       bays: ox.map(function (x) { return { x: x, w: op, top: r(yS - rad), pic: yT - r(yS - rad), text: yL - r(yS - rad), tx: U(6) + r(m * 0.45) + (phone ? 8 : U(12)), tr: U(6) + (phone ? 4 : U(8)) }; }) };
   }
   function arcadeOf(el) {
-    var bays = [].slice.call(el.querySelectorAll('.ra-bay')), texts = bays.map(function (b) { return b.querySelector('.pp-t'); });
-    return function () {
+    var bays = [].slice.call(el.querySelectorAll('.ra-bay')), texts = bays.map(function (b) { return b.querySelector('.pp-t'); }), a, b, reach = 0;
+    function lay() {
       var W = el.clientWidth, phone = W <= 680, n = bays.length; if (!W) return;
       var g = arcade(W, n, 200, phone); el.style.setProperty('--top', Math.round(g.m * 0.8 + (phone ? 20 : 26)) + 'px'); el.style.setProperty('--end', (phone ? 26 : 34) + 'px');
       texts.forEach(function (t, i) { t.style.minHeight = 0; t.style.left = g.bays[i].tx + 'px'; t.style.width = g.bays[i].w - g.bays[i].tx - g.bays[i].tr + 'px'; });
@@ -358,8 +359,10 @@
         b.style.cssText = 'left:' + q.x + 'px;top:' + q.top + 'px;width:' + q.w + 'px;height:' + (q.text + tall) + 'px';
         b.querySelector('.ra-pic').style.height = q.pic + 'px'; texts[i].style.top = q.text + 'px'; texts[i].style.minHeight = tall + 'px';
       });
-      var l = [g.m, g.m]; draw(el.querySelector('.ra-back'), g.back, { W: g.W, H: g.H })(l, g.m); draw(el.querySelector('.ra-front'), g.front, g)(l, g.m);
-    };
+      reach = g.m; a = draw(el.querySelector('.ra-back'), g.back, { W: g.W, H: g.H }); b = draw(el.querySelector('.ra-front'), g.front, g);
+    }
+    // x and y are shares of the resting light, so every building keeps its own depth
+    return { lay: lay, paint: function (x, y) { if (a) { var l = [x * reach, y * reach]; a(l, reach); b(l, reach); } } };
   }
   // one building of three bays, or on phones a building for each project
   function row(el) {
@@ -372,7 +375,8 @@
         set.forEach(function (x) { b.insertBefore(x, b.lastChild); }); el.appendChild(b); return arcadeOf(b);
       });
     }
-    var lay = function () { lays.forEach(function (f) { f(); }); };
+    var now = sunlit(el, function (l, m) { lays.forEach(function (f) { f.paint(l[0] / m, l[1] / m); }); });
+    var lay = function () { lays.forEach(function (f) { f.lay(); }); now(); };
     arrange(); narrow.addEventListener('change', function () { arrange(); lay(); }); keep(lay);
   }
 
