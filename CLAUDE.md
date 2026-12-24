@@ -223,7 +223,16 @@ Designed in Claude Design with the Bulfinch design system and approved by Matt, 
   cut square; identical space on both sides of every baluster; the houses use the design system's plain arch.
 - **Light:** full movement in the header only. Quick Text, the houses and the arcade drift about a third as far. Hovering anywhere on the two houses moves both, and
   anywhere on the arcade moves all three bays (Matt, Dec 2026). Words and pictures stay still.
-- **Pictures:** arcade 12:13 with the subject low and right of center, because shade covers the top and left; houses 8:7; Quick Text 8:5 (5:4 on phones).
+- **Pictures:** arcade 12:13 with the subject low and right of center, because shade covers the top and left; houses 8:7.
+- **Quick Text's typing race** (`projects/quick-text/race.js`, `race.css`; Matt's brief, Dec 2026): a reusable component. Settings are listed under `DEFAULTS`; the hub's are in
+  `projects-data.js` (`card.race`). Every speed shown is worked out from them, so never type one into copy or markup. `build.mjs` writes its finished frame and `hub.js` starts it.
+  Its look must follow the Bulfinch design system (Matt, Dec 2026), not the brief's Google colors. Test: `node --test tools/quick-text-race/test.mjs`; try settings at `/tools/quick-text-race/preview.html` on the local server.
+  Two paper windows, told apart by the tile (stone for typing, ink green for Quick Text); their shadows follow the temple's light through `--race-x` and `--race-y`.
+  The large figure is the live number of characters in each window; words per minute is secondary (Matt, Dec 2026).
+  `build()` in `hub.js` lengthens the columns until the race fits. The card's link lies under the building because the race holds buttons.
+  The opening is a window into a room (Matt, Dec 2026). `projects/quick-text/room.js` finds each pixel's place on a wall, floor or ceiling, shifts the view with scroll and cursor, and
+  casts sunlight through the opening in step with the temple's light. Its geometry is measured from Matt's drawing, so a new drawing needs new numbers. Without WebGL the still room shows, unlit.
+  `tools/quick-text-race/room-picture.py` prepares the picture. No caption or words-per-minute line under the race (Matt, Dec 2026).
 
 ## Bulfinch case page (`projects/bulfinch/`, `tools/bulfinch/`)
 

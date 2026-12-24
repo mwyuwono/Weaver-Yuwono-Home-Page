@@ -1,0 +1,92 @@
+/* Quick Text race (race.js), in the Bulfinch design system. Colors come from the page's tokens (hub.css); the fallbacks here are the same values.
+   Everything is sized from --race-size, the size of the prompt's text; a page can set any of the --race values.
+   Two equal paper windows stand in one light. The one difference is the tile: stone for typing, ink green for Quick Text. */
+@property --qtr-turn { syntax: '<angle>'; inherits: true; initial-value: 210deg; }
+.qtr { --q-paper: var(--paper, #fcf9f2); --q-stone: var(--chip, #dfe2d5); --q-shade: var(--shade, #12291f); --q-on: var(--on-shade, #fff); --q-ink: var(--ink, #14180f); --q-label: var(--ink-label, #43473c); --q-halo: var(--halo-calm, #4fc794); --q-halo-light: var(--halo-calm-light, #9af0c8);
+  --q-serif: var(--font-serif, Newsreader, 'Iowan Old Style', Georgia, serif); --q-r: var(--race-radius, 20px); --q-cast: var(--race-cast, 12px);
+  container-type: inline-size; font-family: var(--font-sans, Inter, -apple-system, 'Helvetica Neue', Arial, sans-serif); letter-spacing: -0.011em; color: var(--q-ink); }
+.qtr *, .qtr *::before, .qtr *::after { box-sizing: border-box; }
+.qtr-in { font-size: var(--race-size, 15px); line-height: 1.5; }
+
+.qtr-card { position: relative; isolation: isolate; display: grid; grid-auto-rows: 1fr; gap: var(--race-gap, 26px); padding: 0 var(--q-cast) var(--q-cast) 0; }
+.qtr-row { position: relative; display: grid; grid-template-columns: var(--race-tile, minmax(110px, 145px)) minmax(0, 1fr); padding: var(--race-pad, 8px); border-radius: var(--q-r); background: var(--q-paper); }
+/* The window's shadow: a copy of it, moved along the page's light (--race-x and --race-y, 1 at rest) */
+.qtr-row::before { content: ''; position: absolute; z-index: -1; inset: 0; border-radius: inherit; background: var(--q-shade); transform: translate(calc(var(--q-cast) * var(--race-x, 1)), calc(var(--q-cast) * var(--race-y, 1))); }
+
+.qtr-tile { display: flex; flex-direction: column; padding: 0.7em 0.95em 0.6em; border-radius: calc(var(--q-r) - var(--race-pad, 8px)); background: var(--q-stone); }
+.qtr-quick .qtr-tile { background: var(--q-shade); color: var(--q-on); }
+.qtr-who { font: 600 1.22em/1.2 var(--q-serif); letter-spacing: -0.01em; white-space: nowrap; }
+.qtr-count { display: flex; flex-direction: column; margin-top: 0.75em; font-variant-numeric: lining-nums tabular-nums; }
+.qtr-count b { font: 560 3.3em/0.8 var(--q-serif); letter-spacing: -0.036em; opacity: var(--qtr-opacity, 1); }
+.qtr-count span { margin-top: 0.3em; font-size: 0.93em; line-height: 1.2; }
+.qtr-rate, .qtr-pill { font: italic 440 1.12em/1.2 var(--q-serif); letter-spacing: -0.01em; white-space: nowrap; font-variant-numeric: lining-nums; }
+.qtr-rate { margin-top: 0.4em; }
+
+/* The layers lie on each other. The unseen ones hold the height, so nothing moves when the shortcut expands. */
+.qtr-pane { position: relative; display: grid; padding: 0.75em 1.1em 0.75em 1.35em; }
+.qtr-ghost, .qtr-live { grid-area: 1 / 1; min-width: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.qtr-ghost, .qtr-rest { visibility: hidden; }
+.qtr-room { display: inline-block; width: 3.6em; height: 1em; }
+.qtr-quick .qtr-room { width: 9.6em; }
+.qtr-caret { position: relative; }
+.qtr-caret::after { content: ''; position: absolute; left: 0.06em; top: 0; width: max(1.5px, 0.11em); height: 1.2em; background: var(--q-shade); }
+.qtr[data-phase="idle"] .qtr-caret::after, .qtr:is([data-phase="hold"], [data-phase="fade"]) .qtr-typing .qtr-caret::after { animation: qtr-blink 1.06s step-end infinite; }
+.qtr[data-paused] .qtr-caret::after { animation-play-state: paused; }
+@keyframes qtr-blink { 50% { opacity: 0; } }
+
+/* The shortcut is a dark key. When it expands, its own ground pours down from the first line over the text it becomes, then clears and leaves plain words.
+   --pour goes from 0 to 1 and --dark from 1 to 0, both worked out from --qtr-wash; the letters change color as the ground passes middle gray. */
+.qtr-live { --pour: clamp(0, (1 - var(--qtr-wash, 0)) * 2.8, 1); --dark: clamp(0, var(--qtr-wash, 0) * 2, 1); --pale: clamp(0, (var(--dark) - 0.5) * 6 + 0.5, 1); opacity: var(--qtr-opacity, 1); clip-path: inset(-1em -1em calc((1 - var(--pour)) * (100% - 1.42em) - var(--pour) * 1em) -1em); }
+.qtr-key { display: inline-block; margin: -0.15em 0 -0.15em 0.12em; padding: 0.12em 0.42em 0.16em; border-radius: 0.42em; background: var(--q-shade); color: var(--q-on); font: 600 0.95em/1.25 var(--font-code, ui-monospace, 'SF Mono', Menlo, monospace); letter-spacing: 0.01em; box-shadow: 0 0 calc(var(--qtr-heat, 0) * 1em) calc(var(--qtr-heat, 0) * 0.15em) var(--q-halo); transform: scale(calc(1 + var(--qtr-beat, 0) * 0.07)); transform-origin: 0 60%; }
+.qtr-key:empty { display: none; }
+.qtr-new span { padding: 0.16em 0.14em; margin: 0 -0.14em; border-radius: 0.3em; background: color-mix(in srgb, var(--q-shade) calc(var(--dark) * 100%), transparent); color: color-mix(in srgb, var(--q-on) calc(var(--pale) * 100%), var(--q-ink)); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.qtr-new:empty { display: none; }
+
+/* The turning green glow comes up around the Quick Text window as the shortcut is recognized, and stays while the two are compared.
+   It lies behind both windows, so the paper and its words stay clean. */
+.qtr-halo { position: absolute; z-index: -1; inset: -2px; border-radius: calc(var(--q-r) + 2px); pointer-events: none; opacity: 0; transition: opacity 0.3s; animation: qtr-turn 9s linear infinite; }
+.qtr:is([data-phase="beat"], [data-phase="contrast"], [data-phase="hold"]) .qtr-halo { opacity: 1; }
+.qtr[data-phase="fade"] .qtr-halo { opacity: var(--qtr-opacity, 1); transition: none; }   /* the race also rests at the start of this phase */
+.qtr[data-paused] .qtr-halo { animation-play-state: paused; }
+.qtr-halo i { position: absolute; inset: 0; border-radius: inherit; padding: 2px; background: conic-gradient(from var(--qtr-turn, 210deg), transparent 0 18%, var(--q-halo) 40%, var(--q-halo-light) 50%, var(--q-halo) 60%, transparent 82%); -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+.qtr-halo span { position: absolute; inset: -6px; border-radius: calc(var(--q-r) + 8px); filter: blur(14px); }
+.qtr-halo span i { padding: 12px; }
+@keyframes qtr-turn { to { --qtr-turn: 570deg; } }
+
+.qtr-clock { position: absolute; right: 1.1em; bottom: 0.85em; display: flex; align-items: center; gap: 0.75em; font-size: 0.89em; line-height: 1.3; color: var(--q-label); font-variant-numeric: tabular-nums; opacity: var(--qtr-opacity, 1); }
+.qtr-tag { display: inline-flex; align-items: center; gap: 0.4em; color: var(--q-ink); font-weight: 600; opacity: 0; transition: opacity 0.25s; }
+.qtr-tag svg { width: 1.35em; height: 1.35em; padding: 0.2em; border-radius: 50%; background: var(--q-shade); color: var(--q-on); }
+.qtr:is([data-phase="contrast"], [data-phase="hold"], [data-phase="fade"]) .qtr-tag { opacity: 1; }
+
+.qtr-foot { display: flex; align-items: center; justify-content: space-between; gap: 1em; margin-top: 1.25em; padding: 0 var(--q-cast) 0 0.2em; }
+.qtr-cap { display: grid; justify-items: start; font-family: var(--q-serif); font-variant-numeric: lining-nums; }
+.qtr-cap small { margin-bottom: 0.3em; color: var(--q-label); font-size: 0.95em; line-height: 1.2; }
+.qtr-cap b { font-size: 1.6em; font-weight: 600; line-height: 1.1; letter-spacing: -0.022em; }
+.qtr-cap span { margin-top: 0.2em; color: var(--q-label); font-size: 1.14em; line-height: 1.25; letter-spacing: -0.01em; }
+.qtr-cap em { color: var(--q-ink); font-style: normal; font-weight: 600; }
+.qtr-ctl { display: flex; gap: 0.5em; margin-left: auto; }
+.qtr-ctl button { position: relative; display: grid; place-items: center; width: 2.4em; height: 2.4em; min-width: 32px; min-height: 32px; padding: 0; border: 0; border-radius: 50%; background: var(--q-shade); color: var(--q-on); font: inherit; cursor: pointer; transition: box-shadow 0.3s; }
+.qtr-ctl button::after { content: ''; position: absolute; inset: -6px -3px; }
+.qtr-ctl button:is(:hover, :focus-visible) { outline: 0; box-shadow: var(--glow-active, 0 0 0 3px rgba(111, 199, 160, 0.55), 0 0 26px 4px rgba(111, 199, 160, 0.75)); }
+.qtr-ctl svg { width: 1.05em; height: 1.05em; }
+
+/* Narrow: each tile becomes a bar above its text, name and count on the left, and the buttons move into the top of the typing bar */
+@container (max-width: 400px) {
+  .qtr-in { position: relative; line-height: 1.4; }
+  .qtr-row { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
+  .qtr-tile { display: grid; grid-template-columns: 1fr auto; align-items: baseline; align-content: center; gap: 0.35em 0.5em; height: 5.2em; padding: 0 0.8em; }
+  .qtr-pane { padding: 0.6em 0.7em 0.55em; }
+  .qtr-key { margin-left: 0; padding-inline: 0.26em; font-family: inherit; font-size: 0.94em; letter-spacing: -0.02em; }   /* narrow enough to stay on the line where its text will start */
+  .qtr-clock { right: 0.75em; bottom: 0.55em; }
+  .qtr-who { font-size: 1.15em; }
+  .qtr-count { grid-area: 2 / 1; flex-direction: row; align-items: baseline; gap: 0.3em; margin: 0; }
+  .qtr-count b { font-size: 2.1em; line-height: 1; }
+  .qtr-count span { margin: 0; font-size: 0.9em; }
+  .qtr-rate { grid-area: 2 / 2; justify-self: end; margin: 0; font-size: 1.05em; }
+  .qtr-pill { grid-area: 1 / 2; justify-self: end; font-size: 1.05em; }
+  .qtr-foot { display: contents; }
+  .qtr-cap { margin-top: 0.4em; }
+  .qtr-ctl { position: absolute; top: calc(var(--race-pad, 8px) + 0.3em); right: calc(var(--race-pad, 8px) + var(--q-cast) + 0.5em); gap: 5px; }
+  .qtr-ctl button { width: 26px; height: 26px; min-width: 0; min-height: 0; }
+  .qtr-ctl button::after { inset: -9px -2px; }
+}

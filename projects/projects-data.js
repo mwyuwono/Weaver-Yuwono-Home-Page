@@ -51,9 +51,8 @@ window.WY_PROJECTS = [
       { label: 'Status', value: 'In use since July 2026; not distributed' }
     ],
     card: {
-      // The typing simulation: a code typed after a prompt, and the phrase it becomes. "ask" was written for the demo.
-      typing: { ask: 'Plan a small kitchen garden.', code: 'xint', phrase: 'Ask any questions needed for clarification.' },
-      alt: 'The code xint is typed at the end of a prompt. Quick Text suggests the full phrase, the space bar accepts it, and the code becomes “Ask any questions needed for clarification.”'
+      // The typing race. Any setting listed under DEFAULTS in quick-text/race.js can be changed here; every speed shown is worked out from them.
+      race: { caption: false }
     },
     // quick-text.js adds each section's figure (see DEMOS there), keyed by `variant`.
     features: [

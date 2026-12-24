@@ -6,6 +6,9 @@ const OUT = new URL('../../projects/', import.meta.url),
 const win = {};
 new Function('window', read('projects-data.js'))(win);
 const ORB = new Function(`${read('bulfinch/orb.js')}; return ORB;`)();
+const mod = { exports: {} };
+new Function('module', read('quick-text/race.js'))(mod);
+const RACE = mod.exports;
 const PROFESSIONAL = 'https://work.weaver-yuwono.com/',
   HERE = 'https://weaver-yuwono.com/projects/';
 const ABOUT = 'Personal projects by Matt Weaver-Yuwono: architecture, artworks, software tools and built projects.';
@@ -49,14 +52,11 @@ ${words(p)}
 </a>`;
 };
 
-// Quick Text: hub.js steps the simulation; without it the finished prompt shows
-const typing = ({ card: { typing: t, alt } }) => {
-  const each = (list, tag, n) => list.map((x, i) => `<${tag}${n ? ` style="--i:${i}"` : ''}>${esc(x)}</${tag}>`).join('');
-  return `<div class="qt" role="img" aria-label="${esc(alt)}"><div class="qt-set"><div class="qt-field"><span class="bf-halo bf-calm"><i></i><span><i></i></span></span><div class="qt-line"><span class="qt-ask">${esc(t.ask)}</span><span class="qt-code">${each([...t.code], 'i')}</span><span class="qt-full">${each(t.phrase.split(' '), 'span', true)}</span><span class="qt-caret"></span></div><div class="qt-send"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path></svg></div></div><div class="qt-tip"><span>${esc(t.phrase)}</span><b>Space</b></div></div></div>`;
-};
-const front = (p) => `<a class="rl-link" href="${link(p)}">
-<div class="rl" data-sun="56"><svg class="rl-wall" aria-hidden="true"></svg><div class="rl-pic">${typing(p)}</div><svg class="rl-front" aria-hidden="true"></svg><div class="rl-text">${words(p)}</div></div>
-</a>`;
+// Quick Text: the typing race (projects/quick-text/race.js), written here as its finished frame and set going by hub.js.
+// The link lies under the building instead of around it, because the race has buttons and a link may not hold any.
+const front = (p) => `<div class="rl-link">
+<div class="rl" data-sun="56"><a class="rl-go" href="${link(p)}" aria-labelledby="rl-words"></a><svg class="rl-wall" aria-hidden="true"></svg><div class="rl-pic">${RACE.html(p.card.race)}</div><svg class="rl-front" aria-hidden="true"></svg><div class="rl-text" id="rl-words">${words(p)}</div></div>
+</div>`;
 
 const house = (p) => `<a class="pp-card pn-card pn-2 hl-house" href="${link(p)}">
 <div class="rl-arch" data-sun="44">${picture(p, '(max-width: 680px) 100vw, 50vw')}<svg aria-hidden="true"><path fill="var(--shade)" fill-rule="evenodd"></path></svg></div>
@@ -95,9 +95,12 @@ fs.writeFileSync(
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="${esc(FONTS)}" rel="stylesheet">
+    <link rel="stylesheet" href="quick-text/race.css">
     <link rel="stylesheet" href="hub.css">
     <link rel="stylesheet" href="/transitions.css">
     <script src="/transitions.js"></script>
+    <script src="quick-text/race.js" defer></script>
+    <script src="quick-text/room.js" defer></script>
     <script src="hub.js" defer></script>
     <script src="/analytics.js" defer></script>
 </head>

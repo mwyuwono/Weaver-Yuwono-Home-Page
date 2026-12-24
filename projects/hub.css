@@ -203,7 +203,10 @@ body { margin: 0; background: var(--wall); }
 
 /* Quick Text: a Greek front on a rusticated wall. hub.js draws the stone and works out the shade from the sun. */
 .rl-link { --rl-wall: var(--lit); --rl-stone: #e2dfd2; display: block; margin-top: clamp(84px, 9cqw, 116px); color: inherit; }
-.bf .pp-page .rl-link:focus-visible { box-shadow: none; }
+.rl-go { position: absolute; inset: 0; }
+.rl-pic, .rl-text { pointer-events: none; }
+.rl-pic button { pointer-events: auto; }
+.bf .pp-page .rl-go:focus-visible { box-shadow: none; }
 .rl { position: relative; }
 .rl > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
 .rl-pic { position: absolute; overflow: hidden; }
@@ -213,8 +216,8 @@ body { margin: 0; background: var(--wall); }
 .bf .rl-text .pp-t h2 { font-size: clamp(28px, 2.82cqw, 36px); line-height: 1.02; letter-spacing: -0.028em; }
 .bf .rl-text .pp-t p { margin-top: 5px; font-size: 16.5px; line-height: 1.5; color: var(--ink); }
 .bf .rl-text .pp-t .pp-meta { margin-top: 10px; font-size: 14px; color: var(--ink-label); }
-.rl-link:hover h2 { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
-.rl-link:focus-visible .rl-text { border-radius: 8px; box-shadow: var(--glow-active); }
+.rl-go:hover ~ .rl-text h2 { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.rl-go:focus-visible ~ .rl-text { border-radius: 8px; box-shadow: var(--glow-active); }
 @media (max-width: 680px) {
   .rl-link { margin-top: 64px; }
   .rl-text { padding: 32px 0 26px; }
@@ -281,115 +284,20 @@ body { margin: 0; background: var(--wall); }
   .rl-text { padding: 42px 0 30px; }
   .bf .rl-text .pp-t h2 { line-height: calc(var(--t-lh) + 0.1); }
 }
-/* Quick Text's opening: a flat backdrop with a short typing simulation, stepped by hub.js */
-.rl-pic { background: #6f8474; }
-.qt { position: relative; width: 100%; height: 100%; overflow: clip; container-type: size; font-family: var(--font-sans); letter-spacing: -0.011em; color: var(--ink); }
-.qt i { font-style: normal; }
-.qt-set { position: absolute; left: 18cqw; top: 25cqh; width: 66cqw; animation: qt-drift 4.5s ease-in-out infinite alternate; }
-.qt-field { --bf-halo-r: calc(3.4cqw + 2px); --bf-halo-glow-r: calc(3.4cqw + 8px); position: relative; z-index: 1; padding: 3.2cqw 3.4cqw 2.6cqw; border-radius: 3.4cqw; background: var(--paper); box-shadow: 2.4cqw 2.4cqw 0 var(--shade); transition: transform 0.6s cubic-bezier(0.2, 1.5, 0.4, 1); animation: qt-lift 4.5s ease-in-out infinite alternate; }
-.qt-line { min-height: 4.2em; font-size: 3.3cqw; line-height: 1.4; transition: opacity 0.35s; }
-.qt-ask { display: block; }
-.qt-full > span { display: inline-block; margin-right: 0.27em; }
-.qt-full > span:last-child { margin-right: 0; }
-/* the code is the seed of the whole exchange: a solid dark key among plain words */
-.qt-code { display: none; position: relative; padding: 0.14em 0.46em 0.18em; border-radius: 0.42em; background: var(--shade); color: var(--on-shade); font: 600 1.08em/1.2 var(--font-code); letter-spacing: 0.03em; }
-.qt-code i { display: inline-block; animation: qt-key 0.38s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
-.qt-caret { display: inline-block; width: max(1.5px, 0.09em); height: 1.15em; margin-left: 0.08em; vertical-align: -0.2em; background: var(--shade); }
-.qt-send { display: grid; place-items: center; width: 6cqw; height: 6cqw; margin: 0.6cqw 0 0 auto; border-radius: 50%; background: var(--shade); color: var(--on-shade); }
-.qt-send svg { width: 55%; height: 55%; }
-.qt-tip { position: absolute; z-index: 2; left: 9cqw; top: calc(100% - 8cqw); box-sizing: border-box; width: 62cqw; display: flex; align-items: center; justify-content: space-between; gap: 2.4cqw; padding: 2.2cqw 2.4cqw 2.2cqw 3.4cqw; border-radius: 2.8cqw; background: var(--glass-picture); -webkit-backdrop-filter: blur(12px) saturate(1.5); backdrop-filter: blur(12px) saturate(1.5); box-shadow: var(--shadow-glass), 1.6cqw 1.6cqw 0 var(--shade); font-size: 2.95cqw; font-weight: 500; line-height: 1.3; opacity: 0; transform-origin: 4% -20%; transition: transform 0.12s; }
-.qt-tip::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: linear-gradient(105deg, transparent 42%, rgba(255, 255, 255, 0.75) 50%, transparent 58%) 0 0 / 250% 100% no-repeat; }
-.qt-tip span { text-wrap: balance; }
-.qt-tip b { flex: none; padding: 0.4em 0.75em; border-radius: 0.6em; background: var(--chip); color: var(--shade); font-weight: 600; font-size: 0.88em; line-height: 1.2; transition: transform 0.12s, background 0.12s, color 0.12s; }
-.qt .bf-halo { opacity: 0; transition: opacity 1.4s; }
-/* 0 to 4: the code is typed */
-.qt:is([data-step="0"], [data-step="1"], [data-step="2"], [data-step="3"], [data-step="4"], [data-step="5"], [data-step="6"]) .qt-code { display: inline-block; }
-.qt:is([data-step="0"], [data-step="1"], [data-step="2"], [data-step="3"], [data-step="4"], [data-step="5"], [data-step="6"]) .qt-full { display: none; }
-.qt[data-step="0"] .qt-code, .qt[data-step="1"] .qt-code i:nth-child(n+2), .qt[data-step="2"] .qt-code i:nth-child(n+3), .qt[data-step="3"] .qt-code i:nth-child(n+4) { display: none; }
-.qt:is([data-step="0"], [data-step="8"]) .qt-caret { animation: qt-blink 1.06s step-end infinite; }
-/* 5 and 6: the phrase is offered, then the space bar is pressed */
-.qt:is([data-step="4"], [data-step="5"], [data-step="6"]) .qt-code { animation: qt-seed 0.5s cubic-bezier(0.2, 0.8, 0.2, 1); }
-.qt[data-step="5"] .qt-field { transform: scale(0.985); }
-.qt[data-step="6"] .qt-field { transform: translateY(0.5cqw) scale(0.975); transition-duration: 0.14s; }
-.qt:is([data-step="5"], [data-step="6"]) .qt-tip { opacity: 1; animation: qt-pop 0.72s backwards; }
-.qt:is([data-step="5"], [data-step="6"]) .qt-tip::after { animation: qt-sheen 1s 0.3s ease-in-out both; }
-.qt:is([data-step="5"], [data-step="6"]) .qt-tip span { animation: qt-in 0.5s 0.14s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
-.qt:is([data-step="5"], [data-step="6"]) .qt-tip b { animation: qt-in 0.5s 0.28s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
-.qt[data-step="6"] .qt-tip { transform: scale(0.97); }
-.qt[data-step="6"] .qt-tip b { transform: scale(0.92); background: var(--shade); color: var(--on-shade); }
-/* 7: the dark key itself stretches along the line, then down, until it holds the whole phrase; its green then fades and leaves plain words */
-.qt[data-step="7"] .qt-code { display: inline-block; position: absolute; z-index: 1; background: none; animation: qt-melt 0.2s ease-out both; }
-.qt[data-step="7"] .qt-caret { display: none; }
-.qt[data-step="7"] .qt-full { display: block; position: relative; isolation: isolate; max-width: 15.2em; animation: qt-settle 2.6s linear both; }
-.qt[data-step="7"] .qt-tip { animation: qt-gone 0.26s cubic-bezier(0.5, 0, 0.9, 0.5) forwards; }
-.qt[data-step="7"] .qt-full::before { content: ""; position: absolute; z-index: -1; inset: -0.08em -0.2em -0.16em -0.5em; border-radius: 0.45em; background: var(--shade); animation: qt-grow 2.6s both; }
-.qt[data-step="7"] .bf-halo { opacity: 1; transition-duration: 0.2s; }
-.qt:is([data-step="7"], [data-step="8"]) .bf-halo { animation: qt-turn 2.2s linear infinite; }
-.qt[data-step="7"] .qt-full > span { animation: qt-word 0.45s calc(110ms + var(--i) * 65ms) cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
-/* open and rest: a small lit seed stretches into the window. While it changes shape, the paper is drawn by ::before, so the words never reflow */
-.qt:is([data-step="open"], [data-step="rest"]) .qt-field { background: transparent; box-shadow: none; animation: none; }
-.qt:is([data-step="open"], [data-step="rest"]) .qt-field::before { content: ""; position: absolute; z-index: -1; inset: 0; border-radius: inherit; background: var(--paper); box-shadow: 2cqw 2cqw 0 var(--shade), 0 0 0 transparent; }
-.qt:is([data-step="open"], [data-step="rest"]) .qt-field::before { animation: qt-open 1.05s both; }
-.qt:is([data-step="open"], [data-step="rest"]) .qt-line { animation: qt-rise 0.5s 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
-.qt:is([data-step="open"], [data-step="rest"]) .qt-send { animation: qt-dot 0.5s 0.6s cubic-bezier(0.2, 1.5, 0.4, 1) backwards; }
-.qt:is([data-step="open"], [data-step="rest"], [data-step="gap"]) .bf-halo { display: none; }
-.qt[data-step="open"] .qt-full, .qt:is([data-step="open"], [data-step="press"], [data-step="send"], [data-step="rest"]) .qt-caret { display: none; }
-/* press and send: the button is pushed, and the whole window leaves upward in one move, passing behind the stone */
-.qt-send { transition: transform 0.35s cubic-bezier(0.2, 1.5, 0.4, 1), box-shadow 0.35s; }
-.qt[data-step="press"] .qt-send { transform: scale(0.8); box-shadow: 0 0 0 0.6cqw var(--calm), 0 0 3cqw 0.6cqw var(--halo-calm); transition-duration: 0.14s; }
-.qt[data-step="press"] .qt-field { transform: translateY(0.4cqw) scale(0.98); transition-duration: 0.16s; }
-.qt:is([data-step="press"], [data-step="send"]) .bf-halo { animation: qt-turn 1.4s linear infinite; }
-.qt[data-step="press"] .bf-halo { opacity: 1; transition-duration: 0.15s; }
-.qt[data-step="send"] .bf-halo { transition-duration: 0.7s; }
-.qt[data-step="send"] .qt-field { animation: qt-sent 0.75s both; }
-.qt[data-step="gap"] .qt-set { visibility: hidden; }
-.qt[data-step="gap"] .qt-line { opacity: 0; transition: none; }
-.qt[data-step="open"] .qt-line { transition: none; }
-@keyframes qt-open {
-  from { inset: calc(50% - 3cqw) calc(50% - 3cqw); border-radius: 3cqw; transform: scale(0); box-shadow: 0 0 0 var(--shade), 0 0 5cqw var(--halo-calm); animation-timing-function: cubic-bezier(0.2, 1.4, 0.4, 1); }
-  26% { inset: calc(50% - 3cqw) calc(50% - 3cqw); border-radius: 3cqw; transform: none; box-shadow: 0.8cqw 0.8cqw 0 var(--shade), 0 0 5cqw var(--halo-calm); animation-timing-function: cubic-bezier(0.6, 0, 0.2, 1); }
-  54% { inset: calc(50% - 3cqw) -1cqw; border-radius: 3cqw; box-shadow: 1.2cqw 1.2cqw 0 var(--shade), 0 0 3cqw var(--halo-calm); animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1); }
-  82% { inset: -0.9cqw 0.5cqw; animation-timing-function: ease-in-out; }
-  to { inset: 0; }
-}
-@keyframes qt-rise { from { opacity: 0; filter: blur(6px); transform: translateY(0.7em); } }
-@keyframes qt-dot { from { opacity: 0; transform: scale(0); } }
-@keyframes qt-sent {
-  from { transform: translateY(0.4cqw) scale(0.98); animation-timing-function: cubic-bezier(0.3, 0, 0.4, 1); }
-  26% { transform: translateY(1.6cqw) scale(0.95); animation-timing-function: cubic-bezier(0.6, 0, 0.7, 0.5); }
-  to { transform: translateY(-90cqh) scale(0.86); }
-}
-@keyframes qt-blink { 50% { opacity: 0; } }
-@keyframes qt-turn { from { --bf-turn: 210deg; } to { --bf-turn: 570deg; } }
-@keyframes qt-drift { from { transform: translate(0.3cqw, 0.4cqw); } to { transform: translate(-0.4cqw, -0.6cqw); } }
-@keyframes qt-lift { from { box-shadow: 2cqw 2cqw 0 var(--shade); } to { box-shadow: 3cqw 3cqw 0 var(--shade); } }
-@keyframes qt-key { from { opacity: 0; transform: translateY(-0.45em) scale(1.7); } 60% { opacity: 1; transform: translateY(0.05em) scale(0.94); } }
-@keyframes qt-seed { 40% { transform: scale(1.08); } 72% { transform: scale(0.99); } }
-@keyframes qt-pop { from { opacity: 0; transform: translateY(-3cqw) scale(0.25) rotate(-5deg); animation-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1); } 42% { opacity: 1; transform: translateY(0.9cqw) scale(1.06) rotate(0.8deg); animation-timing-function: ease-in-out; } 70% { transform: translateY(-0.3cqw) scale(0.985) rotate(-0.2deg); animation-timing-function: ease-in-out; } to { transform: none; } }
-@keyframes qt-gone { from { opacity: 1; transform: scale(0.97); } to { opacity: 0; transform: translateY(-3cqw) scale(0.35, 0.3); filter: blur(6px); } }
-@keyframes qt-sheen { from { background-position: 100% 0; } to { background-position: 0 0; } }
-@keyframes qt-in { from { opacity: 0; transform: translateX(-0.8em); } }
-@keyframes qt-melt { to { opacity: 0; filter: blur(4px); transform: translateX(0.5em); } }
-@keyframes qt-settle { from, 74% { color: var(--on-shade); } 90%, to { color: var(--ink); } }
-@keyframes qt-grow {
-  from { inset: 0 calc(100% - 3.7em) calc(100% - 1.64em) 0; opacity: 1; box-shadow: 0 0 0 transparent; animation-timing-function: cubic-bezier(0.5, 0, 0.2, 1); }
-  13% { inset: -0.08em -0.2em calc(100% - 1.6em) -0.5em; box-shadow: 0 0 0.9em var(--halo-calm); animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1); }
-  24% { inset: -0.08em -0.2em -0.16em -0.5em; }
-  50% { box-shadow: 0 0 0.9em transparent; }
-  74% { opacity: 1; animation-timing-function: ease-in-out; }
-  92%, to { inset: -0.08em -0.2em -0.16em -0.5em; opacity: 0; box-shadow: 0 0 0 transparent; }
-}
-@keyframes qt-word { from { opacity: 0; filter: blur(5px); transform: translateX(-0.6em); } }
-@container (max-width: 360px) {
-  .qt-set { left: 16cqw; top: 22cqh; width: 73cqw; }
-  .qt-field { --bf-halo-r: 14px; --bf-halo-glow-r: 20px; padding: 9px 11px; border-radius: 12px; }
-  .qt-line { min-height: 5.4em; font-size: max(12px, 4.7cqw); line-height: 1.35; }
-  .qt-send { display: none; }
-  .qt-tip { left: 5cqw; top: calc(100% - 20px); width: 70cqw; gap: 8px; padding: 8px 8px 8px 11px; border-radius: 11px; font-size: max(11px, 4.3cqw); line-height: 1.25; }
+/* Quick Text's opening: the typing race (quick-text/race.css) in the lit part of the opening, clear of the columns and their shade */
+.rl-pic { background: #33563f url(assets/images/quick-text-room-2200.webp) 50% 100% / cover; }   /* the room; room.js lights it and shifts the view */
+.qt-room { position: absolute; inset: 0; width: 100%; height: 100%; }
+.rl-pic .qtr-foot { justify-content: center; margin-top: 1.5em; padding-right: var(--q-cast); }
+.rl-pic .qtr-ctl { margin: 0; }
+@media (min-width: 681px) { .rl-pic .qtr-ctl button { background: var(--paper); color: var(--shade); } }
+.rl-pic .qtr { position: absolute; inset: var(--cast) var(--post) 0 calc(var(--post) + var(--cast)); display: grid; align-content: center; padding: 0 2% 0 3%; --race-size: clamp(11px, 2.35cqw, 15px); --race-pad: 0.5em; --race-tile: 8.8em; --race-radius: 1.4em; --race-cast: 0.8em; --race-gap: 1.7em; }
+@media (max-width: 680px) {
+  .rl-pic .qtr { padding: 0 2px 0 7px; --race-size: clamp(11px, 5.1cqw, 13px); --race-pad: 4px; --race-radius: 14px; --race-cast: 7px; --race-gap: 15px; }
 }
 
 /* Without JavaScript the buildings are not drawn: pictures and words stand in the page's own column */
 .no-js .rl, .no-js .ra-row { display: grid; gap: 28px; max-width: 640px; margin-inline: auto; padding: 0 var(--g); }
 .no-js :is(.rl-pic, .rl-text, .ra-bay, .ra-pic, .ra-bay .pp-t) { position: static; }
-.no-js .rl-pic { aspect-ratio: 1.6; }
+.no-js .rl-pic { padding: 16px; }
+.no-js .rl-pic .qtr { position: static; }
 .no-js .rl svg.rl-wall, .no-js .rl svg.rl-front, .no-js .rl-arch > svg { display: none; }

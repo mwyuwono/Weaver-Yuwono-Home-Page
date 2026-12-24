@@ -54,7 +54,7 @@
   }
 
   // proportions in column diameters, Greek Doric
-  var HC = 6, AB = 0.19, AH = 0.6, RB = 0.5, RT = 0.395, ARCH = 0.62, FRZ = 0.76, COR = 0.36, PC = 0.42, PS = 0.18, SLOPE = 0.2867;
+  var AB = 0.19, AH = 0.6, RB = 0.5, RT = 0.395, ARCH = 0.62, FRZ = 0.76, COR = 0.36, PC = 0.42, PS = 0.18, SLOPE = 0.2867;
   var ECH = [[0.563, 0.19], [0.573, 0.229], [0.567, 0.267], [0.551, 0.325], [0.522, 0.383], [0.468, 0.441], [0.409, 0.461], [0.395, 0.51]];
   var n2 = function (v) { return Math.round(v * 100) / 100; };
   var R = function (x, y, w, h) { return [[x, y], [x + w, y], [x + w, y + h], [x, y + h]]; };
@@ -105,10 +105,12 @@
   // a sloping face is brighter the more squarely it meets the light
   function tone(t) { var a = t < 0 ? LO : HI, k = Math.min(1, Math.abs(t)); return 'rgb(' + MID.map(function (m, i) { return Math.round(m + (a[i] - m) * k); }).join() + ')'; }
 
-  function build(W, phone, textH, full) {
-    var ratio = phone ? 1.133 : 1.4817, tw = phone ? Math.min(W - 46, 420) : Math.max(560, Math.min(840, W * 0.64));
-    var pw = (HC + 0.02) * ratio, span = pw + 0.68, face = span + 2 * RB, D = tw / (face + 2 * (PC + PS)), cx = W / 2;
+  function build(W, phone, textH, full, tall) {
+    // Greek Doric is six diameters tall. On narrow screens the columns grow until the race fits between them (tall: its height), slender as in a Federal porch.
+    var HC = 6, tw = phone ? Math.min(W - 24, 420) : Math.min(0.94 * W, 640 + 0.22 * W, 940);   // wide enough for the race's text
+    var pw = phone ? 7.9 : (HC + 0.02) * 1.4817, span = pw + 0.68, face = span + 2 * RB, D = tw / (face + 2 * (PC + PS)), cx = W / 2;
     var r = Math.round, X = function (u) { return r(cx + (u - face / 2) * D); };
+    HC = Math.max(phone ? 10 : HC, tall / D);
     var rise = (face / 2 + PC) * SLOPE, rk = 0.5, top = 2, eave = r(top + (rise + rk) * D);          // eave: top of the level cornice
     var yF = r(eave + COR * D), yT = r(yF + (FRZ - 0.12) * D), yA = r(yT + 0.12 * D), yC = r(yA + (ARCH - 0.02) * D), yS = r(yC + HC * D);
     var yK = r(yS + 0.32 * D), kH = Math.max(9, r(0.26 * D)), yD = yK + kH, yB = yD + textH, ch = Math.max(5, r(0.14 * D)), yE = yB + ch + Math.max(18, r(0.42 * D));
@@ -168,7 +170,7 @@
     temple.push({ p: cham.p, a: 1.3, from: [], n: [0, 1] });
     put(cor); put(rk1, { from: [] }); put(rk2, { t: -0.42, from: [] }); put(rk3);
     [[step, 1.16], [cap, 1.36], [cor, 1.5], [tae, 1.12]].concat(aba.map(function (c) { return [c, 1.1]; })).forEach(function (c) { var q = c[0].p; temple.push({ p: R(q[0][0], q[0][1], q[1][0] - q[0][0], 2), a: c[1], from: front, t: 0.85 }); });
-    return { W: W, H: H, wall: wall, temple: temple, open: box(open), die: box(die.p), left: X(1.0), right: X(face - 1.0) };
+    return { W: W, H: H, D: D, wall: wall, temple: temple, open: box(open), die: box(die.p), left: X(1.0), right: X(face - 1.0) };
   }
 
   var ids = 0;
@@ -217,32 +219,27 @@
     return now;
   }
 
-  // Quick Text: the window opens, the code is typed and becomes the phrase, and sending the prompt carries the whole window away.
-  // The stylesheet draws each step. Out of view the round finishes and rests on the finished prompt, which is also what shows with no step.
-  function typing(el) {
-    var steps = [['open', 1150], [0, 650], [1, 210], [2, 170], [3, 200], [4, 380], [5, 1900], [6, 190], [7, 2600], [8, 1300], ['press', 260], ['send', 760], ['gap', 520]], fold = 12;
-    var seen = false, on = false;
-    function play(i) {
-      if (i === steps.length) {
-        if (!seen) { on = false; el.setAttribute('data-step', 'rest'); return; }
-        i = 0;
-      }
-      el.setAttribute('data-step', steps[i][0]); setTimeout(function () { play(i + 1); }, steps[i][1]);
-    }
-    new IntersectionObserver(function (list) { seen = list[list.length - 1].intersectionRatio >= 0.45; if (seen && !on) { on = true; play(fold); } }, { threshold: [0, 0.45] }).observe(el);
-  }
-
   // Quick Text's front, on its wall
   function temple(el) {
-    var q = function (s) { return el.querySelector(s); }, a, b, now = sunlit(el, function (l, m) { if (a) { a(l, m); b(l, m); } });
+    var q = function (s) { return el.querySelector(s); }, a, b, sun = 0, room = window.QuickTextRoom && window.QuickTextRoom.mount(q('.rl-pic'), 'assets/images/quick-text-room-2200.webp'), now = sunlit(el, function (l, m) {
+      sun = m; if (a) { a(l, m); b(l, m); }
+      var r = q('.qtr').style; r.setProperty('--race-x', n2(l[0] / m)); r.setProperty('--race-y', n2(l[1] / m));   // the race's windows stand in the same light
+      if (room) room.light(l[0] / m, l[1] / m);
+    });
     function lay() {
-      var W = el.clientWidth, phone = W <= 680, t = q('.rl-text'), full = el.closest('.bf').clientWidth;
+      var W = el.clientWidth, phone = W <= 680, t = q('.rl-text'), pic = q('.rl-pic'), race = q('.qtr-in'), tall = 0, full = el.closest('.bf').clientWidth;
       if (!W) return;
-      var g = build(W, phone, 100, full); t.style.left = g.left + 'px'; t.style.width = g.right - g.left + 'px';
-      g = build(W, phone, Math.ceil(t.offsetHeight), full);
+      now();   // sun: how far the shade reaches at this width
+      var g = build(W, phone, 100, full, 0), o = g.open;
+      // what the columns and the resting shade cover, so the race stands in the lit part
+      pic.style.cssText = 'left:' + o[0] + 'px;width:' + (o[2] - o[0]) + 'px;--post:' + n2(g.D * 0.5) + 'px;--cast:' + n2(sun * 0.64) + 'px';
+      tall = race.offsetHeight + sun * 0.64 + (phone ? 64 : 150);
+      t.style.left = g.left + 'px'; t.style.width = g.right - g.left + 'px';
+      g = build(W, phone, Math.ceil(t.offsetHeight), full, tall); o = g.open;
       el.style.height = g.H + 'px'; t.style.top = g.die[1] + 'px';
-      var o = g.open; q('.rl-pic').style.cssText = 'left:' + o[0] + 'px;top:' + o[1] + 'px;width:' + (o[2] - o[0]) + 'px;height:' + (o[3] - o[1]) + 'px';
+      pic.style.top = o[1] + 'px'; pic.style.height = o[3] - o[1] + 'px';
       a = draw(q('.rl-wall'), g.wall, g); b = draw(q('.rl-front'), g.temple, g); now();
+      if (room) room.size();
     }
     keep(lay);
   }
@@ -389,7 +386,7 @@
   var page = document.querySelector('.bf'), each = function (s, f) { [].forEach.call(page.querySelectorAll(s), f); };
   function start() {
     document.documentElement.classList.remove('no-js');
-    light(page); each('.rl', temple); each('.rl-arch', house); each('.ra-row', row); each('.qt', typing);
+    light(page); each('.rl', temple); each('.rl-arch', house); each('.ra-row', row); each('.qtr', function (el) { window.QuickTextRace.mount(el); });
     // a glow turns only while it is in view
     var glow = new IntersectionObserver(function (list) { list.forEach(function (e) { e.target.classList.toggle('bf-away', !e.isIntersecting); }); });
     each('.bf-halo', function (h) { glow.observe(h); });
