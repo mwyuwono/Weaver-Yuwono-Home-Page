@@ -24,8 +24,7 @@ This project is deployed to Vercel with **auto-deployment enabled**. Every push 
 ├── landing.js              # Landing page light
 ├── landing-assets/         # Landing page assets
 │   ├── logo.svg           # Main logo
-│   ├── <name>-portrait-{720,1320}.webp
-│   └── <name>-silhouette.webp
+│   └── <name>-portrait-{720,1320}.webp
 ├── projects/              # Portfolio page directory
 │   ├── index.html         # Portfolio page
 │   ├── projects.css       # Portfolio page layout styles
@@ -47,7 +46,7 @@ All assets are organized by page ownership:
 
 **Landing Page** (`landing-assets/`):
 - Logo: `logo.svg`
-- Portraits: `<name>-portrait-720.webp`, `<name>-portrait-1320.webp`, and `<name>-silhouette.webp` for the shadow
+- Portraits: `<name>-portrait-720.webp`, `<name>-portrait-1320.webp`
 
 **Projects Portfolio** (`projects/assets/`):
 - Logo: `images/wy-logo.svg`

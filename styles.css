@@ -25,7 +25,7 @@ body { margin: 0; background: var(--wall); -webkit-text-size-adjust: 100%; text-
 .bf-btn:hover, .bf-btn:focus-visible { outline: 0; box-shadow: var(--glow-active); }
 
 /* --col, --l1 and --l2: the two arches' width and left edges. --nt and --nh: their top and height. --name: the top of the name. */
-.ld { --col: 35cqw; --l1: 8.2cqw; --l2: 56.8cqw; --nt: 8px; --nh: round(53.4cqw, 1px); --name: 5.9cqw; --deep: 1; --cast: 0.42; position: relative; container-type: inline-size; max-width: 1440px; margin: 0 auto; }
+.ld { --col: 35cqw; --l1: 8.2cqw; --l2: 56.8cqw; --nt: 8px; --nh: round(53.4cqw, 1px); --name: 5.9cqw; --deep: 1; position: relative; container-type: inline-size; max-width: 1440px; margin: 0 auto; }
 .ld-mark { position: absolute; z-index: 5; left: var(--g); top: 26px; }
 .ld-mark img { display: block; width: 40px; height: 30px; }
 
@@ -41,8 +41,7 @@ body { margin: 0; background: var(--wall); -webkit-text-size-adjust: 100%; text-
 /* Each portrait is placed by its hairline, so the two faces match in size and height.
    --k: picture width over arch width. --cx: center of the head. --hair: top of the hair. The last two are fractions of the picture. */
 .ld-who { --wide: calc(var(--col) * var(--k)); position: absolute; left: calc(var(--col) / 2 - var(--wide) * var(--cx)); top: calc(var(--name) - var(--nt) + 12.3cqw - var(--wide) / 0.7467 * var(--hair)); width: var(--wide); aspect-ratio: 1760 / 2357; }
-.ld-who img { position: relative; display: block; width: 100%; height: 100%; }
-.ld-who .ld-cast { position: absolute; inset: 0; transform: translate3d(calc(var(--x) * var(--cast)), calc(var(--y) * var(--cast)), 0); }
+.ld-who img { display: block; width: 100%; height: 100%; }
 
 /* The two people, each under their own arch */
 .ld-people { display: grid; grid-template-columns: var(--col) var(--col); column-gap: calc(var(--l2) - var(--l1) - var(--col)); padding: 30px 0 clamp(96px, 10.5cqw, 150px) var(--l1); }
@@ -103,7 +102,7 @@ body { margin: 0; background: var(--wall); -webkit-text-size-adjust: 100%; text-
 @media (max-width: 680px) {
   .bf { --x: 52px; --y: 52px; --g: 22px; font-size: 16px; }
   /* Small arches need a shallower shade, or the people stand in the dark */
-  .ld { --col: 41cqw; --l1: 5.9cqw; --l2: 53.1cqw; --nt: 60px; --nh: round(66cqw, 1px); --name: calc(60px + 5.6cqw); --deep: 0.62; --cast: 0.3; }
+  .ld { --col: 41cqw; --l1: 5.9cqw; --l2: 53.1cqw; --nt: 60px; --nh: round(66cqw, 1px); --name: calc(60px + 5.6cqw); --deep: 0.62; }
   .ld-mark { top: 18px; }
   .ld-mark img { width: 40px; height: 30px; }
   .ld-people { padding: 20px 0 64px var(--l1); }
