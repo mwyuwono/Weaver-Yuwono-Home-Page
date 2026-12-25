@@ -117,10 +117,12 @@ body {
     linear-gradient(#000 0 0) content-box exclude,
     linear-gradient(#000 0 0);
 }
+/* The blur gets its own layer: Safari otherwise redraws only this box as the glow turns, and its edge shows. */
 .halo span {
   position: absolute;
   inset: -6px;
   filter: blur(14px);
+  transform: translateZ(0);
 }
 .halo span i {
   padding: 12px;

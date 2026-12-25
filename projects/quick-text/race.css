@@ -53,7 +53,8 @@
 .qtr[data-phase="fade"] .qtr-halo { opacity: var(--qtr-opacity, 1); transition: none; }   /* the race also rests at the start of this phase */
 .qtr[data-paused] .qtr-halo { animation-play-state: paused; }
 .qtr-halo i { position: absolute; inset: 0; border-radius: inherit; padding: 2px; background: conic-gradient(from var(--qtr-turn, 210deg), transparent 0 18%, var(--q-halo) 40%, var(--q-halo-light) 50%, var(--q-halo) 60%, transparent 82%); -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
-.qtr-halo span { position: absolute; inset: -6px; border-radius: calc(var(--q-r) + 8px); filter: blur(14px); }
+/* The blur gets its own layer: Safari otherwise redraws only this box as the glow turns, and its edge shows. */
+.qtr-halo span { position: absolute; inset: -6px; border-radius: calc(var(--q-r) + 8px); filter: blur(14px); transform: translateZ(0); }
 .qtr-halo span i { padding: 12px; }
 @keyframes qtr-turn { to { --qtr-turn: 570deg; } }
 

@@ -66,7 +66,8 @@ body { margin: 0; background: var(--wall); }
 .bf-halo { --bf-halo: var(--signal); --bf-halo-light: var(--halo-light); position: absolute !important; inset: -2px; border-radius: var(--bf-halo-r, 30px); pointer-events: none; }
 .bf-halo.bf-calm { --bf-halo: var(--halo-calm); --bf-halo-light: var(--halo-calm-light); }
 .bf-halo i { position: absolute; inset: 0; border-radius: inherit; padding: 2px; background: conic-gradient(from var(--bf-turn, 210deg), transparent 0 18%, var(--bf-halo) 40%, var(--bf-halo-light) 50%, var(--bf-halo) 60%, transparent 82%); -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
-.bf-halo span { position: absolute; inset: -6px; border-radius: var(--bf-halo-glow-r, 36px); filter: blur(14px); }
+/* The blur gets its own layer: Safari otherwise redraws only this box as the glow turns, and its edge shows. */
+.bf-halo span { position: absolute; inset: -6px; border-radius: var(--bf-halo-glow-r, 36px); filter: blur(14px); transform: translateZ(0); }
 .bf-halo span i { padding: 12px; }
 .bf-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 20px; border: 0; border-radius: var(--radius-button); background: var(--shade); color: var(--on-shade); font: 600 14.5px/1 var(--font-sans); letter-spacing: -0.011em; text-decoration: none; cursor: pointer; transition: box-shadow 0.3s; }
 .bf-btn:hover, .bf-btn:focus-visible { box-shadow: var(--glow-active); }
