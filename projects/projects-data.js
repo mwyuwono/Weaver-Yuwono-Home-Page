@@ -411,7 +411,7 @@ window.WY_PROJECTS = [
     cardHeadline: 'An Atlanta brand of canvas and leather goods, sold direct to customers and featured in more than 25 publications.',
     cardType: 'Founder and designer',
     card: {
-      src: 'assets/images/hub-andover-trask.webp',
+      src: 'assets/images/hub-andover-trask-v2.webp',
       alt: 'Cream canvas Andover Trask tote with leather handles'
     },
     hero: {
@@ -737,7 +737,7 @@ window.WY_PROJECTS = [
       { label: 'Application', value: 'Interior upholstery and drapery fabrics' }
     ],
     card: {
-      src: 'assets/images/hub-memoire-du-sol.webp',
+      src: 'assets/images/hub-memoire-du-sol-v2.webp',
       alt: 'Rendering of a skirted armchair in linen printed with Roman temples, urns and columns'
     },
     hero: {
