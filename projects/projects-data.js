@@ -122,12 +122,17 @@ window.WY_PROJECTS = [
       alt: 'Rendering of the front of the house: white clapboard, corner pilasters, frieze windows and a brick chimney, set in a meadow',
       caption: 'Rendering, front elevation'
     },
+    // connecticut-cottage.js opens the page with the model. The first stop's words are the headline above.
     model: {
       href: 'model/',
-      embed: true,
-      image: '../assets/images/sharon-model-exploded.jpg',
-      alt: 'Exploded 3D model of the house showing basement, first floor, second floor and roof separated',
-      caption: 'A 3D model built from the drawings. Drag to rotate it here, or open it full screen to separate the floors, view one level at a time, and zoom.'
+      image: '../assets/images/friday-cottage-model.jpg',
+      alt: '3D model of the house from the front left: white clapboard, a cedar roof, corner pilasters and a brick chimney',
+      tour: [
+        { label: 'House' },
+        { label: 'Second', more: ' floor', title: 'Second floor', body: 'The primary bedroom is at the back of the house, with a bath and an office at the front.' },
+        { label: 'First', more: ' floor', title: 'First floor', body: 'The living room has a wood-burning fireplace on its outside wall. The kitchen and pantry are in the rear wing.' },
+        { label: 'Basement', title: 'Basement', body: 'The full basement holds a bedroom, a bath and the laundry.' }
+      ]
     },
     moves: [
       { title: 'Fits the historic district', body: 'Vernacular Greek Revival proportions, trim and materials that match the older houses of Litchfield County: corner pilasters, frieze windows and a detailed entry.' },

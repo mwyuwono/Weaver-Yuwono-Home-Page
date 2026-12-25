@@ -40,10 +40,11 @@ export interface LineTierStyle {
 }
 
 /**
- * Shared line state written by the explode controller: 0 while every floor sits assembled, 1 once floors separate.
- * "Join" lines (where one level's surface meets the next flush) are multiplied by it.
+ * "Join" lines, where one level's surface meets the next flush, show only once that gap has opened. The explode controller
+ * writes this to each level's line materials (`userData.gaps`): how far the gaps below and above the level are open, 0 to 1,
+ * and the height (scene feet, assembled) under which a line belongs to the lower one.
  */
-export const lineState = { separate: 0 };
+export interface JoinGaps { below: number; above: number; split: number }
 
 export const LINE_TIERS: Record<LineTierName, LineTierStyle> = {
   primary: { widthCss: 0.8, opacity: 0.32, minPx: 1.5, overrunCss: 0 },
@@ -69,7 +70,7 @@ function replaceOrThrow(src: string, find: string | RegExp, replace: string, wha
 const VERTEX_DECLS = /* glsl */ `
 attribute float instanceFeature;
 attribute float instanceJoin;
-uniform float uSeparate;
+uniform vec3 uGaps;
 uniform float uPxScale;
 uniform float uMinPx;
 uniform float uOverrun;
@@ -117,7 +118,7 @@ function patchVertexShader(src: string): string {
     'gl_Position = clip;',
     `float cottageDepth = max( -0.5 * ( start.z + end.z ), 1e-3 );
 			float cottagePx = instanceFeature * uPxScale / cottageDepth;
-			vLod = ( uMinPx <= 0.0 ? 1.0 : smoothstep( uMinPx, uMinPx * 2.0, cottagePx ) ) * mix( 1.0, uSeparate, instanceJoin );
+			vLod = ( uMinPx <= 0.0 ? 1.0 : smoothstep( uMinPx, uMinPx * 2.0, cottagePx ) ) * mix( 1.0, instanceStart.y < uGaps.z ? uGaps.x : uGaps.y, instanceJoin );
 			gl_Position = clip;`,
     'lod',
   );
@@ -163,7 +164,7 @@ export class CottageLineMaterial extends LineMaterial {
     this.vertexShader = patchVertexShader(this.vertexShader);
     this.fragmentShader = patchFragmentShader(this.fragmentShader);
     this.uniforms.uPxScale = { value: 1 };
-    this.uniforms.uSeparate = { value: 0 };
+    this.uniforms.uGaps = { value: new THREE.Vector3() };
     this.uniforms.uMinPx = { value: 0 };
     this.uniforms.uOverrun = { value: 0 };
     this.uniforms.uWidthVar = { value: 0.1 };
@@ -197,7 +198,8 @@ export function updateLineUniforms(
   (u.uMinPx as THREE.IUniform<number>).value = tier.minPx * dpr;
   // Corner overrun: the end-cap extension beyond half width is uOverrun/2 device px, i.e. overrunCss CSS px.
   (u.uOverrun as THREE.IUniform<number>).value = 2 * tier.overrunCss * dpr;
-  (u.uSeparate as THREE.IUniform<number>).value = lineState.separate;
+  const gaps = mat.userData.gaps as JoinGaps | undefined;
+  if (gaps) (u.uGaps as THREE.IUniform<THREE.Vector3>).value.set(gaps.below, gaps.above, gaps.split);
 }
 
 export interface TierSegments {

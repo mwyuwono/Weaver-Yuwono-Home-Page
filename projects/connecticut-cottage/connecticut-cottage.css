@@ -1,0 +1,95 @@
+/* Friday Cottage opens with its 3D model, in the manner of the Rome page's tour. connecticut-cottage.js builds it. */
+body[data-project="connecticut-cottage"] { overflow-x: clip; }
+.cc-tour {
+  --cc-panel: #f3f1ea; /* the model draws the same color behind the house (tools/cottage-3d/src/render/composite.ts) */
+  --cc-side: 24px;
+  --cc-height: calc(100svh - 94px); /* the first screen holds the whole panel, under the page's top bar */
+  height: calc(var(--cc-height) + 236svh);
+  width: min(100vw - 48px, 1248px);
+  margin: 20px 0 0 calc(50% - min(50vw - 24px, 624px));
+}
+.cc-tour article {
+  position: sticky;
+  top: 47px;
+  height: var(--cc-height);
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  padding: 20px var(--cc-side);
+  background: var(--cc-panel);
+  border-radius: 8px;
+}
+.cc-tour header, .cc-tour footer { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.cc-tour header { border-bottom: 1px solid var(--case-rule); padding-bottom: 14px; }
+.cc-tour .case-eyebrow { margin: 0; text-wrap: balance; }
+.cc-hint { font: 12px/1.4 var(--case-label); letter-spacing: .02em; color: var(--case-soft); white-space: nowrap; }
+
+.cc-tour section { position: relative; min-height: 0; overflow: clip; container-type: size; margin-inline: calc(-1 * var(--cc-side)); touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.cc-tour.is-ready section { cursor: grab; }
+.cc-tour.is-ready section:active { cursor: grabbing; }
+/* The model fits its height until the stage is narrower than 1.198 to 1, then its width. The still picture does the same. */
+.cc-tour section img {
+  position: absolute; top: 50%; left: 50%; width: auto; height: min(100cqh, 100cqw / 1.198); transform: translate(-50%, -50%);
+  pointer-events: none; transition: opacity .3s .3s;
+}
+.cc-tour iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; opacity: 0; pointer-events: none; transition: opacity .4s; }
+.cc-tour.is-ready iframe { opacity: 1; }
+.cc-tour.is-ready section img { opacity: 0; }
+
+.cc-tour footer { position: relative; border-top: 1px solid var(--case-rule); padding-top: 16px; }
+.cc-tour i {
+  position: absolute; top: -1px; left: 0; width: 100%; height: 2px;
+  background: var(--case-accent); transform-origin: left; transform: scaleX(0);
+}
+/* Every stop's words share one space, so the panel never changes size */
+.cc-words { display: grid; align-items: start; }
+.cc-words > div { grid-area: 1 / 1; visibility: hidden; opacity: 0; transition: opacity .2s, visibility .2s; }
+.cc-words > .is-on { visibility: visible; opacity: 1; transition-delay: .12s; }
+.cc-tour .case-title { font-size: clamp(28px, 3vw, 38px); max-width: 28ch; }
+.cc-title { margin: 0 0 6px; font: 400 clamp(28px, 3vw, 38px)/1.15 var(--case-display); }
+.cc-desc { margin: 0; max-width: 54ch; font: 15px/1.5 var(--case-text); }
+
+.cc-tour nav { display: flex; gap: 5px; }
+.cc-tour button {
+  font: 13px/1 var(--case-label); color: var(--case-soft); padding: 12px 15px; white-space: nowrap;
+  cursor: pointer; background: var(--cc-panel); border: 1px solid var(--case-rule); border-radius: 999px;
+}
+.cc-tour button:hover { border-color: var(--case-ink); }
+.cc-tour button[aria-pressed="true"] { background: var(--case-ink); color: var(--case-paper); }
+.cc-tour button:focus-visible { outline: 0; border-color: var(--case-accent); box-shadow: 0 0 10px 1px rgb(48 70 52 / .45); }
+.cc-tour .cc-expand { position: absolute; right: var(--cc-side); bottom: 16px; z-index: 1; opacity: 0; transition: opacity .4s; }
+.cc-tour.is-ready .cc-expand { opacity: 1; }
+
+.cc-tour.is-full article { z-index: 100; }
+.cc-tour.is-full section { position: fixed; inset: 0; margin: 0; background: var(--cc-panel); }
+.cc-tour.is-full iframe { pointer-events: auto; }
+.cc-tour.is-full .cc-expand { top: 16px; right: 16px; bottom: auto; }
+
+/* No 3D: the still picture, the title and nothing to press */
+.cc-tour.is-still { height: auto; }
+.cc-tour.is-still article { position: relative; top: 0; }
+.cc-tour.is-still nav, .cc-tour.is-still .cc-hint { display: none; }
+
+@media (max-width: 860px) {
+  .cc-tour { --cc-side: 12px; }
+  .cc-tour article { padding-block: 16px; }
+  .cc-tour footer { flex-direction: column; align-items: stretch; gap: 14px; }
+  .cc-tour nav { gap: 3px; }
+  .cc-tour nav button { flex: 1; font-size: 12px; padding: 13px 4px; }
+  .cc-desc { font-size: 14px; }
+}
+@media (max-width: 600px) {
+  .cc-tour {
+    --cc-height: calc(100svh - 70px);
+    width: calc(100vw - 32px);
+    margin: 12px 0 0;
+  }
+  .cc-tour article { top: 35px; }
+  .cc-tour nav span { display: none; }
+  .cc-hint { font-size: 11px; }
+  .cc-tour:not(.is-full) .cc-expand { right: auto; left: 12px; }
+}
+@media (max-height: 520px) {
+  .cc-tour { height: auto; }
+  .cc-tour article { position: relative; top: 0; height: 540px; }
+  .cc-hint { display: none; }
+}

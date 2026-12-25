@@ -11,7 +11,7 @@
  * a small stagger; issuing a new command mid-flight retargets from the current
  * positions.
  */
-import { lineState } from '../render/lines';
+import type { JoinGaps } from '../render/lines';
 import * as THREE from 'three';
 import type { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import type { LevelId } from '../data/schema';
@@ -48,6 +48,13 @@ const FRONT_DIR = new THREE.Vector3(0, 0.02, 1);
 /** Plate camera flights ease over ~900 ms; free orbit always remains. */
 const PLATE_DURATION = 900;
 const DEFAULT_FOV = 32;
+/** Scroll tour (the case page's opening): each stop lifts one more floor off the one below, by this many feet. */
+const TOUR_LIFT = { roof: 13, second: 15, first: 17 };
+/** Camera at the tour's start and end: turn about the house from the front (degrees, negative = left) and height above the horizon. */
+const TOUR_CAMERA = { turn: [-35, -50], rise: [15, 38] };
+/** Breathing room above and below the house at the tour's start and end, and at its sides. */
+const TOUR_PAD = { start: 0.82, end: 0.95, sides: 1.04 };
+const ramp = (x: number): number => { const t = Math.min(Math.max(x, 0), 1); return t * t * (3 - 2 * t); };
 const FRONT_FOV = 12;
 
 interface Node {
@@ -65,10 +72,8 @@ export class ExplodeController {
   onState: ((s: ViewState) => void) | null = null;
   /** Reports how much of the canvas the UI covers; separated floors are framed between the header and the control bar. */
   insets: (() => Insets) | null = null;
-  /** Framing breathing room (>1 = looser). The case-page embed frames tighter while inline. */
+  /** Framing breathing room (>1 = looser). */
   pad = 1.12;
-  /** Fit the assembled house between the UI insets too (the inline embed, whose buttons overlay the bottom edge). */
-  insetAssembled = false;
 
   constructor(
     private readonly house: House,
@@ -108,6 +113,37 @@ export class ExplodeController {
   assemble(): void { this.go({ kind: 'assembled' }); }
   explode(): void { this.go({ kind: 'exploded' }); }
   isolate(level: LevelId): void { this.go({ kind: 'isolate', level }); }
+
+  /**
+   * The scroll tour at `p` (0 to 1): whole house, second floor, first floor, basement. Everything is worked out from `p`
+   * alone, so scrolling back plays it backwards. `turn` adds the visitor's own drag, in radians.
+   */
+  tour(p: number, turn = 0): void {
+    this.tweens.cancel('camera');
+    for (const key of this.nodes.keys()) this.tweens.cancel(`level:${key}`);
+    const at = p * 3;
+    const open = [ramp(at), ramp(at - 1), ramp(at - 2)];
+    const first = open[2] * TOUR_LIFT.first, second = first + open[1] * TOUR_LIFT.second, roof = second + open[0] * TOUR_LIFT.roof;
+    const lift: Record<LevelKey, number> = { basement: 0, first, second, roof };
+    const gone = ramp((at - 2.05) / 0.5); // the ground stays until the basement is next
+    this.current = { kind: gone > 0 ? 'exploded' : 'assembled' };
+    const box = new THREE.Box3();
+    for (const [key, node] of this.nodes) {
+      if (key === 'site') { this.apply(node, 0, 1 - gone); continue; }
+      this.apply(node, lift[key], 1);
+      const b = this.house.bounds.get(key);
+      if (b) box.union(b.clone().translate(new THREE.Vector3(0, lift[key], 0)));
+    }
+    // The first floor is seen closer, with the roof rising out of the picture. The last stop steps back to show all four parts.
+    const top = this.house.bounds.get('second');
+    if (top) box.max.y += (top.max.y + second - box.max.y) * open[1] * (1 - ramp((at - 2) / 0.6));
+    const mix = ([a, b]: number[]): number => THREE.MathUtils.degToRad(a + (b - a) * ramp(p));
+    const az = mix(TOUR_CAMERA.turn) + turn, el = mix(TOUR_CAMERA.rise);
+    const dir = new THREE.Vector3(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el));
+    const view = frameBox(box, dir, this.camera, TOUR_PAD.start + (TOUR_PAD.end - TOUR_PAD.start) * ramp(p), undefined, TOUR_PAD.sides);
+    this.camera.position.copy(view.position);
+    this.controls.target.copy(view.target);
+  }
 
   /** Put the camera at the hero angle, framed for the current state. */
   resetView(): void {
@@ -207,10 +243,7 @@ export class ExplodeController {
     node.opacity = opacity;
     node.group.position.y = y;
     node.group.visible = opacity > 0.01;
-    // Join lines (where floors meet flush) appear as soon as any floor leaves its assembled position.
-    let sep = 0;
-    for (const [key, n] of this.nodes) if (key !== 'site') sep = Math.max(sep, Math.min(1, Math.abs(n.y) / 1.5));
-    lineState.separate = sep;
+    this.openJoins();
     const transparent = opacity < 0.999;
     for (const m of node.materials) {
       // Linework materials carry their tier's base opacity and stay
@@ -225,6 +258,18 @@ export class ExplodeController {
           m.needsUpdate = true; // transparency changes the compiled program's alpha output
         }
       }
+    }
+  }
+
+  /** Show each level's join lines as the gap above or below it opens. */
+  private openJoins(): void {
+    const y = (i: number): number => this.nodes.get(ORDER[i])?.y ?? 0;
+    const gap = (i: number): number => Math.min(1, Math.abs(y(i + 1) - y(i)) / 1.5); // between level i and the one above
+    for (const [key, node] of this.nodes) {
+      const i = key === 'site' ? 0 : ORDER.indexOf(key), b = this.house.bounds.get(key as LevelKey);
+      const below = i > 0 ? gap(i - 1) : gap(0), above = i < ORDER.length - 1 ? gap(i) : below;
+      const gaps: JoinGaps = { below, above, split: b ? b.min.y + (b.max.y - b.min.y) * 0.2 : 0 };
+      for (const m of node.materials) m.userData.gaps = gaps;
     }
   }
 
@@ -247,7 +292,7 @@ export class ExplodeController {
       if (horizontal < 1e-6) look.copy(HERO_DIR);
       else if (state.kind !== 'assembled') look.y = Math.max(look.y, horizontal * Math.tan(MIN_ELEVATION));
     }
-    return frameBox(box, look, this.camera, this.pad, state.kind === 'assembled' && !this.insetAssembled ? undefined : this.insets?.());
+    return frameBox(box, look, this.camera, this.pad, state.kind === 'assembled' ? undefined : this.insets?.());
   }
 
   private moveCamera(target: View): void {

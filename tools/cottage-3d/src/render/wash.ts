@@ -249,6 +249,7 @@ const FRAGMENT_MAIN = /* glsl */ `
     float bank = 0.4 * (1.0 - smoothstep(0.55, 0.9, wn.y)); // steep banks / skirt read a touch darker
     float cover = 1.0 - (1.0 - castSh) * (1.0 - vAo) * (1.0 - bank);
     cover *= 1.0 - smoothstep(uFade.z, uFade.w, distance(p.xz, uFade.xy));
+    cover *= a; // the ground fades away as the scroll tour reaches the basement
     col = TAUPE_REL * cover; // #bfb8b0 over the model base, premultiplied
     a = cover;
   }

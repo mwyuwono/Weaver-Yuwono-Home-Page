@@ -23,16 +23,10 @@ import type { LevelId } from './data/schema';
 const GROUND_CLEARANCE_FT = 1.5;
 
 /**
- * `?embed=1`: the model runs inside an iframe on the case page. Inline it has no chrome, no wheel/pinch zoom and
- * lets vertical swipes scroll the page; the parent posts `cottage:mode` = 'full' when the visitor expands it, which
- * brings back the control bar and full orbit/zoom. On load it sways gently to show it is a live 3D object.
+ * `?embed=1`: the model runs inside an iframe at the top of the case page, which drives it: `cottage:tour` sets the point
+ * in the scroll tour, and `cottage:mode` = 'full' hands the model to the visitor, with the control bar, orbit and zoom.
  */
 const EMBED = new URLSearchParams(location.search).get('embed') === '1';
-const REDUCE_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-const SWAY_AMPLITUDE = THREE.MathUtils.degToRad(10); // each way, about the vertical axis
-const SWAY_PERIOD_MS = 9000;
-const SWAY_CYCLES = 3; // then it settles back to the hero angle and the loop sleeps
-const SWAY_RAMP_MS = 2500;
 
 function toParent(type: string): void {
   if (EMBED && window.parent !== window) window.parent.postMessage({ type }, location.origin);
@@ -102,13 +96,14 @@ async function start(root: HTMLElement): Promise<void> {
   explode = new ExplodeController(house, camera, controls, tweens);
   const ex = explode;
 
-  let reframe = false; // set when the embed changes mode: re-fit the model once the new size lands
+  let reframe = false; // set when the embed opens full screen: re-fit the model once the new size lands
+  let onResize: (() => void) | null = null;
   const resize = () => {
     const { clientWidth: w, clientHeight: h } = root;
     pipeline.setSize(w, h);
     camera.aspect = w / Math.max(h, 1);
     camera.updateProjectionMatrix();
-    if (reframe) { reframe = false; ex.resetView(); }
+    onResize?.();
     loop.invalidate();
   };
   resize();
@@ -141,53 +136,33 @@ async function start(root: HTMLElement): Promise<void> {
     const shown = (sel: string) => { const n = document.querySelector(sel); return n && n.getClientRects().length ? n.getBoundingClientRect() : null; };
     const header = shown('.site-header')?.bottom ?? rect.top;
     const bar = shown('.ctl-bar')?.top ?? rect.bottom;
-    const overlay = EMBED && !document.body.classList.contains('full') ? 48 : 0; // the case page's buttons (inline)
-    return { top: Math.max(0, header - rect.top) + 8, bottom: Math.max(0, rect.bottom - bar) + 8 + overlay, height: rect.height };
+    return { top: Math.max(0, header - rect.top) + 8, bottom: Math.max(0, rect.bottom - bar) + 8, height: rect.height };
   };
 
   if (EMBED) {
-    const canvas = renderer.domElement;
-    let swaying = !REDUCE_MOTION;
-    const setMode = (full: boolean) => {
-      document.body.classList.toggle('full', full);
-      ex.pad = full ? 1.12 : 0.78; // inline: fill the frame, less paper around the house
-      ex.insetAssembled = !full; // inline: keep the house clear of the case page's buttons along the bottom
-      controls.enableZoom = full;
-      canvas.style.touchAction = full ? 'none' : 'pan-y'; // inline: vertical swipes scroll the page, sideways ones orbit
-      swaying = false;
-      reframe = true;
-      window.setTimeout(() => { if (reframe) { reframe = false; ex.resetView(); } }, 300); // in case the size did not change
+    const at = { p: 0, turn: 0 };
+    let full = false;
+    const showTour = () => { if (!full) { ex.tour(at.p, at.turn); loop.invalidate(); } };
+    onResize = () => { if (full && reframe) ex.resetView(); else showTour(); reframe = false; };
+    const setMode = (on: boolean, explode: boolean) => {
+      full = on;
+      document.body.classList.toggle('full', on);
+      controls.enabled = on;
+      reframe = on;
+      if (!on) showTour();
+      else if (explode) ex.explode();
+      else ex.assemble();
+      window.setTimeout(() => { if (reframe) onResize?.(); }, 300); // in case the size did not change
     };
-    setMode(false);
-    reframe = false;
-    ex.snapCamera(); // re-fit with the inline framing
-    swaying = !REDUCE_MOTION;
+    ex.tour(0.75); // drawn once unseen, while the ground is fading: the graphics card prepares it now, not mid-scroll
+    pipeline.render(scene, camera);
+    setMode(false, false);
     window.addEventListener('message', (e) => {
-      if (e.origin !== location.origin || e.data?.type !== 'cottage:mode') return;
-      setMode(e.data.mode === 'full');
-      if (e.data.explode) ex.explode(); // "Explore interior": open full screen with the floors separated
-      else if (e.data.mode !== 'full') ex.assemble();
+      if (e.origin !== location.origin) return;
+      if (e.data?.type === 'cottage:tour') { at.p = e.data.p; at.turn = e.data.turn; showTour(); }
+      if (e.data?.type === 'cottage:mode') setMode(e.data.mode === 'full', !!e.data.explode);
     });
-    window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && document.body.classList.contains('full')) toParent('cottage:close'); });
-    controls.addEventListener('start', () => { swaying = false; });
-
-    // Idle sway: swing the camera about the orbit pivot, easing in and back out to the hero angle. Elapsed time is
-    // accumulated per drawn frame (capped), so the motion resumes smoothly after the canvas was off screen.
-    const axis = new THREE.Vector3(0, 1, 0), offset = new THREE.Vector3();
-    const total = SWAY_PERIOD_MS * SWAY_CYCLES;
-    const smooth = (x: number) => { const t = Math.min(Math.max(x, 0), 1); return t * t * (3 - 2 * t); };
-    let elapsed = 0, last = -1, applied = 0;
-    loop.ambient = (now) => {
-      if (!swaying || elapsed >= total) { last = -1; return false; }
-      if (last >= 0) elapsed = Math.min(total, elapsed + Math.min(now - last, 50));
-      last = now;
-      const env = smooth(elapsed / SWAY_RAMP_MS) * (1 - smooth((elapsed - (total - SWAY_RAMP_MS * 1.5)) / (SWAY_RAMP_MS * 1.5)));
-      const angle = SWAY_AMPLITUDE * env * Math.sin((2 * Math.PI * elapsed) / SWAY_PERIOD_MS);
-      offset.subVectors(camera.position, controls.target).applyAxisAngle(axis, angle - applied);
-      camera.position.copy(controls.target).add(offset);
-      applied = angle;
-      return true;
-    };
+    window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && full) toParent('cottage:close'); });
   }
 
   loop.onFirstFrame = () => {

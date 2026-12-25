@@ -1,7 +1,7 @@
 /**
  * Controls — small overlay toolbar built from plain DOM buttons.
- * Two pressed-state groups: view mode (Assembled / Explode) and per-floor
- * isolate toggles (pressing the active floor again returns to Assembled).
+ * Two pressed-state groups: view mode (Whole house / Separated) and per-floor
+ * isolate toggles (pressing the active floor again returns to the whole house).
  * "Reset view" is a plain action button. All are real <button>s, so they are
  * focusable and keyboard-operable by default.
  */
@@ -24,10 +24,10 @@ const FLOORS: { id: LevelId; label: string }[] = [
 
 /** Preset presentation views. Plain action buttons (they fly the camera, not a pressed state). */
 const PLATES: { id: PlateId; label: string }[] = [
-  { id: 'hero', label: 'Hero' },
+  { id: 'hero', label: 'Corner' },
   { id: 'front', label: 'Front' },
-  { id: 'rear', label: 'Rear ¾' },
-  { id: 'axon', label: 'Axon' },
+  { id: 'rear', label: 'Back' },
+  { id: 'axon', label: 'From above' },
 ];
 
 export class Controls {
@@ -40,8 +40,8 @@ export class Controls {
     bar.setAttribute('aria-label', 'Model view controls');
 
     const mode = this.group(bar, 'View');
-    this.toggle(mode, 'assembled', 'Assembled', () => handlers.assemble());
-    this.toggle(mode, 'exploded', 'Explode', () => handlers.explode());
+    this.toggle(mode, 'assembled', 'Whole house', () => handlers.assemble());
+    this.toggle(mode, 'exploded', 'Separated', () => handlers.explode());
 
     const floor = this.group(bar, 'Isolate floor');
     for (const f of FLOORS.filter((f) => floors.includes(f.id))) {
@@ -64,7 +64,7 @@ export class Controls {
 
     const reset = document.createElement('button');
     reset.type = 'button';
-    reset.className = 'ctl-btn ctl-reset';
+    reset.className = 'ctl-btn';
     reset.textContent = 'Reset view';
     reset.addEventListener('click', () => handlers.resetView());
     bar.appendChild(reset);

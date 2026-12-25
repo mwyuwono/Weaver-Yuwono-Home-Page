@@ -43,8 +43,8 @@
   var CLICKS = [
     ['portfolio_click', 'a[href^="https://work.weaver-yuwono.com"]'],
     ['plan_view', '.rp-tab'],
-    ['house_tour_view', '.rr-tour button'],
-    ['model_control', '.case-model__expand, a.case-model, #cottage-root button, .ctl-bar button'],
+    ['house_tour_view', '.rr-tour button, .cc-tour nav button'],
+    ['model_control', '.cc-expand, #cottage-root button, .ctl-bar button'],
     ['image_open', '.case-sheet a, .case-feature a']
   ];
   document.addEventListener('click', function (e) {
