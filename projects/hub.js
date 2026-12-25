@@ -1,7 +1,7 @@
 /* The Projects page, Personal tab. The words and pictures are in index.html, written from projects-data.js by tools/projects-page/build.mjs.
    This file moves the light and draws the buildings around them.
    Relief: flat stone shapes with a depth. A shape at depth z throws its outline onto the surface behind it, and the band it
-   sweeps on the way is the shade. Nothing here is a picture or a 3D scene. */
+   sweeps on the way is the shade. Nothing here is a picture or a 3D scene, except the round urns on the arcade (stone/urn.js). */
 (function () {
   // The cursor is the sun: shadows fall away from it. At rest the light stands at 45 degrees. Touch screens use scroll position.
   function light(root) {
@@ -265,7 +265,8 @@
     var at = function (k) { return function (q) { return [cx + q[0] * k * w / 2, top + q[1] * h]; }; };
     return pr.map(at(k1)).concat(pr.slice().reverse().map(at(k0)));
   }
-  function arcade(W, n, textH, phone) {
+  // round: the urns are drawn in the round by urns() below, so only their shade is drawn here
+  function arcade(W, n, textH, phone, round) {
     var r = Math.round, u = phone ? 0.62 : Math.max(0.52, Math.min(1.12, W / 1280)), m = 42 * u + (phone ? 0 : 0), pier = r(62 * u), cx = W / 2;
     var op = r(((phone ? W - 71 : W * 0.86) - (n + 1) * pier) / n), B = n * op + (n + 1) * pier, x0 = r(cx - B / 2), x1 = x0 + B, F = 'var(--rl-stone)';
     var px = [], ox = [], i, j; for (i = 0; i <= n; i++) { px.push(x0 + i * (op + pier)); if (i < n) ox.push(x0 + i * (op + pier) + pier); }
@@ -289,7 +290,7 @@
       [[13, 0, 0.42, 1.2], [9, 0.42, 0.74, 1.12], [6, 0.74, 1, 1.05]].forEach(function (c) { caps.push(cast(R(x - U(c[0]), yL + r(capH * c[1]), pier + 2 * U(c[0]), r(capH * c[2]) - r(capH * c[1])), c[3])); });
       [[9, 0, 0.18, 1.06], [13, 0.18, 0.5, 1.16], [13, 0.5, 1, 1.2]].forEach(function (c) { bases.push(cast(R(x - U(c[0]), yZ + r(baseH * c[1]), pier + 2 * U(c[0]), r(baseH * c[2]) - r(baseH * c[1])), c[3])); });
     });
-    var foot = cast(R(x0 - U(13), yG, B + 2 * U(13), plin), 1.3), ua = px.map(function (x) { return x + pier / 2; }), urns = ua.map(function (x) { return cast(turned(URN, x, yU, urnH, 74 * u, -1, 1), 0.95); });
+    var foot = cast(R(x0 - U(13), yG, B + 2 * U(13), plin), 1.3), ua = px.map(function (x) { return x + pier / 2; }), slip = round ? 1.2 : 0, urns = ua.map(function (x) { return cast(turned(URN, x, yU + slip, urnH - slip, 74 * u - 2 * slip, -1, 1), 0.95); });   // slip: keeps the shade from showing around a round urn
     back.push({ p: R(-W, 0, 3 * W, H), a: 0, from: solid, fill: 'none' });
 
     // the openings and the wall around them
@@ -331,7 +332,7 @@
     }
     px.forEach(function (x) { push(R(x, yB0, pier, balH), 1, { from: [rail] }); push(R(x + pier - U(5, 3), yB0, U(5, 3), balH), 1, { t: -0.35 }); push(R(x, yB0, U(5, 3), balH), 1, { t: 0.55, from: [rail] }); });
     push(R(x0, yB1, B, yP - yB1), 1, {}); push(R(x0, yB1, B, U(2.4, 1.5)), 1, { t: 0.85 }); slab(rail);
-    ua.forEach(function (x) { [[-1, 1, 0], [-1, -0.58, 0.55], [0.34, 1, -0.4]].forEach(function (k) { push(turned(URN, x, yU, urnH, 74 * u, k[0], k[1]), 1, { t: k[2] || undefined }); }); 
+    if (!round) ua.forEach(function (x) { [[-1, 1, 0], [-1, -0.58, 0.55], [0.34, 1, -0.4]].forEach(function (k) { push(turned(URN, x, yU, urnH, 74 * u, k[0], k[1]), 1, { t: k[2] || undefined }); }); 
       push(turned(URN.filter(function (q) { return q[1] >= 0.3 && q[1] <= 0.36; }), x, yU, urnH, 74 * u, -1, 1), 1, { t: -0.55 }); push(turned([[1, 0.25], [1, 0.285]], x, yU, urnH, 74 * u, -1, 1), 1, { t: 0.7 }); });
 
     // cornice, belt, panels, lower piers, foot
@@ -340,16 +341,42 @@
     px.forEach(function (x) { stones(x - U(6), pw, yQ, yZ - yQ, rows, caps, 1); });
     caps.forEach(function (c, k) { push(c.p, c.z, { t: [0.3, -0.12, -0.42][k % 3] }); }); bases.forEach(function (c, k) { push(c.p, c.z, { t: [-0.3, 0.45, 0][k % 3] || undefined }); });
     slab(blt); slab(foot);
-    return { W: W, H: H, m: m, back: back, front: L, cut: path(R(x0, yW, B, yS - yW)) + ox.map(function (x) { return path(half(x, rad, 0).slice(0, 49)); }).join(''),
+    return { urns: { at: ua, top: yU, h: urnH, w: 74 * u }, W: W, H: H, m: m, back: back, front: L, cut: path(R(x0, yW, B, yS - yW)) + ox.map(function (x) { return path(half(x, rad, 0).slice(0, 49)); }).join(''),
       bays: ox.map(function (x) { return { x: x, w: op, top: r(yS - rad), pic: yT - r(yS - rad), text: yL - r(yS - rad), tx: U(6) + r(m * 0.45) + (phone ? 8 : U(12)), tr: U(6) + (phone ? 4 : U(8)) }; }) };
   }
-  function arcadeOf(el) {
+  /* The arcade's urns, in the round. One model is drawn, in the first urn's place, and its picture is copied to the others: they share one stone and one light.
+     Where WebGL2 is missing, or the browser takes the memory back, the flat urns stand. */
+  function urns(again) {
+    var one = null, spots = [], used = 0;
+    function drop() { var was = one; one = null; if (was) was.stop(); spots.forEach(function (s) { s.remove(); }); spots = []; again(); }
+    return {
+      open: function () {
+        var el = document.createElement('div'); el.className = 'ra-urn'; el.setAttribute('aria-hidden', 'true'); el.style.cssText = 'top:0;width:83px;height:126px'; document.body.appendChild(el);
+        try { one = window.StoneModels && window.StoneModels.mount(el, { model: 'urn', bare: true, wall: false, turns: false, follow: false, match: true, map: 1024, view: { y: 0.5, h: 1 + 4 / 122 }, lost: drop, after: function (c) {
+          spots.forEach(function (s, i) { if (!i) return; if (s.width !== c.width || s.height !== c.height) { s.width = c.width; s.height = c.height; } var g = s.getContext('2d'); g.clearRect(0, 0, s.width, s.height); g.drawImage(c, 0, 0); });
+        } }); } catch (e) { one = null; }
+        if (one) { spots = [el]; again(); } else el.remove();
+      },
+      round: function () { return !!one; },
+      start: function () { used = 0; },
+      stand: function (building, q) {
+        if (one) q.at.forEach(function (x) {
+          var s = spots[used] || (spots[used] = document.createElement('canvas')), h = q.h * (1 + 4 / 122), w = q.w * 1.12; used++;
+          s.className = 'ra-urn'; s.setAttribute('aria-hidden', 'true'); s.style.cssText = 'left:' + n2(x - w / 2) + 'px;top:' + n2(q.top + (q.h - h) / 2) + 'px;width:' + n2(w) + 'px;height:' + n2(h) + 'px';
+          if (s.parentNode !== building) building.appendChild(s);
+        });
+      },
+      end: function () { spots.splice(used).forEach(function (s) { s.remove(); }); if (one) one.size(); },
+      paint: function (x, y) { if (one) one.still({ lx: x, ly: y }); }
+    };
+  }
+  function arcadeOf(el, set) {
     var bays = [].slice.call(el.querySelectorAll('.ra-bay')), texts = bays.map(function (b) { return b.querySelector('.pp-t'); }), a, b, reach = 0;
     function lay() {
       var W = el.clientWidth, phone = W <= 680, n = bays.length; if (!W) return;
       var g = arcade(W, n, 200, phone); el.style.setProperty('--top', Math.round(g.m * 0.8 + (phone ? 20 : 26)) + 'px'); el.style.setProperty('--end', (phone ? 26 : 34) + 'px');
       texts.forEach(function (t, i) { t.style.minHeight = 0; t.style.left = g.bays[i].tx + 'px'; t.style.width = g.bays[i].w - g.bays[i].tx - g.bays[i].tr + 'px'; });
-      var tall = Math.ceil(Math.max.apply(0, texts.map(function (t) { return t.offsetHeight; }))); g = arcade(W, n, tall, phone);
+      var tall = Math.ceil(Math.max.apply(0, texts.map(function (t) { return t.offsetHeight; }))); g = arcade(W, n, tall, phone, set.round()); set.stand(el, g.urns);
       el.style.height = g.H + 'px';
       bays.forEach(function (b, i) {
         var q = g.bays[i];
@@ -363,18 +390,20 @@
   }
   // one building of three bays, or on phones a building for each project
   function row(el) {
-    var bays = [].slice.call(el.querySelectorAll('.ra-bay')), narrow = window.matchMedia('(max-width: 680px)'), lays = [];
+    var bays = [].slice.call(el.querySelectorAll('.ra-bay')), narrow = window.matchMedia('(max-width: 680px)'), lays = [], set = urns(function () { lay(); });
     function arrange() {
       el.textContent = '';
-      lays = (narrow.matches ? bays.map(function (b) { return [b]; }) : [bays]).map(function (set) {
+      lays = (narrow.matches ? bays.map(function (b) { return [b]; }) : [bays]).map(function (group) {
         var b = document.createElement('div'); b.className = 'ra';
         b.innerHTML = '<svg class="ra-back" aria-hidden="true"></svg><svg class="ra-front" aria-hidden="true"></svg>';
-        set.forEach(function (x) { b.insertBefore(x, b.lastChild); }); el.appendChild(b); return arcadeOf(b);
+        group.forEach(function (x) { b.insertBefore(x, b.lastChild); }); el.appendChild(b); return arcadeOf(b, set);
       });
     }
-    var now = sunlit(el, function (l, m) { lays.forEach(function (f) { f.paint(l[0] / m, l[1] / m); }); });
-    var lay = function () { lays.forEach(function (f) { f.lay(); }); now(); };
+    var now = sunlit(el, function (l, m) { lays.forEach(function (f) { f.paint(l[0] / m, l[1] / m); }); set.paint(l[0] / m, l[1] / m); });
+    var lay = function () { set.start(); lays.forEach(function (f) { f.lay(); }); set.end(); now(); };
     arrange(); narrow.addEventListener('change', function () { arrange(); lay(); }); keep(lay);
+    // the model is built shortly before the arcade comes into view
+    var near = new IntersectionObserver(function (l) { if (l.some(function (e) { return e.isIntersecting; })) { near.disconnect(); (window.requestIdleCallback || setTimeout)(function () { set.open(); }); } }, { rootMargin: '900px 0px' }); near.observe(el);
   }
 
   // draw now, when the size changes and when the fonts arrive

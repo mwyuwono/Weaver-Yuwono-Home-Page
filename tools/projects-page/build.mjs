@@ -101,6 +101,7 @@ fs.writeFileSync(
     <script src="/transitions.js"></script>
     <script src="quick-text/race.js" defer></script>
     <script src="rooms/room.js" defer></script>
+    <script src="stone/urn.js" defer></script>
     <script src="hub.js" defer></script>
     <script src="/analytics.js" defer></script>
 </head>
